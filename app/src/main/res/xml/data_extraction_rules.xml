@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+    Android 12 and later. allowBackup="false" stops cloud backup but not device-to-device
+    transfer, so every domain is excluded from both. Tokens are encrypted with a Keystore key that
+    never leaves the device, so copied data could not be read on a new phone anyway: the user
+    activates again instead.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude
+            domain="root"
+            path="." />
+        <exclude
+            domain="file"
+            path="." />
+        <exclude
+            domain="database"
+            path="." />
+        <exclude
+            domain="sharedpref"
+            path="." />
+        <exclude
+            domain="external"
+            path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude
+            domain="root"
+            path="." />
+        <exclude
+            domain="file"
+            path="." />
+        <exclude
+            domain="database"
+            path="." />
+        <exclude
+            domain="sharedpref"
+            path="." />
+        <exclude
+            domain="external"
+            path="." />
+    </device-transfer>
+</data-extraction-rules>

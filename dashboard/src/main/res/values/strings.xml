@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home Dashboard -->
+    <string name="label_greeting_user">Halo, Dulur</string>
+    <string name="label_default_user_name">Robet Davis Chaniago</string>
+    <string name="title_security_banner">1 Jaga Kerahasian Data</string>
+    <string name="message_security_banner">Jangan pernah membagikan PIN kepada siapapun.</string>
+    <string name="title_main_menu">Menu Utama</string>
+    <string name="menu_transfer">Transfer</string>
+    <string name="menu_top_up">Top-Up</string>
+    <string name="menu_virtual_account">Virtual\nAccount</string>
+    <string name="menu_bsb_cash">BSB Cash</string>
+    <string name="menu_tax_and_education">Pajak dan\nPendidikan</string>
+    <string name="menu_bills">Tagihan</string>
+    <string name="menu_cardless_transaction">Transaksi\nTanpa Kartu</string>
+    <string name="menu_other">Lainnya</string>
+    <string name="title_news">Berita</string>
+    <string name="title_promo">Promo</string>
+    <string name="action_see_all">Lihat Semua</string>
+    <string name="menu_nav_beranda">Beranda</string>
+    <string name="menu_nav_activity">Aktivitas</string>
+    <string name="menu_nav_qris">QRIS</string>
+    <string name="menu_nav_messages">Pesan</string>
+    <string name="menu_nav_settings">Akun Saya</string>
+    <string name="sample_account_number">198887777</string>
+    <string name="sample_balance">Rp 1.245.000,00</string>
+    <string name="sample_account_type">Tabungan</string>
+    <string name="title_news_sample">Perjanjian Kerjasama\nBank Sumsel Babel</string>
+    <string name="message_account_copied">Rekening Berhasil di Salin</string>
+    <string name="action_logout">Keluar</string>
+    <string name="label_account_type_savings">Tabungan</string>
+    <string name="label_account_type_current">Giro</string>
+    <string name="label_notification_count">Notifikasi: %1$d</string>
+
+    <!-- Help Center Bottom Sheet -->
+    <string name="title_help_center">Pusat Bantuan</string>
+    <string name="desc_help_center">Jika mengalami kendala, Anda dapat menghubungi Customer Service kami.</string>
+    <string name="title_contact_center">Contact Center</string>
+    <string name="action_contact_center">Contact Center</string>
+    <string name="number_contact_center">1500711</string>
+    <string name="title_email">Email</string>
+    <string name="action_email_bsb">Email BSB</string>
+    <string name="email_contact_center">contactcenter@banksumselbabel.com</string>
+
+    <!-- term-and-condition -->
+    <string name="syarat_ketentuan_title">SYARAT DAN KETENTUAN\nBANK SUMSEL BABEL MOBILE BANKING</string>
+    <string name="syarat_ketentuan_subtitle">PT Bank Pembangunan Daerah Sumatera Selatan dan Bangka Belitung</string>
+
+        <!-- Section A: Definisi -->
+        <string name="terms_a_title">A. DEFINISI</string>
+        <string name="terms_a_1">Bank Sumsel Babel Mobile merupakan layanan Mobile Banking dari PT Bank Pembangunan Daerah Sumatera Selatan dan Bangka Belitung (Bank Sumsel Babel) yang dapat diakses langsung oleh nasabah Bank Sumsel Babel melalui aplikasi pada HP menggunakan jaringan internet sesuai ketentuan yang berlaku di Bank Sumsel Babel.</string>
+        <string name="terms_a_2">Nasabah adalah pemilik rekening di Bank Sumsel Babel yang data pribadinya tercatat dalam sistem pencatatan Bank Sumsel Babel.</string>
+        <string name="terms_a_3">ID Pengguna/Username adalah 8 karakter kombinasi angka (0-9) dan huruf yang terdiri dari huruf kecil (a-z) dan huruf kapital (A-Z) yang dibuat oleh nasabah secara mandiri melalui aplikasi pada saat pengaktifan layanan Bank Sumsel Babel Mobile, yang diperlukan nasabah untuk masuk/login ke aplikasi.</string>
+        <string name="terms_a_4">Kata Sandi/Password adalah 8 karakter kombinasi angka (0-9) dan huruf yang terdiri dari huruf kecil (a-z) dan huruf kapital (A-Z) yang dibuat oleh nasabah secara mandiri melalui aplikasi pada saat pengaktifan layanan Bank Sumsel Babel Mobile yang diperlukan oleh nasabah untuk konfirmasi masuk/login ke aplikasi.</string>
+        <string name="terms_a_5">MPIN (Mobile Personal Identification Number) adalah 6 digit kombinasi angka (0-9) yang dibuat nasabah secara mandiri melalui aplikasi pada saat pengaktifan layanan Bank Sumsel Babel Mobile, di mana MPIN merupakan nomor identifikasi pribadi nasabah, bersifat rahasia dan hanya diketahui oleh nasabah, yang diperlukan untuk melakukan transaksi melalui Bank Sumsel Babel Mobile serta dapat diubah sewaktu-waktu melalui aplikasi Mobile Banking Bank Sumsel Babel.</string>
+        <string name="terms_a_6">OTP (One Time Password) adalah 6 digit kombinasi angka (0-9) yang dihasilkan secara acak oleh aplikasi Bank Sumsel Babel Mobile, dikirim ke nomor HP nasabah melalui pesan singkat atau SMS dan digunakan sebagai otorisasi atas setiap transaksi layanan Mobile Banking yang dilakukan oleh nasabah.</string>
+        <string name="terms_a_7">HP adalah perangkat komunikasi seluler dalam bentuk handphone atau telepon seluler berbasis smartphone yang dipakai nasabah untuk mengakses aplikasi Bank Sumsel Babel Mobile, termasuk jaringan operator jasa seluler yang digunakan nasabah.</string>
+        <string name="terms_a_8">Nomor HP (SIM Card) adalah nomor telepon seluler nasabah yang terdaftar dan digunakan untuk bertransaksi menggunakan layanan Bank Sumsel Babel Mobile.</string>
+        <string name="terms_a_9">Short Message Service (SMS) adalah layanan yang dilaksanakan menggunakan HP untuk mengirim atau menerima pesan-pesan pendek.</string>
+        <string name="terms_a_10">Registrasi adalah proses pendaftaran layanan Mobile Banking yang dilakukan nasabah melalui Customer Service dalam rangka pembukaan layanan Bank Sumsel Babel Mobile.</string>
+        <string name="terms_a_11">Aktivasi adalah proses pengaktifan layanan Bank Sumsel Babel Mobile yang dilakukan nasabah secara mandiri melalui aplikasi pada HP dengan nomor HP (SIM Card) yang telah diregistrasi pada Customer Service.</string>
+        <string name="terms_a_12">Android adalah sistem operasi berbasis Linux yang dikembangkan oleh Android Inc. dengan dukungan dari Google untuk menjalankan HP layar sentuh (smartphone).</string>
+        <string name="terms_a_13">iOS adalah sistem operasi untuk perangkat mobile yang dikembangkan oleh Apple dan khusus untuk menjalankan perangkat iPhone, iPad, dan iPod.</string>
+
+        <!-- Section B: Registrasi -->
+        <string name="terms_b_title">B. REGISTRASI BANK SUMSEL BABEL MOBILE</string>
+        <string name="terms_b_1">Setiap nasabah tabungan dan giro perorangan Bank Sumsel Babel berhak untuk memperoleh dan menggunakan aplikasi Bank Sumsel Babel Mobile.</string>
+        <string name="terms_b_2">Untuk dapat menggunakan aplikasi Bank Sumsel Babel Mobile, nasabah wajib:</string>
+        <string name="terms_b_2_bullet_1">Memiliki nomor HP aktif dan terdaftar pada sistem Bank Sumsel Babel;</string>
+        <string name="terms_b_2_bullet_2">Melakukan registrasi di kantor cabang Bank Sumsel Babel terdekat dengan membawa buku tabungan atau kartu ATM/Debit dan e-KTP atau KK;</string>
+        <string name="terms_b_2_bullet_3">Melakukan instalasi aplikasi Bank Sumsel Babel Mobile pada HP melalui Google Play Store untuk pengguna Android atau App Store untuk pengguna iOS;</string>
+        <string name="terms_b_2_bullet_4">Memasang nomor HP yang telah didaftarkan pada slot SIM utama/pertama pada HP jika menggunakan dual SIM;</string>
+        <string name="terms_b_2_bullet_5">Melakukan aktivasi secara mandiri melalui aplikasi.</string>
+
+        <!-- Section C: Ketentuan Penggunaan -->
+        <string name="terms_c_title">C. KETENTUAN PENGGUNAAN</string>
+        <string name="terms_c_1">Proses aktivasi aplikasi Bank Sumsel Babel Mobile hanya dapat dilakukan pada HP dengan SIM Card yang terdaftar pada slot SIM utama/pertama jika HP menggunakan dual SIM.</string>
+        <string name="terms_c_2">Saat proses registrasi dan aktivasi, nasabah harus mempunyai pulsa yang mencukupi pada nomor HP terdaftar untuk biaya SMS serta memiliki kuota dan/atau paket data internet.</string>
+        <string name="terms_c_3">Satu nomor HP dapat didaftarkan untuk satu akun layanan Bank Sumsel Babel Mobile.</string>
+        <string name="terms_c_4">Satu akun layanan Bank Sumsel Babel Mobile dapat digunakan untuk lebih dari satu rekening dengan pemilik yang sama.</string>
+        <string name="terms_c_5">Untuk dapat bertransaksi menggunakan layanan Bank Sumsel Babel Mobile, nasabah harus:</string>
+        <string name="terms_c_5_bullet_1">Menggunakan HP berbasis smartphone dengan merek dan tipe apa saja yang menggunakan sistem operasi Android atau iOS;</string>
+        <string name="terms_c_5_bullet_2">Menggunakan nomor HP/SIM Card yang dikeluarkan oleh operator seluler mitra Bank Sumsel Babel, seperti Telkomsel, Indosat, XL, Smartfren, dan lainnya;</string>
+        <string name="terms_c_5_bullet_3">Menggunakan koneksi internet GPRS/EDGE/3G/4G/Wi-Fi selama bertransaksi.</string>
+        <string name="terms_c_6">Pada saat bertransaksi menggunakan aplikasi Bank Sumsel Babel Mobile, nasabah harus mengisi semua data yang dibutuhkan untuk setiap transaksi secara benar dan lengkap.</string>
+        <string name="terms_c_7">Sebagai tanda persetujuan, nasabah wajib memasukkan MPIN dan OTP pada saat melakukan transaksi finansial dan transaksi lainnya yang ditentukan oleh Bank Sumsel Babel melalui aplikasi.</string>
+        <string name="terms_c_8">Setiap instruksi nasabah melalui aplikasi Bank Sumsel Babel Mobile yang tersimpan di dalam core banking Bank Sumsel Babel merupakan data yang benar dan mengikat nasabah serta merupakan bukti yang sah atas instruksi nasabah kepada Bank Sumsel Babel, kecuali nasabah dapat membuktikan sebaliknya.</string>
+        <string name="terms_c_9">Bank Sumsel Babel menerima dan menjalankan setiap instruksi nasabah melalui aplikasi Bank Sumsel Babel Mobile sebagai instruksi yang sah berdasarkan penggunaan nomor HP, MPIN, dan OTP. Bank Sumsel Babel tidak mempunyai kewajiban untuk meneliti atau menyelidiki keaslian, keabsahan, atau kewenangan pengguna nomor HP, MPIN, dan OTP, maupun menilai atau membuktikan ketepatan dan kelengkapan instruksi tersebut. Oleh karena itu, instruksi tersebut sah dan mengikat nasabah secara hukum, kecuali nasabah dapat membuktikan sebaliknya.</string>
+        <string name="terms_c_10">Segala transaksi yang telah diinstruksikan oleh nasabah kepada Bank Sumsel Babel melalui aplikasi Bank Sumsel Babel Mobile tidak dapat dibatalkan dengan alasan apa pun.</string>
+        <string name="terms_c_11">Bank Sumsel Babel berhak untuk tidak melaksanakan instruksi nasabah melalui aplikasi Bank Sumsel Babel Mobile jika saldo rekening nasabah tidak mencukupi untuk melakukan transaksi atau rekening nasabah dalam kondisi diblokir.</string>
+        <string name="terms_c_12">Nasabah wajib dan bertanggung jawab untuk memastikan ketepatan dan kelengkapan instruksi transaksi melalui aplikasi Bank Sumsel Babel Mobile. Segala akibat yang timbul karena ketidaklengkapan, ketidakjelasan data, atau ketidaktepatan instruksi merupakan tanggung jawab nasabah.</string>
+        <string name="terms_c_13">Nasabah menyetujui dan mengakui keabsahan, kebenaran, atau keaslian bukti instruksi dan komunikasi yang dikirim secara elektronik oleh Bank Sumsel Babel, termasuk catatan komputer, bukti transaksi, hasil cetak komputer, salinan, atau bentuk penyimpanan informasi lainnya yang terdapat pada Bank Sumsel Babel. Semua sarana dan/atau dokumen tersebut merupakan alat bukti yang sah dan mengikat atas transaksi perbankan yang dilakukan melalui aplikasi Bank Sumsel Babel Mobile, kecuali nasabah dapat membuktikan sebaliknya.</string>
+        <string name="terms_c_14">Dengan melakukan transaksi melalui aplikasi Bank Sumsel Babel Mobile, nasabah mengakui semua komunikasi dan instruksi yang diterima Bank Sumsel Babel sebagai alat bukti yang sah meskipun dokumen tidak dibuat secara tertulis dan/atau tidak ditandatangani oleh nasabah maupun Bank Sumsel Babel.</string>
+        <string name="terms_c_15">Bank Sumsel Babel memberlakukan limit transaksi harian untuk transaksi finansial melalui aplikasi Bank Sumsel Babel Mobile. Limit transaksi dapat dilihat melalui situs https://banksumselbabel.com/.</string>
+        <string name="terms_c_16">Operator seluler berhak mengenakan biaya kepada nasabah untuk setiap transaksi, baik yang berhasil maupun yang tidak berhasil dilakukan.</string>
+        <string name="terms_c_17">Kerugian yang ditimbulkan akibat kesalahan dan/atau kelalaian nasabah dalam menggunakan layanan Bank Sumsel Babel Mobile merupakan tanggung jawab nasabah.</string>
+        <string name="terms_c_18">Kerugian yang setelah diinvestigasi terbukti merupakan akibat kesalahan internal bank akan diganti oleh bank sepenuhnya.</string>
+        <string name="terms_c_19">Nasabah wajib melakukan pengkinian data apabila terdapat pembaruan terkait identitas nasabah maupun nomor ponsel nasabah.</string>
+        <string name="terms_c_20">Nasabah tidak diperkenankan memindahtangankan penggunaan mobile banking ataupun rekening kepada pihak mana pun.</string>
+
+        <!-- Section D: Keamanan dan Kewajiban Nasabah -->
+        <string name="terms_d_title">D. ID PENGGUNA, KATA SANDI, MPIN, OTP, DAN KEWAJIBAN NASABAH</string>
+        <string name="terms_d_1">Kata Sandi dan MPIN hanya boleh digunakan oleh nasabah yang bersangkutan.</string>
+        <string name="terms_d_2">Nasabah wajib merahasiakan MPIN dan Kata Sandi dengan cara:</string>
+        <string name="terms_d_2_bullet_1">Tidak memberitahukan MPIN dan Kata Sandi kepada orang lain, termasuk anggota keluarga atau orang terdekat;</string>
+        <string name="terms_d_2_bullet_2">Tidak menyimpan MPIN dan Kata Sandi pada HP, benda lain, atau sarana apa pun yang memungkinkan keduanya diketahui orang lain;</string>
+        <string name="terms_d_2_bullet_3">Berhati-hati dalam menggunakan MPIN dan Kata Sandi agar tidak terlihat oleh orang lain;</string>
+        <string name="terms_d_2_bullet_4">Tidak menggunakan nomor HP, MPIN, dan Kata Sandi yang ditentukan atau dipilihkan orang lain, atau yang mudah diterka seperti tanggal lahir, kombinasinya, dan nomor telepon.</string>
+        <string name="terms_d_3">Untuk keamanan nasabah:</string>
+        <string name="terms_d_3_bullet_1">OTP berlaku maksimum 5 menit;</string>
+        <string name="terms_d_3_bullet_2">Nasabah tidak diperkenankan login menggunakan akun Bank Sumsel Babel Mobile yang sama pada HP berbeda;</string>
+        <string name="terms_d_3_bullet_3">Nasabah dibatasi melakukan kesalahan input ID Pengguna, Kata Sandi, MPIN, dan OTP maksimum 3 (tiga) kali. Jika melebihi batas tersebut, akun akan otomatis terblokir.</string>
+        <string name="terms_d_4">Segala penyalahgunaan MPIN dan Kata Sandi merupakan tanggung jawab nasabah sepenuhnya.</string>
+        <string name="terms_d_5">Penggunaan MPIN dan Kata Sandi pada aplikasi Bank Sumsel Babel Mobile mempunyai kekuatan hukum yang sama dengan perintah tertulis yang ditandatangani oleh nasabah.</string>
+        <string name="terms_d_6">Nasabah setiap saat dapat mengubah MPIN dan Kata Sandi melalui aplikasi Bank Sumsel Babel Mobile.</string>
+        <string name="terms_d_7">Apabila SIM Card atau HP milik nasabah hilang atau dicuri, nasabah harus memberitahukan hal tersebut kepada kantor cabang/cabang pembantu/kas Bank Sumsel Babel terdekat atau melalui Call Center 1500711 untuk dilakukan pemblokiran. Segala instruksi transaksi berdasarkan penggunaan nomor HP, MPIN, dan Kata Sandi sebelum pemberitahuan kepada Bank Sumsel Babel merupakan tanggung jawab nasabah sepenuhnya.</string>
+
+        <!-- Section E: Pemblokiran Akun -->
+        <string name="terms_e_title">E. PEMBLOKIRAN AKUN BANK SUMSEL BABEL MOBILE BANKING</string>
+        <string name="terms_e_1">Pemblokiran layanan Bank Sumsel Babel Mobile dapat dilakukan:</string>
+        <string name="terms_e_1_bullet_1">Atas permintaan nasabah; atau</string>
+        <string name="terms_e_1_bullet_2">Oleh sistem karena nasabah melakukan kesalahan input MPIN dan/atau Kata Sandi sebanyak 3 (tiga) kali.</string>
+        <string name="terms_e_2">Nasabah dapat meminta pemblokiran Bank Sumsel Babel Mobile melalui Call Center 1500711 atau petugas Customer Service di kantor cabang/cabang pembantu/kas terdekat.</string>
+        <string name="terms_e_3">Untuk membuka blokir atau mengaktifkan kembali akun Bank Sumsel Babel Mobile, nasabah dapat mendatangi Customer Service di kantor cabang/cabang pembantu/kas terdekat serta melakukan aktivasi ulang melalui aplikasi.</string>
+
+        <!-- Section F: Biaya -->
+        <string name="terms_f_title">F. BIAYA-BIAYA</string>
+        <string name="terms_f_1">Nasabah berkewajiban membayar kepada Bank Sumsel Babel semua biaya transaksi yang timbul akibat transaksi melalui aplikasi Bank Sumsel Babel Mobile.</string>
+        <string name="terms_f_2">Pembayaran biaya transaksi melalui aplikasi Bank Sumsel Babel Mobile akan langsung didebit oleh Bank Sumsel Babel melalui rekening nasabah yang terkait dengan aplikasi.</string>
+        <string name="terms_f_3">Dengan pemberitahuan terlebih dahulu kepada nasabah melalui situs https://banksumselbabel.com/ dan/atau layanan bank lainnya, Bank Sumsel Babel berhak mengubah, menambah, atau menarik jenis biaya yang dikenakan kepada nasabah untuk setiap transaksi perbankan melalui aplikasi Bank Sumsel Babel Mobile.</string>
+        <string name="terms_f_4">Nasabah berkewajiban membayar seluruh biaya, termasuk pajak, yang ditentukan sesuai dengan ketentuan undang-undang maupun peraturan pemerintah yang menjadi kewajiban nasabah.</string>
+        <string name="terms_f_5">Nasabah memberikan persetujuan kepada bank untuk mendebit rekening nasabah guna membayar biaya yang terkait dengan transaksi nasabah pada aplikasi Bank Sumsel Babel Mobile.</string>
+
+        <!-- Section G: Force Majeure -->
+        <string name="terms_g_title">G. FORCE MAJEURE</string>
+        <string name="terms_g_1">Dalam hal Bank Sumsel Babel tidak dapat menjalankan instruksi nasabah, baik sebagian maupun seluruhnya, karena kejadian di luar kekuasaan atau kemampuan bank, termasuk bencana alam, perang, huru-hara, peralatan/sistem/transmisi yang tidak berfungsi, gangguan listrik, gangguan telekomunikasi, kebijakan pemerintah yang melarang bank memberikan layanan, serta kejadian lain di luar kekuasaan atau kemampuan bank, nasabah tidak dapat menganggap hal tersebut sebagai suatu pelanggaran.</string>
+
+        <!-- Section H: Lain-lain -->
+        <string name="terms_h_title">H. LAIN-LAIN</string>
+        <string name="terms_h_1">Jika nasabah menghadapi permasalahan yang berkaitan dengan SIM Card, jaringan operator seluler, jaringan internet pada HP, tagihan penggunaan operator seluler, biaya SMS, dan layanan nilai tambah operator seluler, nasabah harus menghubungi operator seluler yang bersangkutan untuk mengatasinya.</string>
+        <string name="terms_h_2">Bank Sumsel Babel dapat mengubah syarat dan ketentuan penggunaan aplikasi Bank Sumsel Babel Mobile setiap saat. Perubahan berlaku setelah diinformasikan kepada nasabah melalui situs https://banksumselbabel.com/ dan/atau layanan bank lainnya.</string>
+        <string name="terms_h_3">Nasabah menyatakan tunduk pada syarat dan ketentuan aplikasi Bank Sumsel Babel Mobile beserta peraturan yang berlaku di Bank Sumsel Babel, termasuk setiap perubahannya, yang akan diberitahukan melalui situs https://banksumselbabel.com/ dan/atau layanan bank lainnya.</string>
+
+    <!-- message -->
+    <string name="message_category_transfer">Transfer</string>
+    <string name="message_category_payment_purchase">Pembayaran &amp; Pembelian</string>
+    <string name="title_all_messages">Semua Pesan</string>
+    <string name="action_search_message">Cari Pesan</string>
+    <string name="label_message_from">Dari</string>
+    <string name="label_message_to">Ke</string>
+    <string name="label_message_status_success">Berhasil</string>
+    <string name="label_message_status_failed">Gagal</string>
+    <string name="label_message_status_in_progress">Dalam Proses</string>
+    <string name="label_message_filter_all">Semua</string>
+    <string name="label_message_filter_today">Hari Ini</string>
+    <string name="label_message_filter_three_days">3 Hari</string>
+    <string name="label_message_filter_seven_days">7 Hari</string>
+
+    <!-- Other menus -->
+    <string name="lainnya_title">Semua Layanan &amp; Produk</string>
+    <string name="lainnya_search_hint">Cari</string>
+
+        <!-- ===== Section headers ===== -->
+        <string name="lainnya_section_menu_teratas">Menu Teratas</string>
+        <string name="lainnya_section_top_up">Top Up</string>
+        <string name="lainnya_section_tagihan">Tagihan</string>
+        <string name="lainnya_section_travel">Travel dan Tiket</string>
+        <string name="lainnya_section_pajak_pendidikan">Pajak dan Pendidikan</string>
+        <string name="lainnya_section_ziswaf">Ziswaf</string>
+
+        <!-- ===== Top Up ===== -->
+        <string name="menu_pulsa">Pulsa</string>
+        <string name="menu_paket_data">Paket Data</string>
+        <string name="menu_gopay">Gopay</string>
+        <string name="menu_ovo">OVO</string>
+        <string name="menu_shopee_pay">Shopee Pay</string>
+
+        <!-- ===== Tagihan ===== -->
+        <string name="menu_pdam">PDAM/SP2J</string>
+        <string name="menu_bpjs">BPJS</string>
+        <string name="menu_telkom">Telkom</string>
+        <string name="menu_mnc">MNC/ Indovision</string>
+        <string name="menu_tokopedia">Tokopedia</string>
+        <string name="menu_musi">Listrik Musi Banyuasin</string>
+        <string name="menu_gas_petro">Gas Petro</string>
+        <string name="menu_pusri">Pusri</string>
+
+        <!-- ===== Travel dan Tiket ===== -->
+        <string name="menu_kai">Kereta Api Indonesia</string>
+        <string name="menu_garuda">Garuda Indonesia</string>
+        <string name="menu_lion_air">Lion Air</string>
+
+        <!-- ===== Pajak dan Pendidikan ===== -->
+        <string name="menu_samsat">SAMSAT</string>
+        <string name="menu_pbb">Pajak\nBumi dan Bangunan</string>
+        <string name="menu_unsri">Universitas Sriwijaya</string>
+        <string name="menu_ump">Universitas Muhammadiyah Palembang</string>
+        <string name="menu_tridinanti">Universitas Tridinanti</string>
+        <string name="menu_uin">UIN Raden Fatah Palembang</string>
+        <string name="menu_pgri">Universitas PGRI Palembang</string>
+        <string name="menu_stikp">STIKP Muhammadiyah Babel</string>
+        <string name="menu_stik">STIK SITI Khadijah Palembang</string>
+        <string name="menu_iain">IAIN SAS BABEL</string>
+        <string name="menu_ub">Universitas Baturaja</string>
+        <string name="menu_ubd">Universitas Bina Darma</string>
+        <string name="menu_ikest">Ikest Muhammadiyah Palembang</string>
+
+        <!-- ===== Ziswaf ===== -->
+        <string name="menu_infaq">Infaq &amp; Sedekah</string>
+        <string name="menu_wakaf">Wakaf</string>
+        <string name="menu_zakat">Zakat</string>
+
+        <!-- ===== Empty state ===== -->
+        <string name="empty_state_message">Tidak ada hasil yang sesuai.</string>
+        <string name="empty_state_submessage">Gunakan kata kunci atau filter berbeda.</string>
+        <string name="empty_state_action">Coba Lagi</string>
+    <string name="title_empty_transfer_message">Belum Ada Pesan Transfer</string>
+    <string name="desc_empty_transfer_message">Pesan bukti transaksi transfer Anda akan tampil di sini. Yuk, mulai transaksi pertama Anda!</string>
+    <string name="search">Cari</string>
+    <string name="label_home_info_1">1. Jaga Kerahasiaan Data</string>
+    <string name="label_home_info_message_1">Jangan pernah membagikan PIN kepada siapapun.</string>
+    <string name="label_home_info_2">2. Keamanan Data Anda Prioritas Kami</string>
+    <string name="label_home_info_3">3. Lindungi Informasi Pribadi</string>
+    <string name="label_home_info_message_2">Pastikan PIN tetap rahasia dan tidak dibagikan.</string>
+    <string name="label_home_info_message_3">Pastikan data keamanan Anda tetap rahasia.</string>
+    <string name="choose_source_account">Pilih Rekening Utama Anda</string>
+
+</resources>

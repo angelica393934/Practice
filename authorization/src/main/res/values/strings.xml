@@ -1,0 +1,70 @@
+<resources>
+    <!-- Title -->
+    <string name="title_enter_pin">Masukkan PIN</string>
+    <string name="title_create_mpin">Buat M–PIN Baru Untuk Mulai Menggunakan New BSB Mobile</string>
+    <string name="title_topbar_create_mpin">Buat M–PIN Baru</string>
+    <string name="title_topbar_confirm_mpin">Ulangi M–PIN Baru</string>
+    <string name="title_confirm_mpin">Ulangi M–PIN Anda untuk melanjutkan</string>
+
+    <!-- Tip / Information -->
+    <string name="message_tip_create_mpin">Demi keamanan akun, buat PIN dengan 6 digit angka acak. Hindari menggunakan tanggal lahir, nomor telepon, atau angka berurutan seperti 123456.</string>
+
+    <!-- Error -->
+    <string name="error_general">Terjadi kesalahan. Silakan coba kembali.</string>
+    <string name="error_pin_mismatch">PIN yang Anda masukkan tidak cocok. Silakan coba lagi.</string>
+    <string name="error_invalid_phone_number">Nomor handphone tidak sesuai</string>
+    <string name="error_weak_pin">PIN tidak boleh berupa angka berurutan, angka yang sama, nomor telepon atau tanggal lahir. Silakan buat PIN yang lebih aman.</string>
+
+    <!-- Success -->
+    <string name="message_pin_created_success">M-PIN berhasil dibuat!</string>
+
+    <!-- Biometric Activation TnC -->
+    <string name="title_biometric_tnc">Syarat dan Ketentuan\nPenggunaan Biometrik</string>
+    <string name="biometric_tnc_agreement">Saya menyatakan telah membaca, memahami, dan menyetujui Syarat dan Ketentuan penggunaan Biometric Login.</string>
+    <string name="action_continue">Lanjutkan</string>
+
+    <!-- Biometric Success Bottom Sheet -->
+    <string name="title_biometric_success">Biometrik Berhasil Diaktifkan</string>
+    <string name="title_biometric_cancel_activation">Biometrik Belum Selesai Diaktifkan</string>
+    <string name="message_biometric_cancel_activation">Jika Anda keluar, proses pengaktifan biometrik akan dibatalkan dan Anda perlu mengaktifkan kembali. Yakin ingin tinggalkan aplikasi?</string>
+    <string name="title_biometric_not_supported">Perangkat Tidak Mendukung Biometrik</string>
+    <string name="message_biometric_not_supported">Perangkat Anda tidak dapat menggunakan Biometrik untuk masuk. Silakan gunakan PIN Akses Masuk atau Kata Sandi untuk masuk.</string>
+    <string name="action_biometric_not_supported_understood">Mengerti</string>
+    <string name="message_biometric_activation_failed">Biometrik Gagal Diaktifkan</string>
+    <string name="message_biometric_activation_timeout">Terlalu banyak percobaan gagal. Tunggu beberapa menit dan coba lagi.</string>
+    <string name="message_biometric_success">Anda kini dapat masuk dengan lebih mudah menggunakan biometrik perangkat Anda.</string>
+    <string name="action_explore_app">Jelajah Aplikasi</string>
+
+    <!-- Sample -->
+    <string name="sample_phone_number" translatable="false">081234562331</string>
+
+    <!-- Login PIN -->
+    <string name="title_enter_login_pin">Masukkan PIN Akses</string>
+    <string name="title_create_login_pin">Buat PIN Akses Masuk untuk bisa masuk menggunakan PIN.</string>
+    <string name="title_confirm_login_pin">Ulangi PIN Akses Masuk Anda untuk melanjutkan</string>
+    <string name="message_login_pin_usage">PIN hanya digunakan untuk masuk ke New BSB Mobile.</string>
+
+    <!-- Login PIN Verification -->
+    <string name="title_login_pin_verification">Masukkan PIN Akses Masuk Anda untuk menggunakan New BSB Mobile</string>
+    <string name="action_login_with_password">Masuk dengan kata sandi</string>
+
+    <!-- Biometric Activation Prompt -->
+    <string name="title_biometric_activation_prompt">Autentikasi Biometrik</string>
+    <string name="message_biometric_activation_prompt">Gunakan sidik jari atau pengenalan wajah untuk mengaktifkan biometrik</string>
+
+    <!-- Biometric Login Prompt -->
+    <string name="title_biometric_login_prompt">Masuk dengan Biometrik</string>
+    <string name="message_biometric_login_prompt">Gunakan sidik jari atau pengenalan wajah untuk masuk ke New BSB Mobile</string>
+    <string name="action_biometric_login_prompt_cancel">Batal</string>
+    <string name="message_biometric_login_lockout">Biometrik dinonaktifkan karena terlalu banyak percobaan. Silakan masuk dengan cara lain.</string>
+    <string name="message_biometric_disabled_by_device_change">Biometrik dinonaktifkan karena ada perubahan pada perangkat. Silakan aktifkan kembali.</string>
+    <string name="message_biometric_login_unavailable">Biometrik tidak dapat digunakan. Silakan masuk dengan cara lain lalu aktifkan kembali biometrik.</string>
+
+    <!-- Login PIN Success Bottom Sheet -->
+    <string name="title_login_pin_success">PIN Berhasil Dibuat</string>
+    <string name="message_login_pin_success">PIN akses masuk Anda sudah aktif dan siap digunakan untuk masuk ke New BSB Mobile.</string>
+
+    <!-- Logout -->
+    <string name="message_logout_success">Berhasil keluar akun</string>
+</resources>
+

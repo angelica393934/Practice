@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_transfer">Transfer</string>
+    <string name="label_recent_transfer">Transfer Terakhir</string>
+    <string name="label_saved_list">Daftar Tersimpan</string>
+    <string name="action_transfer_now">Transfer ke Tujuan Lain</string>
+    <string name="label_empty_recent_recipients">Belum Ada Transfer Terakhir</string>
+    <string name="label_empty_message_recent_recipients">Belum ada aktivitas transaksi. Mulai lakukan transfer untuk melihat riwayat transaksi Anda di sini.</string>
+    <string name="label_empty_saved_recipients">Belum ada daftar transfer tersimpan</string>
+    <string name="error_failed_to_load_recipients">Gagal memuat data transfer</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_back">Kembali</string>
+
+    <!-- Input Recipient & Choose Bank -->
+    <string name="title_transfer_new_recipient">Transfer Penerima Baru</string>
+    <string name="header_input_recipient">Masukkan Rekening Tujuan</string>
+    <string name="subtitle_input_recipient">Pilih bank dan masukkan nomor rekening tujuan</string>
+    <string name="label_choose_destination_bank">Pilih Bank Tujuan</string>
+    <string name="label_destination_bank">Bank Tujuan</string>
+    <string name="label_free_transfer_fee">Gratis Biaya Transfer</string>
+    <string name="hint_destination_bank">Bank Tujuan</string>
+    <string name="placeholder_choose_bank">Pilih Bank Tujuan</string>
+    <string name="label_account_number">Nomor Rekening</string>
+    <string name="hint_enter_account_number">Masukkan Nomor Rekening</string>
+    <string name="placeholder_account_number">Cth. 1988877999</string>
+    <string name="action_check_account">Cek Rekening</string>
+    <string name="title_account_detail">Detail Rekening</string>
+    <string name="title_recipient_detail">Detail Penerima</string>
+    <string name="message_ensure_recipient_name">Pastikan Nama Penerima Telah Sesuai</string>
+    <string name="label_save_recipient">Simpan Penerima</string>
+    <string name="desc_save_recipient">Simpan nomor rekening ke daftar tersimpan</string>
+    <string name="label_alias_name">Nama Alias</string>
+    <string name="placeholder_alias_name">Masukkan nama alias</string>
+    <string name="action_continue">Lanjutkan</string>
+    <string name="btn_continue">Lanjutkan</string>
+    <string name="title_choose_bank">Pilih Bank</string>
+    <string name="hint_search">Cari</string>
+    <string name="search_bank_hint">Cari nama bank</string>
+    <string name="label_empty_banks">Bank tidak ditemukan</string>
+    <string name="label_same_bank">Sesama Bank</string>
+    <string name="label_other_banks">Daftar Bank Lain</string>
+    <string name="section_other_banks">Daftar Bank Lain</string>
+
+    <!-- Transfer Detail -->
+    <string name="title_transfer_same_bank">Transfer Sesama</string>
+    <string name="label_send_to">Kirim ke</string>
+    <string name="label_nominal">Nominal</string>
+    <string name="label_schedule_transfer_prompt">Mau atur jadwal transfer?</string>
+    <string name="action_set_schedule">Atur Jadwal</string>
+    <string name="label_transfer_fee">Biaya Transfer</string>
+    <string name="action_check_transaction">Periksa Transaksi</string>
+    <string name="action_transfer">Transfer</string>
+    <string name="format_bank_account_detail">%1$s - %2$s</string>
+    <string name="label_input_transfer_amount">Masukkan Jumlah Transfer</string>
+    <string name="error_input_amount_required">Masukkan jumlah transfer</string>
+    <string name="label_transfer_nominal">Nominal Transfer</string>
+    <string name="hint_minimal_transfer">Minimal transfer Rp 10.000</string>
+    <string name="label_recipient_funds">Penerima Dana</string>
+    <string name="action_change">Ubah</string>
+    <string name="hint_add_notes">Tambah Keterangan</string>
+    <string name="label_note_optional">Keterangan (Opsional)</string>
+    <string name="label_execution_instant">Segera</string>
+    <string name="label_execution_scheduled">Terjadwal</string>
+    <string name="label_transfer_service">Layanan Transfer</string>
+    <string name="label_service_same_user">Sesama Pengguna</string>
+    <string name="desc_service_same_user">Real-time online 24/7</string>
+    <string name="empty_scheduled_service">Layanan transfer terjadwal belum tersedia</string>
+    <string name="label_free">Gratis</string>
+    <string name="badge_free">Gratis</string>
+    <string name="label_source_account">Rekening Sumber</string>
+    <string name="label_main_account">Rekening Utama</string>
+    <string name="title_select_source_account">Pilih Rekening Sumber</string>
+    <string name="error_source_account_same_as_destination">Rekening sumber tidak boleh sama dengan rekening tujuan</string>
+
+    <!-- Confirmation Bottom Sheet -->
+    <string name="title_check_transaction_again">Periksa Kembali Transaksi Anda</string>
+    <string name="title_transfer_confirmation">Konfirmasi Transfer</string>
+    <string name="message_ensure_recipient_correct">Pastikan Penerima Sudah Sesuai</string>
+    <string name="label_transaction_detail">Detail Transaksi</string>
+    <string name="label_transaction_choice">Pilihan Transaksi</string>
+    <string name="label_transfer_time">Waktu Transfer</string>
+    <string name="label_transaction_amount">Nominal Transaksi</string>
+    <string name="label_transfer_amount">Nominal Transfer</string>
+    <string name="label_service_fee">Biaya Layanan</string>
+    <string name="label_admin_fee">Biaya Admin</string>
+    <string name="label_total_transaction">Total Transaksi</string>
+    <string name="label_total_transfer">Total Transfer</string>
+    <string name="label_total_payment">Total Pembayaran</string>
+    <string name="label_notes">Keterangan</string>
+    <string name="label_note">Keterangan</string>
+
+    <!-- Transfer Ack / Receipt -->
+    <string name="title_transaction_success">Transaksi Berhasil</string>
+    <string name="title_transaction_failed">Transaksi Gagal</string>
+    <string name="title_transaction_in_process">Transaksi Dalam Proses</string>
+    <string name="label_recipient">Penerima</string>
+    <string name="label_sender">Pengirim</string>
+    <string name="action_view_more">Lihat Selengkapnya</string>
+    <string name="action_view_less">Tutup Detail</string>
+    <string name="message_valid_transaction_receipt">Resi ini merupakan bukti transaksi yang sah</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_share">Bagikan</string>
+    <string name="action_back_to_home">Kembali ke Beranda</string>
+    <string name="message_receipt_saved">Bukti transfer berhasil disimpan</string>
+    <string name="error_save_receipt_failed">Gagal menyimpan bukti transfer</string>
+    <string name="error_storage_permission_required">Izin penyimpanan dibutuhkan untuk menyimpan bukti transfer</string>
+    <string name="error_inquiry_failed">Gagal memeriksa rekening tujuan</string>
+    <string name="error_quote_failed">Gagal memproses kuotasi transfer</string>
+    <string name="error_execute_failed">Gagal memproses transaksi transfer</string>
+    <string name="label_reference_number">Nomor Referensi</string>
+    <string name="label_status">Status</string>
+    <string name="label_status_success">Berhasil</string>
+    <string name="label_receipt_title">BUKTI TRANSFER</string>
+    <string name="bank_name_full">BANK SUMSEL BABEL</string>
+    <string name="watermark_text">BANK SUMSELBABEL</string>
+    <string name="title_no_saved_account">Belum ada rekening tersimpan</string>
+
+    <!-- Delete Saved Account -->
+    <string name="cancel">Batal</string>
+    <string name="delete_account_list">Hapus Daftar Rekening</string>
+    <string name="title_delete_selected_account">Hapus Rekening Terpilih?</string>
+    <string name="desc_delete_selected_account">Rekening yang dihapus akan hilang dari daftar tersimpan dan tidak dapat dipulihkan. Lanjutkan menghapus rekening ini?</string>
+    <string name="action_delete_now">Hapus Sekarang</string>
+    <string name="account_deleted_success">Rekening Berhasil di Hapus</string>
+
+    <!-- Transfer MPIN -->
+    <string name="title_enter_pin">Masukkan PIN</string>
+    <string name="title_enter_mpin">Masukkan M-PIN</string>
+    <string name="error_invalid_mpin">M-Pin tidak sesuai</string>
+    <string name="title_tip_privacy">Jaga Kerahasiaan Data</string>
+    <string name="message_tip_privacy">Jangan pernah membagikan PIN kepada siapapun.</string>
+    <string name="search_transfer_list">Cari Daftar Transfer</string>
+    <string name="delete_list">Hapus Daftar</string>
+    <string name="failed_load_saved_list">Gagal Memuat Daftar\n</string>
+    <string name="no_saved_account_desc">Simpan rekening tujuan agar lebih mudah digunakan saat melakukan transfer berikutnya.</string>
+    <string name="title_account_owner">Pemilik Rekening</string>
+    <string name="title_change_alias_name">Ubah Nama Alias</string>
+    <string name="change_alias_name_desc">Perbarui nama rekening agar mudah dikenali saat melakukan transfer.</string>
+    <string name="label_remaining_transfer">"Sisa Kuota Transfer: "</string>
+    <string name="label_remaining_limit_transfer">"Sisa Limit Transfer: "</string>
+    <string name="label_alias">Nama Alias</string>
+    <string name="title_transfer_cannot_be_processed">Transfer Tidak Dapat Diproses</string>
+    <string name="label_account_invalid">Nomor Rekening Tidak Ditemukan</string>
+    <string name="label_message_account_invalid">Periksa kembali nomor rekening yang Anda masukkan. Pastikan sudah benar dan pilih bank tujuan dengan tepat.</string>
+    <string name="action_account_invalid_ok">Ok</string>
+    <string name="label_recipient_not_allowed">Tidak Dapat Kirim ke Rekening Ini</string>
+    <string name="label_message_recipient_not_allowed">Rekening ini tidak bisa digunakan. Mungkin sedang diblokir, tidak aktif, atau data rekening salah. Silakan cek kembali atau hubungi bank untuk info lebih lanjut.</string>
+    <string name="action_ok">OK</string>
+    <string name="error_alias_required">Nama alias wajib diisi.</string>
+    <string name="error_alias_already_used">Nama alias sudah digunakan, coba lagi menggunakan nama yang lain.</string>
+    <string name="action_update_status">Perbarui Status</string>
+    <string name="format_bank_sumselbabel">Bank Sumsel Babel - %1$s</string>
+    <string name="label_saved_account_exist">Nomor rekening ini sudah tersimpan</string>
+</resources>

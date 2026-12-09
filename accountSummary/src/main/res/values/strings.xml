@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_transaction_history">Riwayat Transaksi</string>
+    <string name="title_this_month_transactions">Aktivitas Transaksi</string>
+    <string name="action_search_transactions">Cari Transaksi</string>
+    <string name="action_transfer_funds">Pindahkan Dana</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_copy">Salin</string>
+    <string name="label_account_number">Nomor Rekening</string>
+    <string name="label_current_balance">Saldo Sekarang</string>
+    <string name="label_other_account">Rekening Lainnya</string>
+    <string name="message_no_transactions">Belum ada transaksi</string>
+    <string name="message_account_number_copied">Rekening Berhasil di Salin</string>
+    <string name="error_failed_to_load_transactions">Gagal memuat transaksi. Silakan coba lagi.</string>
+    <string name="error_failed_to_load_more">Gagal memuat transaksi tambahan: %1$s</string>
+    <string name="title_empty_transactions">Belum Ada Aktivitas Transaksi</string>
+    <string name="desc_empty_transactions">Belum ada aktivitas transaksi. Mulai lakukan transfer untuk melihat riwayat transaksi Anda di sini.</string>
+    <string name="title_failed_load_transaction">Data Transaksi Belum Dapat Dimuat</string>
+    <string name="desc_failed_load_transaction">Gagal memuat data transaksi. Silakan coba lagi untuk melihat riwayat transaksi Anda di sini.</string>
+    <string name="desc_failed_load_balance_transaction">Data transaksi belum dapat ditampilkan karena informasi saldo rekening belum berhasil dimuat.</string>
+    <string name="action_try_again_lowercase">Coba lagi</string>
+
+    <!-- Filter Strings -->
+    <string name="title_filter">Filter</string>
+    <string name="label_date">Tanggal</string>
+    <string name="hint_select_date_range">Pilih Rentang Tanggal</string>
+    <string name="label_quick_selection">Pilihan Cepat</string>
+    <string name="label_transaction_type">Jenis Transaksi</string>
+    <string name="label_transaction_category">Kategori Transaksi</string>
+    <string name="label_all">Semua</string>
+    <string name="label_transfer_cash">Transfer Tunai</string>
+    <string name="label_top_up">Top Up</string>
+    <string name="label_bills">Tagihan</string>
+    <string name="label_qr_pay">Qr Bayar</string>
+    <string name="label_cash_withdrawal">Tarik Tunai</string>
+    <string name="label_ziswaf">Ziswaf</string>
+    <string name="label_status_success">Berhasil</string>
+    <string name="label_status_failed">Gagal</string>
+    <string name="label_direction_in">Masuk</string>
+    <string name="label_direction_out">Keluar</string>
+    <string name="action_reset">Atur Ulang</string>
+    <string name="action_see_results">Lihat Hasil</string>
+    <string name="action_select_date">Pilih Tanggal</string>
+    <string name="label_start">Awal</string>
+    <string name="label_end">Akhir</string>
+    <string name="error_date_range_exceed_30_days">Maksimal jangka waktu adalah 30 hari.</string>
+    <!-- Account Selection Strings -->
+    <string name="title_select_transfer_destination_account">Pilih Tujuan Rekening Transfer</string>
+    <string name="desc_empty_destination_account">Tidak ada rekening lain untuk tujuan transfer.</string>
+    <string name="title_choose_source_account">Pilih Rekening Utama Anda</string>
+    <string name="title_destination_account">Rekening Tujuan</string>
+    <string name="label_remaining_transfer_quota">Sisa Kuota Transfer: 20 kali</string>
+    <string name="action_continue">Lanjutkan</string>
+    <string name="error_amount_required">Masukkan jumlah transfer</string>
+    <string name="label_primary_account">Rekening Utama</string>
+    <string name="label_other_account_item">Rekening Lain</string>
+    <string name="label_other_saving">Rekening Lain</string>
+    <string name="action_select_account">Pilih Rekening</string>
+    <string name="message_primary_account_updated">Rekening utama berhasil diubah</string>
+
+    <!-- Month Year Picker -->
+    <string name="action_previous_year">Tahun Sebelumnya</string>
+    <string name="action_next_year">Tahun Berikutnya</string>
+    <string name="choose_source_account">Pilih Rekening Utama Anda</string>
+    <string-array name="array_picker_months" translatable="false">
+        <item>JAN</item>
+        <item>FEB</item>
+        <item>MAR</item>
+        <item>APR</item>
+        <item>MAY</item>
+        <item>JUN</item>
+        <item>JUL</item>
+        <item>AUG</item>
+        <item>SEPT</item>
+        <item>OCT</item>
+        <item>NOV</item>
+        <item>DEC</item>
+    </string-array>
+</resources>

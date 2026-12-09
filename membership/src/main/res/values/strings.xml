@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title_part1">Yuk, mulai bertransaksi!\nMasuk ke </string>
+    <string name="welcome_title_highlight">New BSB Mobile</string>
+    <string name="welcome_title_part2">\nuntuk mengakses layanan perbankan Anda.</string>
+    <string name="welcome_button_start">Mulai</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Masuk</string>
+    <string name="login_greeting">Halo,</string>
+    <string name="login_remembered_user_clear">Hapus ID Pengguna tersimpan</string>
+    <string name="login_user_id_label">ID Pengguna</string>
+    <string name="login_user_id_placeholder">Masukkan ID Pengguna</string>
+    <string name="login_password_label">Kata Sandi</string>
+    <string name="login_password_placeholder">Masukkan Kata Sandi</string>
+    <string name="login_remember_user_id">Ingat ID Pengguna</string>
+    <string name="login_button_masuk">Masuk</string>
+    <string name="login_error_user_id_empty">Silakan masukkan ID Pengguna Anda.</string>
+    <string name="login_error_password_empty">Silakan masukkan kata sandi Anda.</string>
+    <string name="login_error_invalid_credentials">ID pengguna atau kata sandi salah. Silakan coba lagi</string>
+    <string name="login_pin_access_link">Masuk dengan PIN Akses Masuk</string>
+    <string name="login_activation_success">Aktivasi akun berhasil! Silakan masuk ke akun Anda.</string>
+
+    <!-- Title -->
+    <string name="title_create_password">Buat Kata Sandi</string>
+    <string name="title_create_new_password">Buat Kata Sandi Baru</string>
+    <string name="title_password_rules">Aturan Kata Sandi</string>
+
+    <!-- Message -->
+    <string name="message_create_password_subtitle">Buat kata sandi yang aman untuk masuk ke New BSB Mobile dan melindungi akun Anda.</string>
+
+    <!-- Label -->
+    <string name="label_user_id">ID Pengguna</string>
+    <string name="label_new_password">Kata Sandi Baru</string>
+    <string name="label_confirm_new_password">Ulangi Kata Sandi Baru</string>
+    <string name="label_rule_length">Terdiri dari 8–15 karakter</string>
+    <string name="label_rule_symbol">Minimal 1 simbol (! @ # $ %)</string>
+    <string name="label_rule_upper_lower_case">Huruf besar &amp; huruf kecil</string>
+    <string name="label_rule_no_space">Tanpa spasi</string>
+    <string name="label_rule_include_number">Minimal 1 angka</string>
+
+    <!-- Hint -->
+    <string name="hint_new_password">Masukkan Kata Sandi Baru</string>
+    <string name="hint_confirm_new_password">Ulangi Kata Sandi Baru</string>
+
+    <!-- Action -->
+    <string name="action_continue">Lanjutkan</string>
+
+    <!-- Error -->
+    <string name="error_general">Terjadi kesalahan. Silakan coba kembali.</string>
+    <string name="error_password_not_match">Ulangi kata sandi tidak sesuai</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">Akun Saya</string>
+    <string name="profile_section_account">Akun</string>
+    <string name="profile_section_account_preference">Preferensi</string>
+    <string name="profile_section_security">Keamanan</string>
+    <string name="profile_section_info_and_help">Informasi dan Bantuan</string>
+    <string name="profile_menu_email">Email</string>
+    <string name="profile_menu_source_account">Kelola Rekening Sumber</string>
+    <string name="profile_menu_language">Bahasa</string>
+    <string name="profile_menu_change_password">Ganti Kata Sandi</string>
+    <string name="profile_menu_biometric">Gunakan Biometrik untuk Masuk</string>
+    <string name="profile_menu_biometric_active">Biometrik Aktif</string>
+    <string name="profile_menu_biometric_description">Face ID / Sidik Jari</string>
+    <string name="profile_menu_change_access_login">Ganti Pin Akses Masuk</string>
+    <string name="profile_menu_change_mpin">Ganti M-PIN</string>
+    <string name="profile_menu_faq">FAQ</string>
+    <string name="profile_menu_terms">Syarat dan Ketentuan</string>
+    <string name="profile_menu_about">Tentang BSB Mobile</string>
+    <string name="profile_menu_atm_location">Lokasi ATM</string>
+    <string name="profile_menu_help_center">Pusat Bantuan</string>
+    <string name="profile_menu_logout">Keluar</string>
+    <string name="profile_app_version">New BSB Mobile Banking\nVersi %1$s</string>
+    <string name="profile_action_edit">Ubah Profil</string>
+
+    <!-- Preview -->
+    <string name="preview_profile_name">Robet Davis Chaniago</string>
+    <string name="preview_profile_phone_number">0813 3344 5566</string>
+
+    <!-- Sample -->
+    <string name="sample_user_id" translatable="false">Robet123</string>
+    <string name="sample_password" translatable="false">Password1</string>
+</resources>

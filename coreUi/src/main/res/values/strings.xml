@@ -1,0 +1,108 @@
+<resources>
+    <!-- Label -->
+    <string name="label_account">Rekening</string>
+    <string name="label_account_number_prefix">No. Rekening:</string>
+    <string name="label_current_balance">Saldo Sekarang</string>
+    <string name="label_current_saving">Tabungan Sekarang</string>
+    <string name="label_primary_account">Rekening Utama</string>
+    <string name="label_other_account">Rekening Lain</string>
+    <string name="label_other_saving">Rekening Lain</string>
+    <string name="label_choosen_account">Rekening terpilih</string>
+    <string name="format_rupiah">Rp %1$s</string>
+    <string name="minimum_transfer">Nilai minimal transfer adalah</string>
+    <string name="maximum_transfer">Nilai maksimal transfer adalah</string>
+
+    <!-- Action -->
+    <string name="action_copy">Salin</string>
+    <string name="action_select_account">Pilih Rekening</string>
+    <string name="action_see_detail">Lihat Detail</string>
+    <string name="action_show">Di Tampilkan</string>
+    <string name="action_hide">Di Sembunyikan</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_delete">Hapus</string>
+
+    <!-- Login -->
+    <string name="title_login_account">Masuk Akun</string>
+    <string name="title_enter_phone_number">Masukkan Nomor Handphone</string>
+    <string name="subtitle_enter_phone_number">Silakan masukkan nomor handphone yang terdaftar untuk melanjutkan proses masuk.</string>
+    <string name="placeholder_phone_number">Nomor Handphone (08xxxxxxxxxx)</string>
+    <string name="action_continue">Lanjutkan</string>
+
+    <!-- otp -->
+    <string name="title_login_otp">Masukkan OTP</string>
+    <string name="otp_description">Masukkan 6 digit kode OTP yang telah dikirimkan ke nomor %1$s</string>
+    <string name="otp_not_received">Tidak menerima kode OTP?</string>
+    <string name="otp_resend">Kirim Ulang OTP</string>
+    <string name="otp_sent">Kode OTP Berhasil di Kirim</string>
+    <string name="otp_expired">Kode OTP telah kedaluwarsa, silakan kirim ulang OTP</string>
+    <string name="otp_send_failed">Kode belum dapat dikirim. Silakan coba kembali.</string>
+    <string name="otp_invalid">Kode OTP tidak valid. Silakan periksa kembali dan coba lagi.</string>
+    <string name="otp_verified">Kode OTP berhasil diverifikasi.</string>
+
+    <!-- Other -->
+    <string name="text_hide_balance">Sembunyikan Saldo</string>
+    <string name="text_show_balance"></string>
+    <string name="tampilkan_saldo">Tampilkan saldo</string>
+    <string name="other_account">Rekening Lainnya</string>
+    <string name="action_close">Tutup</string>
+    <string name="label_input_transfer">Masukkan Jumlah Transfer</string>
+    <string name="edit_account">Edit rekening</string>
+    <string name="label_saving">Tabungan</string>
+
+    <!-- Preview -->
+    <string name="preview_menu_item_about">Tentang BSB Mobile</string>
+    <string name="preview_menu_item_biometric">Gunakan Biometrik untuk Masuk</string>
+    <string name="preview_menu_item_biometric_active">Biometrik</string>
+    <string name="preview_menu_item_biometric_description">Face ID / Sidik Jari</string>
+    <string name="preview_security_detected_message">Perangkat Anda terdeteksi dalam kondisi root. Demi keamanan data pribadi dan transaksi Anda, aplikasi ini tidak dapat digunakan pada perangkat yang telah dimodifikasi.</string>
+    <string name="title_empty_filter">Tidak ada hasil yang sesuai.</string>
+    <string name="message_empty_filter">Gunakan kata kunci atau filter berbeda.</string>
+    <string name="action_reset_filter">Atur Ulang Filter</string>
+    <string name="chip_reset">Atur Ulang</string>
+
+    <!-- Error message -->
+    <string name="maintenance_error_title">Aplikasi Sedang Maintenance</string>
+    <string name="maintenance_error_button">Tutup Aplikasi</string>
+    <string name="server_error_title">Gangguan Server / Sistem Down</string>
+    <string name="server_error_desc">Layanan sedang mengalami gangguan dan kami sedang memperbaikinya. Silakan coba lagi dalam beberapa saat.</string>
+    <string name="update_required_title">Aplikasi Memerlukan Pembaruan</string>
+    <string name="update_required_desc">Perbarui aplikasi untuk menikmati fitur terbaru dan pengalaman yang lebih lancar.</string>
+    <string name="general_error_title">Terjadi Kesalahan</string>
+    <string name="general_error_desc">Maaf, ada kendala yang tidak terduga. Silakan coba lagi dalam beberapa saat.</string>
+    <string name="general_error_code">Kode: %1$s</string>
+    <string name="security_detected_title">Akses Ditolak</string>
+    <string name="security_detected_button">Tutup Aplikasi</string>
+    <string name="connection_error_title">Koneksi Terputus</string>
+    <string name="connection_error_desc">Mohon pastikan perangkat Anda terhubung ke internet dengan baik, lalu silakan coba kembali dalam beberapa saat.</string>
+    <string name="coming_soon_title">Fitur ini Segera Hadir</string>
+    <string name="coming_soon_desc">Fitur baru akan segera tersedia untuk meningkatkan pengalaman Anda.</string>
+    <string name="session_expired_title">Sesi Anda Telah Berakhir</string>
+    <string name="session_expired_desc">Demi keamanan data dan transaksi, sesi Anda telah berakhir secara otomatis. Silakan masuk kembali untuk melanjutkan</string>
+
+    <!-- Button Error message -->
+    <string name="try_again_button">Coba Lagi</string>
+    <string name="renew_button">Perbarui Sekarang</string>
+    <string name="oke_button">Oke</string>
+    <string name="session_expired_button">Masuk Kembali</string>
+
+    <!-- Confirmation Bottom Sheet -->
+    <string name="cancel_activation_title">Batalkan Proses Aktivasi?</string>
+    <string name="cancel_activation_desc">Proses aktivasi belum selesai. Jika keluar sekarang, semua data tidak tersimpan dan Anda harus mengulang proses verifikasi dari awal. Yakin ingin membatalkan?</string>
+    <string name="logout_confirmation_title">Keluar Akun</string>
+    <string name="logout_confirmation_description">Anda akan keluar dari akun New BSB Mobile. Yakin ingin keluar dari Akun Anda?</string>
+    <string name="action_cancel_logout">Batal</string>
+    <string name="action_exit">Keluar</string>
+    <string name="action_stay_exit">Tetap Keluar</string>
+    <string name="cancel_login_pin_title">PIN Akses Masuk Belum Selesai Dibuat</string>
+    <string name="cancel_login_pin_desc">Jika Anda keluar, proses pembuatan PIN akses masuk akan dibatalkan dan Anda perlu membuatnya kembali. Yakin ingin tinggalkan aplikasi?</string>
+    <string name="action_cancel">Batal</string>
+
+    <string name="format_days">%d Hari</string>
+    <string name="label_today">Hari Ini</string>
+
+    <!-- MPIN Shared Strings -->
+    <string name="title_enter_mpin">Masukkan M-PIN</string>
+    <string name="title_tip_privacy">Jaga Kerahasiaan Data</string>
+    <string name="message_tip_privacy">Jangan pernah membagikan PIN kepada siapapun.</string>
+
+</resources>

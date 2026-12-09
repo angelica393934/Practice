@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+    The server chain ends at Sectigo Public Server Authentication Root R46, which Android 14 and
+    older do not ship. The bundled R46 is cross-signed by USERTrust RSA, so those devices can
+    still verify the chain. Remove it once the server sends the full CABundle chain.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">banksumselbabel.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/sectigo_public_server_authentication_root_r46" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

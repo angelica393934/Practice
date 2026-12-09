@@ -1,0 +1,60 @@
+<resources>
+    <!-- Splash Screen -->
+    <string name="title_app_logo">NBS</string>
+    <string name="title_app_name_splash">New BSB Mobile</string>
+    <string name="splash_disclaimer">PT Bank Pembangunan Daerah Sumatera Selatan dan Bangka Belitung berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK) dan Bank Indonesia (BI), serta merupakan peserta penjaminan Lembaga Penjamin Simpanan (LPS).</string>
+    <string name="splash_app_title">New Bank Sumsel Babel Mobile</string>
+    <string name="splash_app_version">Versi %1$s</string>
+
+    <!-- Onboarding Screen -->
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_step1_title">Selamat datang di\nNew BSB Mobile</string>
+    <string name="onboarding_step1_desc">Terima kasih telah mempercayai transaksi keuangan Anda di Bank Sumsel Babel, pastikan Anda telah mendaftarkan layanan New BSB Mobile melalui Customer Service di Kantor Layanan Bank Sumsel Babel terdekat.</string>
+    <string name="onboarding_step1_btn">Mulai</string>
+    <string name="onboarding_step2_title">Kelola keuangan Anda dengan mudah dan nyaman</string>
+    <string name="onboarding_step2_desc">Merupakan suatu kehormatan bagi kami dapat melayani Anda, Silakan menggunakan layanan perbankan 24 jam dengan New BSB Mobile, dapatkan kemudahan dan kenyamanan dalam melakukan transaksi keuangan kapan pun dan di mana pun Anda inginkan.</string>
+    <string name="onboarding_step2_btn">Lanjutkan</string>
+    <string name="onboarding_step3_title">Keamanan dalam bertransaksi</string>
+    <string name="onboarding_step3_desc">Jaga keamanan akun New BSB Mobile Anda dengan tidak membagikan informasi rahasia kepada siapa pun. Petugas Bank Sumsel Babel tidak pernah meminta PIN, kata sandi, atau kode OTP Anda.</string>
+    <string name="onboarding_step3_btn">Lanjutkan</string>
+    <string name="onboarding_step4_title">Masuk ke akun Anda</string>
+    <string name="onboarding_step4_desc">Mengelola ekosistem keuangan daerah &amp; mitra bisnis secara terintegrasi dan berkelanjutan.</string>
+    <string name="onboarding_btn_login">Masuk ke Akun</string>
+    <string name="onboarding_btn_register">Daftar Sekarang</string>
+
+    <!-- Actions -->
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_back">Back</string>
+
+    <!-- Labels -->
+    <string name="label_notification_count">Notification Count (Int): %1$d</string>
+
+    <!-- Messages -->
+    <string name="message_logging_out">Sedang keluar...</string>
+    <string name="message_app_slogan">Secure. Simple. Smart.</string>
+
+    <!-- Errors -->
+    <string name="error_failed_to_load_more">Failed to load more: %1$s</string>
+
+    <!-- App security (nucleo-security) -->
+    <string name="label_default_security_detected">Versi aplikasi ini tampaknya telah dimodifikasi atau rusak. Demi keamanan dan privasi data Anda, aplikasi ini tidak dapat dilanjutkan.</string>
+    <string name="message_app_security_cloner">Aplikasi Anda terdeteksi sebagai aplikasi klon. Untuk menjaga keamanan Anda dan kinerja optimal aplikasi, silakan gunakan aplikasi New BSB Mobile dari Play Store.</string>
+    <string name="message_app_security_debugger">Perangkat Anda terdeteksi mengaktifkan debugger, silakan matikan untuk melanjutkan menggunakan aplikasi New BSB Mobile.</string>
+    <string name="message_app_security_dev_setting">Perangkat Anda terdeteksi mengaktifkan opsi pengembang, silakan matikan untuk melanjutkan menggunakan aplikasi New BSB Mobile.</string>
+    <string name="message_app_security_play_store">Aplikasi Anda diinstal dari sumber yang tidak diizinkan. Silakan instal ulang aplikasi melalui Google Play Store.</string>
+    <string name="message_app_security_rooted">Perangkat Anda terdeteksi dalam kondisi root. Demi keamanan data pribadi dan transaksi Anda, aplikasi ini tidak dapat digunakan pada perangkat yang telah dimodifikasi.</string>
+    <string name="message_app_security_emulator">Gunakanlah perangkat asli tanpa emulator untuk mengakses dan menggunakan aplikasi ini sepenuhnya.</string>
+
+    <!-- otp -->
+    <string name="title_login_otp">Masukkan OTP</string>
+    <string name="otp_description">Masukkan 6 digit kode OTP yang telah dikirimkan ke nomor %1$s</string>
+    <string name="otp_not_received">Tidak menerima kode OTP?</string>
+    <string name="otp_resend">Kirim Ulang OTP</string>
+    <string name="otp_sent">Kode OTP Berhasil di Kirim</string>
+    <string name="otp_send_failed">Kode belum dapat dikirim. Silakan coba kembali.</string>
+    <string name="otp_invalid">Kode OTP tidak sesuai. Periksa dan coba lagi.</string>
+    <string name="otp_verified">Kode OTP berhasil diverifikasi.</string>
+
+</resources>

@@ -1,0 +1,46 @@
+# IntelliJ / Android Studio
+*.iml
+/.idea/
+.DS_Store
+
+# Gradle
+.gradle
+**/build/
+/captures
+.externalNativeBuild
+.cxx
+output.json
+
+# Local configuration files
+/local.properties
+env.properties
+
+# APKs and build outputs
+*.apk
+*.ap_
+*.aab
+mapping.txt
+output-metadata.json
+
+# Signing files
+*.jks
+*.keystore
+
+# Memory / profiling files
+*.log
+*.hprof
+
+# Plan
+.artifacts/
+
+# Firebase
+google-services.json
+
+# Fastlane
+fastlane/report.xml
+fastlane/README.md
+graphify-out
+
+# Bundler
+/vendor/bundle
+/.bundle

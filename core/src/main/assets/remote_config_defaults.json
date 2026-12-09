@@ -1,0 +1,41 @@
+{
+  "cfg_version": 1,
+  "cfg_force_update": {
+    "require_force_update": false,
+    "version_code": 1000020
+  },
+  "cfg_maintenance_mode": {
+    "require_maintenance_mode": false,
+    "maintenance_message": "Mohon tunggu beberapa saat"
+  },
+  "flag_ssl_pinning": true,
+  "cfg_dynamic_ssl_pinning": {
+    "lastUpdatedAt": "2026-11-03 10:00:00",
+    "pairs": [
+      {
+        "domain": "mbanking.banksumselbabel.com",
+        "fingerprints": [
+          "8F0C319AA6E829FAD8BDD16D07CAF3636ABAA45ABAB3BC135929F06403CF1142",
+          "6542D176BED50F193C0CE297AE44ECD8A0A86BEC2EDE682769344059B4E78530",
+          "92F351BF3D54164DFA8DD8F9E1139D3150349786485D2B9EECD00E2971C1E6C5"
+        ]
+      }
+    ]
+  },
+  "flag_rasp": true,
+  "cfg_rasp": {
+    "app_tampering": false,
+    "hook": false,
+    "malware": false,
+    "root": true,
+    "cloner": false,
+    "emulator": true,
+    "debugger": true,
+    "dev_setting": false,
+    "installer": false,
+    "supported_alternative_stores": [
+      "com.android.vending",
+      "com.google.android.feedback"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="88dp"
+    android:height="88dp"
+    android:viewportWidth="88"
+    android:viewportHeight="88">
+  <!-- Outer soft glow / ring droplets -->
+  <path
+      android:pathData="M44,4C21.91,4 4,21.91 4,44C4,66.09 21.91,84 44,84C66.09,84 84,66.09 84,44C84,21.91 66.09,4 44,4Z"
+      android:fillColor="#BAE6FD"
+      android:fillAlpha="0.45"/>
+  <!-- Droplet accent on left -->
+  <path
+      android:pathData="M18,34C18,22 28,14 40,14C32,18 24,28 24,42C24,56 32,66 40,70C28,70 18,60 18,48Z"
+      android:fillColor="#BAE6FD"
+      android:fillAlpha="0.7"/>
+  <!-- Bubble bottom left -->
+  <path
+      android:pathData="M24,72A4,4 0,1 1,24,64A4,4 0,1 1,24,72Z"
+      android:strokeColor="#7DD3FC"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"/>
+  <!-- Bubble top right sparkle -->
+  <path
+      android:pathData="M70,24L71,28L75,29L71,30L70,34L69,30L65,29L69,28Z"
+      android:fillColor="#7DD3FC"/>
+  <!-- Inner circular badge -->
+  <path
+      android:pathData="M44,16C28.54,16 16,28.54 16,44C16,59.46 28.54,72 44,72C59.46,72 72,59.46 72,44C72,28.54 59.46,16 44,16Z"
+      android:fillColor="#67CDFE"/>
+  <path
+      android:pathData="M44,18C29.64,18 18,29.64 18,44C18,58.36 29.64,70 44,70C58.36,70 70,58.36 70,44C70,29.64 58.36,18 44,18Z"
+      android:fillColor="#0EA3E8"/>
+  <!-- Checkmark -->
+  <path
+      android:pathData="M34,44.5L40.5,51L54.5,37"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="4.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:fillColor="#00000000"/>
+</vector>
+

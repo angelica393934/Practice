@@ -1,0 +1,99 @@
+default_platform(:android)
+platform :android do
+
+  desc "Send Message Notifier"
+  lane :send_discord_message do |options|
+    $type = options[:type] || "s_dist"
+    $build_type = options[:build_type]
+    $user = options[:user]
+    $pid = ENV["CI_PIPELINE_ID"]
+    $commit = options[:commit].to_s.strip
+
+    $webhooks_url = ENV["WEBHOOKS_URL"]
+    $projectName = ENV["PROJECT_NAME"]
+    $projectLogo = ENV["PROJECT_THUMBNAIL"]
+
+    $data = sh("xsv search -s \"Gitlab Username\" \"#$user\" \"../.gitlab/mobile_team.csv\" | xsv select 1-6 | tail -1")
+    $datas = $data.strip.split(',').map(&:strip)
+    $discordUser = $datas[2]
+    $fullname = $datas[1]
+    $profile_photo = $datas[5]
+    $submessage = "Last commit:\\n- #$commit"
+
+    case $type
+    when "s_dist"
+      $message = "Hi <@!#$discordUser>!! Your #{$build_type.capitalize} build has already uploaded to Firebase :ear_of_rice: :rocket: :rocket: :full_moon:"
+      $color = "0x00ff00"
+    when "f_dist"
+      $message = "Hi <@!#$discordUser>!! Your #{$build_type.capitalize} build is failing, nothing to upload as for now :chart_with_downwards_trend: :chart_with_downwards_trend: :chart_with_downwards_trend: ."
+      $color = "0xff0000"
+    else
+      UI.user_error!("Unknown type: #{$type}")
+    end
+    $link = "#{ENV["PROJECT_REPO_URL"]}-/pipelines/#$pid"
+    $linkTitle = "Pipeline \##$pid"
+
+    Dir.chdir("..") do
+     sh(
+      "scripts/discord.sh "\
+      "--webhook-url=\"#$webhooks_url\" "\
+      "--thumbnail=\"#$projectLogo\" "\
+      "--username=\"#$projectName\" "\
+      "--description=\"#$submessage\" "\
+      "--text=\"#$message\" "\
+      "--author=\"#$fullname\" "\
+      "--title=\"#$linkTitle\" "\
+      "--url=\"#$link\" "\
+      "--author-icon=\"#$profile_photo\" "\
+      "--color=\"#$color\""
+     )
+    end
+  end
+
+  desc "Distribute to Firebase App Distribution"
+  lane :distribute_firebase do |options|
+    service_account = options[:service_account]
+    firebase_id = options[:firebase_id]
+    variant = options[:variant]
+    build_number = options[:build_number]
+    change_logs = options[:change_logs]
+    # Comma-separated Firebase group aliases (not display names); groups live per Firebase project.
+    groups = options[:groups].to_s.empty? ? "tester" : options[:groups]
+
+    flavor, build_type = case variant
+      when "develop" then ["dev", "debug"]
+      when "developRelease" then ["dev", "release"]
+      when "staging" then ["staging", "debug"]
+      when "stagingRelease" then ["staging", "release"]
+      when "productionDebug" then ["prod", "debug"]
+      when "productionRelease" then ["prod", "release"]
+      else UI.user_error!("Unknown variant: #{variant}")
+    end
+
+    # Override the versionCode from VersionHandler with the CI build number when provided.
+    assemble_properties = { "org.gradle.logging.level" => "quiet" }
+    assemble_properties["APP_BUILD_NUMBER"] = build_number unless build_number.to_s.empty?
+    gradle(task: "clean")
+    gradle(
+      task: "assemble",
+      flavor: flavor,
+      build_type: build_type,
+      properties: assemble_properties,
+      flags: "--warning-mode none"
+    )
+    apk_path = Actions.lane_context[SharedValues::GRADLE_APK_OUTPUT_PATH]
+
+    last_commit = last_git_commit
+    changelogs = change_logs.to_s.empty? ? changelog_from_git_commits(commits_count: 5, pretty: "- %s") : change_logs
+    release_note = "New build from #{git_branch} by #{last_commit[:author]}.\nChangelogs:\n#{changelogs}"
+
+    firebase_app_distribution(
+      app: firebase_id,
+      android_artifact_path: apk_path,
+      android_artifact_type: "APK",
+      release_notes: release_note,
+      service_credentials_file: service_account,
+      groups: groups
+    )
+  end
+end

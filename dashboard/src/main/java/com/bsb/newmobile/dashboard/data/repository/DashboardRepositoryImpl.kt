@@ -1,0 +1,100 @@
+package com.bsb.newmobile.dashboard.data.repository
+
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import com.bsb.newmobile.core.pagination.model.PagingResult
+import com.bsb.newmobile.core.pagination.paginatedFlow
+import com.bsb.newmobile.core.pagination.strategy.OffsetLimitStrategy
+import com.bsb.newmobile.core.pagination.strategy.PagingRefreshPolicy
+import com.bsb.newmobile.dashboard.R
+import com.bsb.newmobile.dashboard.data.mapper.toDomain
+import com.bsb.newmobile.dashboard.data.remote.DashboardRemoteDataSource
+import com.bsb.newmobile.dashboard.domain.model.Account
+import com.bsb.newmobile.dashboard.domain.model.Menu
+import com.bsb.newmobile.dashboard.domain.model.NotificationItem
+import com.bsb.newmobile.dashboard.domain.model.Promo
+import com.bsb.newmobile.dashboard.domain.repository.DashboardRepository
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+
+class DashboardRepositoryImpl @Inject constructor(
+    override val remoteDataSource: DashboardRemoteDataSource
+) : DashboardRepository {
+
+    override suspend fun getPrimaryAccount(): Account {
+        val response = remoteDataSource.getPrimaryAccount()
+        return response.data.toDomain()
+    }
+
+    override suspend fun getMenu(): Menu {
+        val response = remoteDataSource.getMenu()
+        return response.data.toDomain()
+    }
+
+    override suspend fun getPromos(): List<Promo> {
+        // ponytail: static dummy promo until PromoApiClient/CMS endpoint is ready
+        val defaultDescription = """
+            Dapatkan diskon hingga Rp100.000 saat berbelanja di Rumah Busana Tria dengan menggunakan BSB Mobile (QRIS On Us) atau Debit EDC Bank Sumsel Babel.
+
+            Belanja mulai Rp600.000 – Rp2.500.000
+            Promo berlaku hingga Desember 2026
+            Berlaku 2 kali transaksi per rekening/orang/hari
+
+            Ayo segera download dan gunakan selalu BSB Mobile untuk transaksi belanja Anda agar lebih praktis, aman, dan nikmati promo menarik lainnya.
+
+            Info produk & layanan perbankan:
+            BSB Call Center 1500711
+            @banksumselbabelofficial @bsb.marcom
+        """.trimIndent()
+
+        return listOf(
+            Promo(
+                id = "1",
+                title = "Belanja Makin Hemat Hidup Makin Nikmat",
+                date = "22 Mei 2026",
+                imageRes = R.drawable.img_news1,
+                description = defaultDescription,
+            ),
+            Promo(
+                id = "2",
+                title = "Waktunya Upgrade Lemarimu",
+                date = "22 Mei 2026",
+                imageRes = R.drawable.img_news2,
+                description = defaultDescription,
+            ),
+            Promo(
+                id = "3",
+                title = "Undian Super Grand Prize",
+                date = "22 Mei 2026",
+                imageRes = R.drawable.img_news3,
+                description = defaultDescription,
+            ),
+        )
+    }
+
+    override suspend fun getPromoDetail(id: String): Promo? =
+        getPromos().firstOrNull { it.id == id }
+
+    override fun getNotifications(
+        filter: String?,
+        pageSize: Int,
+    ): Flow<PagingData<NotificationItem>> = paginatedFlow(
+        strategy = OffsetLimitStrategy(PagingRefreshPolicy.RESET_TO_INITIAL),
+        pagingConfig = PagingConfig(
+            pageSize = pageSize,
+            initialLoadSize = pageSize,
+            prefetchDistance = 1,
+            enablePlaceholders = false,
+        ),
+        fetch = { offset, limit ->
+            val response = remoteDataSource.getNotifications(
+                filter = filter,
+                limit = limit,
+                skip = offset,
+            )
+            val items = response.data?.items.orEmpty()
+            PagingResult(items = items)
+        },
+        mapper = { it.toDomain() },
+    )
+}
