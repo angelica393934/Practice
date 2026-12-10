@@ -26,10 +26,9 @@ import com.bsb.newmobile.authorization.presentation.loginpin.LoginPinViewModel
 import com.bsb.newmobile.authorization.presentation.mpin.MpinIntent
 import com.bsb.newmobile.authorization.presentation.mpin.MpinScreen
 import com.bsb.newmobile.authorization.presentation.mpin.MpinViewModel
-import com.bsb.newmobile.authorization.presentation.otp.ActivationOtpEffect
-import com.bsb.newmobile.authorization.presentation.otp.ActivationOtpIntent
-import com.bsb.newmobile.authorization.presentation.otp.ActivationOtpScreen
-import com.bsb.newmobile.authorization.presentation.otp.ActivationOtpViewModel
+import com.bsb.newmobile.authorization.presentation.otp.OtpIntent
+import com.bsb.newmobile.authorization.presentation.otp.OtpScreen
+import com.bsb.newmobile.authorization.presentation.otp.OtpViewModel
 import com.bsb.newmobile.authorization.presentation.phonenumber.ActivationInputPhoneNumberEffect
 import com.bsb.newmobile.authorization.presentation.phonenumber.ActivationInputPhoneNumberScreen
 import com.bsb.newmobile.authorization.presentation.phonenumber.ActivationInputPhoneNumberViewModel
@@ -37,7 +36,6 @@ import com.bsb.newmobile.navigation.back
 import com.bsb.newmobile.navigation.backTo
 import com.bsb.newmobile.navigation.clearAndGoTo
 import com.bsb.newmobile.navigation.destination.ActivationInputPhoneNumberDestination
-import com.bsb.newmobile.navigation.destination.ActivationOtpDestination
 import com.bsb.newmobile.navigation.destination.AppNavKey
 import com.bsb.newmobile.navigation.destination.BiometricActivationTncDestination
 import com.bsb.newmobile.navigation.destination.CreatePasswordDestination
@@ -46,6 +44,10 @@ import com.bsb.newmobile.navigation.destination.LoginDestination
 import com.bsb.newmobile.navigation.destination.LoginPinDestination
 import com.bsb.newmobile.navigation.destination.LoginPinVerificationDestination
 import com.bsb.newmobile.navigation.destination.MpinDestination
+import com.bsb.newmobile.navigation.destination.OtpDestination
+import com.bsb.newmobile.navigation.replaceLast
+import com.bsb.newmobile.navigation.utils.enums.OtpPurpose
+import com.bsb.newmobile.shared.domain.strategy.OtpNavEffect
 import com.bsb.newmobile.navigation.destination.TransferAckDestination
 import com.bsb.newmobile.navigation.goTo
 import com.bsb.newmobile.shared.domain.strategy.MpinNavEffect
@@ -64,7 +66,8 @@ fun EntryProviderScope<AppNavKey>.authorizationNavigation(
                 when (effect) {
                     is ActivationInputPhoneNumberEffect.NavigateToOtp -> {
                         backStack.goTo(
-                            ActivationOtpDestination(
+                            OtpDestination(
+                                purpose = OtpPurpose.ACTIVATION,
                                 phoneNumber = effect.phoneNumber,
                                 otpRef = effect.otpData.otpRef,
                                 maskedPhone = effect.otpData.maskedPhone,
@@ -85,20 +88,23 @@ fun EntryProviderScope<AppNavKey>.authorizationNavigation(
         )
     }
 
-    entry<ActivationOtpDestination> { destination ->
-        val viewModel: ActivationOtpViewModel = hiltViewModel()
+    entry<OtpDestination> { destination ->
+        val viewModel: OtpViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val focusRequester = remember { FocusRequester() }
         val keyboardController = LocalSoftwareKeyboardController.current
 
         LaunchedEffect(destination) {
             viewModel.onIntent(
-                ActivationOtpIntent.Init(
-                    phoneNumber = destination.phoneNumber,
+                OtpIntent.Init(
+                    purpose = destination.purpose,
                     otpRef = destination.otpRef,
                     maskedPhone = destination.maskedPhone,
                     expiresIn = destination.expiresIn,
-                    resendIn = destination.resendIn
+                    resendIn = destination.resendIn,
+                    phoneNumber = destination.phoneNumber,
+                    quoteId = destination.quoteId,
+                    alias = destination.alias
                 )
             )
         }
@@ -106,23 +112,36 @@ fun EntryProviderScope<AppNavKey>.authorizationNavigation(
         LaunchedEffect(Unit) {
             viewModel.effect.collect { effect ->
                 when (effect) {
-                    is ActivationOtpEffect.NavigateToCreatePassword -> {
+                    is OtpNavEffect.NavigateToCreatePassword -> {
                         // OTP is consumed: going back from create password lands on phone number input
                         backStack.backTo(ActivationInputPhoneNumberDestination)
                         backStack.goTo(CreatePasswordDestination(userId = effect.userId))
                     }
 
-                    ActivationOtpEffect.RequestOtpFocus -> {
+                    is OtpNavEffect.NavigateToMpin -> {
+                        // OTP is consumed: going back from MPIN lands on the screen before the OTP
+                        backStack.replaceLast(
+                            MpinDestination(
+                                purpose = effect.purpose,
+                                quoteId = effect.quoteId,
+                                alias = effect.alias
+                            )
+                        )
+                    }
+
+                    OtpNavEffect.NavigateToHome -> backStack.clearAndGoTo(HomeDashboardDestination)
+
+                    OtpNavEffect.RequestOtpFocus -> {
                         focusRequester.requestFocus()
                         keyboardController?.show()
                     }
 
-                    ActivationOtpEffect.NavigateBack -> backStack.back()
+                    OtpNavEffect.NavigateBack -> backStack.back()
                 }
             }
         }
 
-        ActivationOtpScreen(
+        OtpScreen(
             state = state,
             onIntent = viewModel::onIntent,
             focusRequester = focusRequester

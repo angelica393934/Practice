@@ -67,8 +67,8 @@ fun GeneralErrorBottomSheet(
 
         Text(
             text = title,
-            style = Bsb.Font.heading2,
-            color = Bsb.Color.baseColor.gray950,
+            style = Bsb.Font.BodyXL.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -77,8 +77,8 @@ fun GeneralErrorBottomSheet(
 
         Text(
             text = desc,
-            style = Bsb.Font.text4,
-            color = Bsb.Color.baseColor.gray400,
+            style = Bsb.Font.BodyS.Regular,
+            color = Bsb.Color.Text.Neutral400,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -88,8 +88,8 @@ fun GeneralErrorBottomSheet(
             Spacer(modifier = Modifier.height(Dimension.SIZE_8))
             Text(
                 text = stringResource(R.string.general_error_code, errorCode.label),
-                style = Bsb.Font.caption3,
-                color = Bsb.Color.baseColor.gray400,
+                style = Bsb.Font.BodyXS.Bold,
+                color = Bsb.Color.Text.Neutral400,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )

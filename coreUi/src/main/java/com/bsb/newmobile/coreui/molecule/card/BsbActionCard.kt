@@ -37,8 +37,8 @@ fun BsbActionCard(
     modifier: Modifier = Modifier,
     @DrawableRes leadingIconRes: Int? = null,
     @DrawableRes trailingIconRes: Int? = R.drawable.ic_chevron_right,
-    containerColor: Color = Bsb.Color.baseColor.primary8,
-    contentColor: Color = Bsb.Color.baseColor.primary2,
+    containerColor: Color = Bsb.Color.BG.Brand50,
+    contentColor: Color = Bsb.Color.Text.Brand500,
     iconSize: Dp = Dimension.SIZE_24,
     trailingIconSize: Dp = Dimension.SIZE_28,
     cornerRadius: Dp = Dimension.SIZE_20,
@@ -80,13 +80,13 @@ fun BsbActionCard(
             ) {
                 Text(
                     text = title,
-                    style = Bsb.Font.text3,
+                    style = Bsb.Font.BodyM.Bold,
                     color = contentColor,
                 )
                 Spacer(modifier = Modifier.height(Dimension.SIZE_4))
                 Text(
                     text = subtitle,
-                    style = Bsb.Font.text6,
+                    style = Bsb.Font.BodyS.Bold,
                     color = contentColor,
                 )
             }

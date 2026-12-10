@@ -40,16 +40,16 @@ fun HelpCenterBottomSheet(
     ) {
         Text(
             text = stringResource(R.string.title_help_center),
-            style = Bsb.Font.heading3.copy(fontWeight = FontWeight.Bold),
-            color = Bsb.Color.baseColor.gray950,
+            style = Bsb.Font.BodyM.Bold,
+            color = Bsb.Color.Text.Neutral950,
         )
 
         Spacer(modifier = Modifier.height(Dimension.SIZE_8))
 
         Text(
             text = stringResource(R.string.desc_help_center),
-            style = Bsb.Font.text4,
-            color = Bsb.Color.baseColor.gray400,
+            style = Bsb.Font.BodyS.Regular,
+            color = Bsb.Color.Text.Neutral400,
         )
 
         Spacer(modifier = Modifier.height(Dimension.SIZE_16))

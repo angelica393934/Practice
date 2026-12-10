@@ -57,7 +57,6 @@ fun OtherMenusScreen(
     state: OtherMenusState,
     onIntent: (OtherMenusIntent) -> Unit,
 ) {
-    val colors = Bsb.Color.baseColor
     val resources = LocalResources.current
     val filteredItems = remember(state.searchQuery, resources) {
         if (state.isSearching) {
@@ -81,13 +80,13 @@ fun OtherMenusScreen(
                 onBackClick = { onIntent(OtherMenusIntent.Back) },
             )
         },
-        containerColor = colors.gray50,
+        containerColor = Bsb.Color.BG.Light50,
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .background(colors.white),
+                .background(Bsb.Color.BG.LightFff),
         ) {
             BsbInputField(
                 value = state.query,
@@ -97,7 +96,7 @@ fun OtherMenusScreen(
                     Icon(
                         painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_search),
                         contentDescription = null,
-                        tint = colors.gray400,
+                        tint = Bsb.Color.Icons.Neutral400,
                         modifier = Modifier.size(Dimension.SIZE_20),
                     )
                 },
@@ -154,8 +153,8 @@ private fun SectionList(
             } else {
                 Text(
                     text = stringResource(section.titleRes),
-                    style = Bsb.Font.heading3,
-                    color = Bsb.Color.baseColor.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
                 Spacer(modifier = Modifier.height(Dimension.SIZE_20))
                 MenuGrid(items = section.items, onItemClick = onItemClick)
@@ -168,7 +167,6 @@ private fun SectionList(
 
 @Composable
 private fun EmptySearchResult(onClearQuery: () -> Unit) {
-    val colors = Bsb.Color.baseColor
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -186,15 +184,15 @@ private fun EmptySearchResult(onClearQuery: () -> Unit) {
         Spacer(modifier = Modifier.height(Dimension.SIZE_30))
         Text(
             text = stringResource(R.string.empty_state_message),
-            style = Bsb.Font.heading3,
-            color = colors.gray950,
+            style = Bsb.Font.BodyM.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(Dimension.SIZE_8))
         Text(
             text = stringResource(R.string.empty_state_submessage),
-            style = Bsb.Font.text4,
-            color = colors.gray700,
+            style = Bsb.Font.BodyS.Regular,
+            color = Bsb.Color.Primitive.Neutral700,
             textAlign = TextAlign.Center,
         )
     }
@@ -240,7 +238,6 @@ private fun OtherMenuItemCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
     val title = stringResource(id = item.titleRes)
     val iconSize = Dimension.SIZE_56
 
@@ -267,8 +264,8 @@ private fun OtherMenuItemCell(
 
         Text(
             text = title,
-            style = Bsb.Font.caption3,
-            color = colors.gray950,
+            style = Bsb.Font.BodyXS.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
             maxLines = 2,
             minLines = 2,
@@ -285,7 +282,6 @@ private fun ExpandableMenuSection(
     onToggle: () -> Unit,
     onItemClick: (OtherMenuItem) -> Unit,
 ) {
-    val colors = Bsb.Color.baseColor
     val arrowRotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(SECTION_ANIM_DURATION_MS, easing = FastOutSlowInEasing),
@@ -302,14 +298,14 @@ private fun ExpandableMenuSection(
         ) {
             Text(
                 text = title,
-                style = Bsb.Font.heading3,
-                color = colors.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 modifier = Modifier.weight(1f),
             )
             Icon(
                 painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_chevron_down),
                 contentDescription = null,
-                tint = colors.gray400,
+                tint = Bsb.Color.Icons.Neutral400,
                 modifier = Modifier
                     .size(Dimension.SIZE_24)
                     .rotate(arrowRotation),

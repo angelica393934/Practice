@@ -55,21 +55,20 @@ fun BsbDropdown(
     enabled: Boolean = true,
     highlighted: Boolean = false
 ){
-    val colors = Bsb.Color.baseColor
     var expanded by remember { mutableStateOf(false) }
     val outlined = variant == BsbDropdownVariant.OUTLINED
     val active = enabled && (highlighted || expanded)
-    val borderColor = if (active) colors.primary2 else colors.gray200
+    val borderColor = if (active) Bsb.Color.Border.Brand500 else Bsb.Color.Border.Light200
     val valueColor = when {
-        !enabled -> colors.gray200
-        selectedOption != null || !outlined -> colors.gray950
-        else -> colors.gray400
+        !enabled -> Bsb.Color.Text.Others200
+        selectedOption != null || !outlined -> Bsb.Color.Text.Neutral950
+        else -> Bsb.Color.Text.Neutral400
     }
     val arrowColor = when {
-        !enabled -> colors.gray200
-        active -> colors.primary2
-        outlined -> colors.gray200
-        else -> colors.gray950
+        !enabled -> Bsb.Color.Primitive.Neutral200
+        active -> Bsb.Color.Icons.Brand500
+        outlined -> Bsb.Color.Primitive.Neutral200
+        else -> Bsb.Color.Primitive.Neutral950
     }
 
     Column(
@@ -79,8 +78,8 @@ fun BsbDropdown(
         if (label != null) {
             Text(
                 text = label,
-                style = Bsb.Font.button2.copy(fontWeight = FontWeight.Normal),
-                color = colors.gray950,
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral950,
                 modifier = Modifier.padding(start = Dimension.SIZE_16)
             )
         }
@@ -119,15 +118,15 @@ fun BsbDropdown(
                     Text(
                         text = selectedOption ?: placeholder,
                         modifier = Modifier.weight(1f),
-                        style = Bsb.Font.button2.copy(fontWeight = FontWeight.SemiBold),
+                        style = Bsb.Font.BodyS.SemiBold,
                         color = valueColor
                     )
 
                     if (trailingText != null) {
                         Text(
                             text = trailingText,
-                            style = Bsb.Font.button2.copy(fontWeight = FontWeight.Normal),
-                            color = if (enabled) colors.gray950 else colors.gray200
+                            style = Bsb.Font.BodyS.Regular,
+                            color = if (enabled) Bsb.Color.Text.Neutral950 else Bsb.Color.Text.Others200
                         )
                     }
 
@@ -160,8 +159,8 @@ fun BsbDropdown(
                         text = {
                             Text(
                                 text = option,
-                                style = Bsb.Font.button2,
-                                color = colors.gray950
+                                style = Bsb.Font.BodyS.Bold,
+                                color = Bsb.Color.Text.Neutral950
                             )
                         },
                         onClick = {

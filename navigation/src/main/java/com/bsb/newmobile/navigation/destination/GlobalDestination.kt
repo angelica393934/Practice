@@ -1,6 +1,7 @@
 package com.bsb.newmobile.navigation.destination
 
 import com.bsb.newmobile.navigation.utils.enums.MpinPurpose
+import com.bsb.newmobile.navigation.utils.enums.OtpPurpose
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -23,13 +24,17 @@ data class WelcomeDestination(
 @Serializable
 data object ActivationInputPhoneNumberDestination : LaunchableDestination
 
+// phoneNumber is used by activation, quoteId and alias by transfer
 @Serializable
-data class ActivationOtpDestination(
-    val phoneNumber: String,
+data class OtpDestination(
+    val purpose: OtpPurpose = OtpPurpose.UNSPECIFIED,
     val otpRef: String,
     val maskedPhone: String,
     val expiresIn: Int,
-    val resendIn: Int
+    val resendIn: Int,
+    val phoneNumber: String = "",
+    val quoteId: String = "",
+    val alias: String? = null
 ) : LaunchableDestination
 
 // TODO: userId source is not provided by the activation API yet, replace the placeholder once available
@@ -99,7 +104,9 @@ data object ChooseBankDestination : LaunchableDestination {
 @Serializable
 data class TransferDetailDestination(
     val alias: String? = null,
-    val draft: TransferDraft? = null
+    val draft: TransferDraft? = null,
+    /** false = same bank (default), true = interbank */
+    val isInterbank: Boolean = false,
 ) : LaunchableDestination
 
 @Serializable
@@ -112,6 +119,20 @@ data class TransferAckDestination(
     }
 }
 
+// TODO No entry point yet: the VA payment flow that ends here does not exist
+@Serializable
+data class VirtualAccountAckDestination(
+    val transactionId: String,
+    val isFromMpin: Boolean = false,
+) : LaunchableDestination {
+    companion object {
+        const val RESULT_KEY = "VirtualAccountAckResultKey"
+    }
+}
+
+@Serializable
+data object VirtualAccountCategoryDestination : LaunchableDestination
+
 @Serializable
 data object TermAndConditionsDestination : LaunchableDestination
 
@@ -120,6 +141,9 @@ data object PromoDestination : LaunchableDestination
 
 @Serializable
 data class PromoDetailDestination(val promoId: String) : LaunchableDestination
+
+@Serializable
+data object ScheduledTransferIntroDestination : LaunchableDestination
 
 
 

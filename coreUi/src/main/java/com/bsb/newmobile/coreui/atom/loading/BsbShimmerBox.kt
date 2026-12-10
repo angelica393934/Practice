@@ -40,8 +40,8 @@ private const val SHIMMER_DURATION_MILLIS = 1200
 fun BsbShimmerBox(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(Dimension.SIZE_4),
-    baseColor: Color = Bsb.Color.baseColor.gray100,
-    highlightColor: Color = Bsb.Color.baseColor.gray50,
+    baseColor: Color = Bsb.Color.BG.Light100,
+    highlightColor: Color = Bsb.Color.BG.Light50,
 ) {
     val transition = rememberInfiniteTransition(label = "bsbShimmer")
     val progress by transition.animateFloat(

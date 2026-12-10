@@ -105,4 +105,19 @@
     <string name="title_tip_privacy">Jaga Kerahasiaan Data</string>
     <string name="message_tip_privacy">Jangan pernah membagikan PIN kepada siapapun.</string>
 
+    <!-- Reusable ACK (screen/ack) -->
+    <string name="ack_action_save">Simpan</string>
+    <string name="ack_action_share">Bagikan</string>
+    <string name="ack_action_back_to_home">Kembali ke Beranda</string>
+    <string name="ack_action_update_status">Perbarui Status</string>
+    <string name="ack_action_view_schedule_list">Lihat Daftar Jadwal</string>
+    <string name="ack_label_free">Gratis</string>
+    <string name="ack_label_additional_info">Informasi Tambahan</string>
+    <string name="ack_label_reference">Ref - %1$s</string>
+    <string name="ack_message_valid_receipt">Resi ini merupakan bukti transaksi yang sah</string>
+    <string name="ack_message_receipt_saved">Bukti transaksi berhasil disimpan</string>
+    <string name="ack_error_save_receipt_failed">Gagal menyimpan bukti transaksi</string>
+    <string name="ack_error_storage_permission_required">Izin penyimpanan dibutuhkan untuk menyimpan bukti transaksi</string>
+    <string name="ack_message_share_receipt">Bukti Transaksi Bank Sumsel Babel - Ref: %1$s</string>
+
 </resources>

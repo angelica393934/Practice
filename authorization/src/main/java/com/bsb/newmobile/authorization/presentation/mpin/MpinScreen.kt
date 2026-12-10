@@ -46,7 +46,6 @@ fun MpinScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState? = null
 ) {
-    val colors = Bsb.Color.baseColor
     CommonUtils.TransparentStatusBarEffect(darkIcons = true)
 
     BsbLoadingDialog(isVisible = state.isSubmitting)
@@ -113,8 +112,8 @@ fun MpinScreen(
                         state.titleTextRes?.takeIf { it != 0 }?.let { titleRes ->
                             Text(
                                 text = stringResource(titleRes),
-                                style = Bsb.Font.heading3,
-                                color = colors.gray950,
+                                style = Bsb.Font.BodyM.Bold,
+                                color = Bsb.Color.Text.Neutral950,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = Dimension.SIZE_8)
                             )
@@ -128,7 +127,7 @@ fun MpinScreen(
                     pinLength = 6,
                     currentLength = state.pinLength,
                     isError = state.isError,
-                    activeColor = colors.primary2
+                    activeColor = Bsb.Color.BG.Brand500
                 )
 
                 if (state.isError) {
@@ -139,8 +138,8 @@ fun MpinScreen(
 
                     Text(
                         text = errorText,
-                        style = Bsb.Font.caption3,
-                        color = colors.red500,
+                        style = Bsb.Font.BodyXS.Bold,
+                        color = Bsb.Color.Text.Danger500,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )

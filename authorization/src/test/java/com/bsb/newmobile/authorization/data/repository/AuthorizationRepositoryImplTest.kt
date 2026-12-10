@@ -5,17 +5,14 @@ import com.bsb.newmobile.authorization.data.model.response.CustomerResponse
 import com.bsb.newmobile.authorization.data.model.response.MpinDataResponse
 import com.bsb.newmobile.authorization.data.model.response.VerifyOtpDataResponse
 import com.bsb.newmobile.authorization.data.remote.AuthorizationRemoteDataSource
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
 import com.bsb.newmobile.corenetwork.model.ApiResponse
-import com.bsb.newmobile.corenetwork.utils.TokenKeys
+import com.bsb.newmobile.corenetwork.session.SessionStore
 import com.bsb.newmobile.shared.domain.model.PushFcmToken
 import com.bsb.newmobile.shared.domain.usecase.SyncPushFcmTokenUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
-import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -24,7 +21,7 @@ import org.junit.Test
 class AuthorizationRepositoryImplTest {
 
     private val remoteDataSource: AuthorizationRemoteDataSource = mockk()
-    private val securedPreferenceDataStore: SecuredPreferenceDataStore = mockk(relaxed = true)
+    private val sessionStore: SessionStore = mockk(relaxed = true)
     private val syncPushFcmTokenUseCase: SyncPushFcmTokenUseCase = mockk()
     private lateinit var repository: AuthorizationRepositoryImpl
 
@@ -32,10 +29,9 @@ class AuthorizationRepositoryImplTest {
     fun setUp() {
         repository = AuthorizationRepositoryImpl(
             remoteDataSource,
-            securedPreferenceDataStore,
+            sessionStore,
             syncPushFcmTokenUseCase
         )
-        every { securedPreferenceDataStore.observeOrNull(TokenKeys.AUTH_TOKEN) } returns flowOf("acc")
         coEvery { syncPushFcmTokenUseCase() } returns Result.success(PushFcmToken(registered = true))
     }
 
@@ -82,7 +78,7 @@ class AuthorizationRepositoryImplTest {
         repository.createMpin("135790")
 
         coVerifyOrder {
-            securedPreferenceDataStore.save(TokenKeys.AUTH_TOKEN, "acc")
+            sessionStore.finishActivation("acc", "ref")
             syncPushFcmTokenUseCase()
         }
     }
@@ -155,11 +151,8 @@ class AuthorizationRepositoryImplTest {
 
         val result = repository.verifyActivationOtp("ref_1", "123456")
         assertEquals("act_token_123", result.activationToken)
-        coVerify(exactly = 1) {
-            securedPreferenceDataStore.save(TokenKeys.ACTIVATION_TOKEN, "act_token_123")
-        }
-            coVerify(exactly = 0) {
-                securedPreferenceDataStore.save(TokenKeys.AUTH_TOKEN, any())
-        }
+        coVerify(exactly = 1) { sessionStore.saveActivationToken("act_token_123") }
+        coVerify(exactly = 0) { sessionStore.saveLogin(any(), any()) }
+        coVerify(exactly = 0) { sessionStore.finishActivation(any(), any()) }
     }
 }

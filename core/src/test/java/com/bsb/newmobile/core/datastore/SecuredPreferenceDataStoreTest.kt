@@ -3,6 +3,8 @@ package com.bsb.newmobile.core.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.bsb.newmobile.core.encryption.EncryptedKey
 import com.bsb.newmobile.core.encryption.Encryptor
@@ -11,9 +13,13 @@ import com.bsb.newmobile.core.exceptions.DecryptDataException
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -99,6 +105,34 @@ class SecuredPreferenceDataStoreTest {
     }
 
     @Test
+    fun `given value on disk when get right after cold start then returns it`() = runBlocking {
+        // Given a value saved by an earlier process
+        val key: EncryptedKey<String> = encryptedKey("refresh_token")
+        every { encryptor.encrypt(any<String>(), key.serializer) } answers { firstArg() }
+        every { encryptor.decrypt(any(), key.serializer) } answers { firstArg() }
+        val file = tmpFolder.newFile("cold_start_${System.nanoTime()}.preferences_pb")
+        val previousScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        PreferenceDataStoreFactory.create(scope = previousScope) { file }
+            .edit { it[stringPreferencesKey("refresh_token")] = "stored_refresh" }
+        previousScope.coroutineContext.job.cancelAndJoin()
+
+        // When a new process reads before the in-memory copy has loaded
+        val dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        val appScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        val coldStore = SecuredPreferenceDataStoreImpl(
+            dataStore = PreferenceDataStoreFactory.create(scope = dataStoreScope) { file },
+            encryptor = encryptor,
+            scope = appScope,
+        )
+        val result = coldStore.get(key)
+
+        // Then
+        assertEquals("stored_refresh", result)
+        appScope.coroutineContext.job.cancelAndJoin()
+        dataStoreScope.coroutineContext.job.cancelAndJoin()
+    }
+
+    @Test
     fun `observe secured preference value`() = runTest(testDispatcher) {
         // Given
         val key: EncryptedKey<String> = encryptedKey("observe_token")
@@ -165,5 +199,29 @@ class SecuredPreferenceDataStoreTest {
         assertNull(securedPreferenceDataStore.get(key1))
         assertNull(securedPreferenceDataStore.get(key2))
         assertNull(securedPreferenceDataStore.get(key3))
+    }
+
+    @Test
+    fun `edit reads and changes several keys in one write`() = runTest(testDispatcher) {
+        // Given
+        val access: EncryptedKey<String> = encryptedKey("access")
+        val refresh: EncryptedKey<String> = encryptedKey("refresh")
+        every { encryptor.encrypt(any<String>(), String.serializer()) } answers { firstArg() }
+        every { encryptor.decrypt(any<String>(), String.serializer()) } answers { firstArg() }
+        securedPreferenceDataStore.save(access, "old_access")
+        securedPreferenceDataStore.save(refresh, "old_refresh")
+
+        // When
+        var readInEdit: String? = null
+        securedPreferenceDataStore.edit {
+            readInEdit = this[refresh]
+            remove(refresh)
+            this[access] = "new_access"
+        }
+
+        // Then
+        assertEquals("old_refresh", readInEdit)
+        assertEquals("new_access", securedPreferenceDataStore.get(access))
+        assertNull(securedPreferenceDataStore.get(refresh))
     }
 }

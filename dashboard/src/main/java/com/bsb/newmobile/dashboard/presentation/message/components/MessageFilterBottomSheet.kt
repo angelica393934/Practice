@@ -47,7 +47,6 @@ fun MessageFilterBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     BsbBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -70,8 +69,8 @@ fun MessageFilterBottomSheet(
             Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_8)) {
                 Text(
                     text = stringResource(AccountSummaryR.string.label_date),
-                    style = Bsb.Font.heading3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 val displayRange = tempFilter.formattedDisplayRange()
@@ -83,7 +82,7 @@ fun MessageFilterBottomSheet(
                         .clip(RoundedCornerShape(Dimension.SIZE_100))
                         .border(
                             Dimension.SIZE_1,
-                            if (isDateSelected) colors.gray300 else colors.gray200,
+                            if (isDateSelected) Bsb.Color.Border.Light300 else Bsb.Color.Border.Light200,
                             RoundedCornerShape(Dimension.SIZE_100),
                         )
                         .background(Color.White)
@@ -102,25 +101,25 @@ fun MessageFilterBottomSheet(
                             painter = painterResource(id = Bsb.Icon.sys.date),
                             contentDescription = null,
                             modifier = Modifier.size(Dimension.SIZE_20),
-                            tint = if (isDateSelected) colors.gray700 else colors.gray300,
+                            tint = if (isDateSelected) Bsb.Color.Primitive.Neutral700 else Bsb.Color.Primitive.Neutral300,
                         )
 
                         Text(
                             text = displayRange ?: stringResource(AccountSummaryR.string.hint_select_date_range),
-                            style = if (isDateSelected) Bsb.Font.button1 else Bsb.Font.text4,
-                            color = if (isDateSelected) colors.gray950 else colors.gray300,
+                            style = if (isDateSelected) Bsb.Font.BodyXS.Bold else Bsb.Font.BodyS.Regular,
+                            color = if (isDateSelected) Bsb.Color.Text.Neutral950 else Bsb.Color.Text.Neutral300,
                         )
                     }
                 }
             }
 
-            HorizontalDivider(thickness = Dimension.SIZE_1, color = colors.gray100)
+            HorizontalDivider(thickness = Dimension.SIZE_1, color = Bsb.Color.Border.Light100)
 
             Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_8)) {
                 Text(
                     text = stringResource(AccountSummaryR.string.label_quick_selection),
-                    style = Bsb.Font.heading3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Row(
@@ -138,13 +137,13 @@ fun MessageFilterBottomSheet(
                 }
             }
 
-            HorizontalDivider(thickness = Dimension.SIZE_1, color = colors.gray100)
+            HorizontalDivider(thickness = Dimension.SIZE_1, color = Bsb.Color.Border.Light100)
 
             Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_8)) {
                 Text(
                     text = stringResource(AccountSummaryR.string.label_transaction_category),
-                    style = Bsb.Font.heading3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 FlowRow(
@@ -162,7 +161,7 @@ fun MessageFilterBottomSheet(
                 }
             }
 
-            HorizontalDivider(thickness = Dimension.SIZE_1, color = colors.gray100)
+            HorizontalDivider(thickness = Dimension.SIZE_1, color = Bsb.Color.Border.Light100)
         }
     }
 }

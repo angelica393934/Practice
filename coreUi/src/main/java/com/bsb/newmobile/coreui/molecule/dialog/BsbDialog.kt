@@ -47,7 +47,7 @@ fun BsbDialog(
                 .trackUserInteraction(),
             shape = RoundedCornerShape(Dimension.SIZE_24),
             colors = CardDefaults.cardColors(
-                containerColor = Bsb.Color.baseColor.gray50,
+                containerColor = Bsb.Color.BG.Light50,
             ),
         ) {
             Column(
@@ -62,8 +62,8 @@ fun BsbDialog(
                 if (hasTitle) {
                     Text(
                         text = title,
-                        style = Bsb.Font.text6,
-                        color = Bsb.Color.baseColor.gray950,
+                        style = Bsb.Font.BodyS.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -75,8 +75,8 @@ fun BsbDialog(
                 if (hasMessage) {
                     Text(
                         text = message,
-                        style = Bsb.Font.caption1,
-                        color = Bsb.Color.baseColor.gray400,
+                        style = Bsb.Font.BodyXS.Regular,
+                        color = Bsb.Color.Text.Neutral400,
                         textAlign = TextAlign.Center,
                     )
                 }

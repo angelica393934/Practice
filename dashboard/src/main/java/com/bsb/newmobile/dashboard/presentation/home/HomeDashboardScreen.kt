@@ -126,6 +126,7 @@ fun HomeDashboardRoute(
     onNavigateToPromo: () -> Unit = {},
     onNavigateToPromoDetail: (String) -> Unit = {},
     onNavigateToTransfer: () -> Unit = {},
+    onNavigateToVirtualAccount: () -> Unit = {},
     onNavigateToTransferMpin: (String) -> Unit = {},
     onNavigateToTransferAck: (String) -> Unit = {},
     onNavigateToBiometricTnc: () -> Unit = {},
@@ -215,6 +216,10 @@ fun HomeDashboardRoute(
 
                 HomeDashboardEffect.NavigateToTransfer -> {
                     onNavigateToTransfer()
+                }
+
+                HomeDashboardEffect.NavigateToVirtualAccount -> {
+                    onNavigateToVirtualAccount()
                 }
 
                 HomeDashboardEffect.ShowComingSoon -> {
@@ -308,7 +313,6 @@ fun HomeDashboardScreen(
 ) {
     CommonUtils.TransparentStatusBarEffect()
 
-    val colors = Bsb.Color.baseColor
     val context = LocalContext.current
     val contactNumber = stringResource(R.string.number_contact_center)
     val emailAddress = stringResource(R.string.email_contact_center)
@@ -490,7 +494,7 @@ fun HomeDashboardScreen(
                 .fillMaxSize()
                 .navigationBarsPadding(),
             contentWindowInsets = WindowInsets(0),
-            containerColor = colors.primary8,
+            containerColor = Bsb.Color.BG.Brand50,
             bottomBar = {
                 HomeDashboardBottomNavigationBar(
                     selectedTab = state.selectedTab,
@@ -680,12 +684,12 @@ private fun HomeTopHeaderSection(
                 Column {
                     Text(
                         text = state.greeting,
-                        style = Bsb.Font.text4,
+                        style = Bsb.Font.BodyS.Regular,
                         color = Color.White
                     )
                     Text(
                         text = state.userName.ifEmpty { "-" },
-                        style = Bsb.Font.heading3,
+                        style = Bsb.Font.BodyM.Bold,
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -841,7 +845,7 @@ private fun HomeHeaderCardSection(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(bottom = Dimension.SIZE_2),
-                        backgroundColor = Bsb.Color.baseColor.orange500,
+                        backgroundColor = Bsb.Color.Primitive.Secondary500,
                         closeIconSize = Dimension.SIZE_16
                     )
                 }
@@ -878,7 +882,6 @@ private fun HomeMainMenuSection(
     onMenuItemClick: (HomeDashboardMenuItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -891,8 +894,8 @@ private fun HomeMainMenuSection(
         ) {
             Text(
                 text = stringResource(R.string.title_main_menu),
-                style = Bsb.Font.text3,
-                color = colors.gray950
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950
             )
 
             val rows = menuItems.chunked(4)
@@ -921,7 +924,6 @@ private fun HomeMenuItemCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     Column(
         modifier = modifier
@@ -941,8 +943,8 @@ private fun HomeMenuItemCell(
 
         Text(
             text = stringResource(id = item.titleRes),
-            style = Bsb.Font.caption2,
-            color = colors.gray950,
+            style = Bsb.Font.BodyXS.Medium,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
             maxLines = 2,
             minLines = 2,
@@ -1020,7 +1022,6 @@ private fun HomeHelpCenterSection(
     onEmailClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -1032,16 +1033,16 @@ private fun HomeHelpCenterSection(
         ) {
             Text(
                 text = stringResource(R.string.title_help_center),
-                style = Bsb.Font.text3,
-                color = colors.gray950
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950
             )
 
             Spacer(modifier = Modifier.height(Dimension.SIZE_6))
 
             Text(
                 text = stringResource(R.string.desc_help_center),
-                style = Bsb.Font.text4,
-                color = colors.gray400
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral400
             )
 
             Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -1058,14 +1059,14 @@ private fun HomeHelpCenterSection(
                     leadingIconRes = Bsb.Icon.sys.customerCare,
                     iconSize = Dimension.SIZE_20,
                     iconSpacing = Dimension.SIZE_8,
-                    iconTint = colors.primary1,
+                    iconTint = Bsb.Color.Primitive.LegacyPrimary1,
                     shape = RoundedCornerShape(Dimension.SIZE_12),
                     minHeight = Dimension.SIZE_44,
                     contentPadding = PaddingValues(
                         horizontal = Dimension.SIZE_8,
                         vertical = Dimension.SIZE_10
                     ),
-                    textStyle = Bsb.Font.button1.copy(color = colors.primary2),
+                    textStyle = Bsb.Font.BodyXS.Bold.copy(color = Bsb.Color.Text.Brand500),
                     horizontalArrangement = Arrangement.Start,
                     modifier = Modifier.weight(1f)
                 )
@@ -1077,14 +1078,14 @@ private fun HomeHelpCenterSection(
                     leadingIconRes = Bsb.Icon.sys.mail,
                     iconSize = Dimension.SIZE_20,
                     iconSpacing = Dimension.SIZE_8,
-                    iconTint = colors.primary1,
+                    iconTint = Bsb.Color.Primitive.LegacyPrimary1,
                     shape = RoundedCornerShape(Dimension.SIZE_12),
                     minHeight = Dimension.SIZE_44,
                     contentPadding = PaddingValues(
                         horizontal = Dimension.SIZE_8,
                         vertical = Dimension.SIZE_10
                     ),
-                    textStyle = Bsb.Font.button1.copy(color = colors.primary2),
+                    textStyle = Bsb.Font.BodyXS.Bold.copy(color = Bsb.Color.Text.Brand500),
                     horizontalArrangement = Arrangement.Start,
                     modifier = Modifier.weight(1f)
                 )
@@ -1100,7 +1101,6 @@ private fun HomeDashboardBottomNavigationBar(
     onQrisClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     Box(
         modifier = modifier
@@ -1164,10 +1164,10 @@ private fun HomeDashboardBottomNavigationBar(
             modifier = Modifier
                 .offset(y = Dimension.SIZE_MINUS_36)
                 .size(Dimension.SIZE_64)
-                .background(colors.primary5, RoundedCornerShape(Dimension.SIZE_20))
+                .background(Bsb.Color.Primitive.LegacyPrimary5, RoundedCornerShape(Dimension.SIZE_20))
                 .padding(Dimension.SIZE_4)
                 .clip(RoundedCornerShape(Dimension.SIZE_16))
-                .background(colors.primary2)
+                .background(Bsb.Color.BG.Brand500)
                 .safeClickable(
                     role = Role.Button,
                     onClick = onQrisClick
@@ -1204,8 +1204,7 @@ private fun BottomNavItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
-    val tintColor = if (isSelected) colors.primary2 else colors.gray300
+    val tintColor = if (isSelected) Bsb.Color.Icons.Brand500 else Bsb.Color.Primitive.Neutral300
 
     Column(
         modifier = modifier
@@ -1228,7 +1227,7 @@ private fun BottomNavItem(
         )
         Text(
             text = label,
-            style = if (isSelected) Bsb.Font.button1 else Bsb.Font.caption2,
+            style = if (isSelected) Bsb.Font.BodyXS.Bold else Bsb.Font.BodyXS.Medium,
             color = tintColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

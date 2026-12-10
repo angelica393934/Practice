@@ -33,6 +33,12 @@ class AppConvention : Plugin<Project> {
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                     manifestPlaceholders["deepLinkScheme"] = providers.gradleProperty("deepLink.scheme").get()
                     manifestPlaceholders["deepLinkHost"] = providers.gradleProperty("deepLink.host").get()
+                    // blacklist or whitelist, see SecureScreenConfig
+                    buildConfigField(
+                        "String",
+                        "SECURE_SCREEN_MODE",
+                        "\"${providers.gradleProperty("secureScreen.mode").getOrElse("whitelist")}\"",
+                    )
                 }
 
                 compileOptions {

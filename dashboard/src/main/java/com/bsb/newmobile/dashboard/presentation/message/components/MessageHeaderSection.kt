@@ -23,7 +23,6 @@ fun MessageHeaderSection(
     onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Row(
         modifier = modifier
@@ -34,8 +33,8 @@ fun MessageHeaderSection(
     ) {
         Text(
             text = stringResource(R.string.title_all_messages),
-            style = Bsb.Font.text6,
-            color = colors.gray950
+            style = Bsb.Font.BodyS.Bold,
+            color = Bsb.Color.Text.Neutral950
         )
 
         Row(
@@ -49,13 +48,13 @@ fun MessageHeaderSection(
             Icon(
                 painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_search),
                 contentDescription = null,
-                tint = colors.primary1,
+                tint = Bsb.Color.Primitive.LegacyPrimary1,
                 modifier = Modifier.size(Dimension.SIZE_20)
             )
             Text(
                 text = stringResource(R.string.action_search_message),
-                style = Bsb.Font.button1,
-                color = colors.primary2
+                style = Bsb.Font.BodyXS.Bold,
+                color = Bsb.Color.Text.Brand500
             )
         }
     }

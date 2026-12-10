@@ -5,6 +5,7 @@ import com.bsb.newmobile.authorization.data.model.request.DeviceKeyRequest
 import com.bsb.newmobile.authorization.data.model.request.EnableBiometricRequest
 import com.bsb.newmobile.authorization.data.model.request.RequestActivationOtpRequest
 import com.bsb.newmobile.authorization.data.model.request.ResendOtpRequest
+import com.bsb.newmobile.authorization.data.model.request.ResetCredentialsRequest
 import com.bsb.newmobile.authorization.data.model.request.VerifyActivationOtpRequest
 import com.bsb.newmobile.authorization.data.model.response.BiometricDataResponse
 import com.bsb.newmobile.authorization.data.model.response.MpinDataResponse
@@ -78,6 +79,12 @@ class AuthorizationRemoteDataSourceImpl @Inject constructor(
     override suspend fun disableBiometric(): ApiResponse<BiometricDataResponse> {
         return safeApiCall {
             apiClient.disableBiometric()
+        }
+    }
+
+    override suspend fun resetCredentials(request: ResetCredentialsRequest): ApiResponse<Unit> {
+        return safeApiCall {
+            apiClient.resetCredentials(request)
         }
     }
 }

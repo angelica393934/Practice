@@ -43,7 +43,6 @@ fun BsbSelectableAccountCard(
     onEditClick: (() -> Unit)? = null,
     enabled: Boolean = true
 ) {
-    val colors = Bsb.Color.baseColor
     val displayInitials = initials ?: name.trim()
         .split(Regex("\\s+"))
         .filter { it.isNotEmpty() }
@@ -54,7 +53,7 @@ fun BsbSelectableAccountCard(
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.5f)
-            .background(if (checked) colors.orange50 else Color.Transparent)
+            .background(if (checked) Bsb.Color.Primitive.Secondary50 else Color.Transparent)
             .toggleable(
                 value = checked,
                 enabled = enabled,
@@ -69,12 +68,12 @@ fun BsbSelectableAccountCard(
             modifier = Modifier
                 .size(Dimension.SIZE_18)
                 .background(
-                    color = if (checked) colors.orange300 else Color.Transparent,
+                    color = if (checked) Bsb.Color.Primitive.Secondary300 else Color.Transparent,
                     shape = RoundedCornerShape(Dimension.SIZE_5)
                 )
                 .border(
                     width = Dimension.SIZE_1_HALF,
-                    color = if (checked) colors.orange500 else colors.gray400,
+                    color = if (checked) Bsb.Color.Border.Secondary500 else Bsb.Color.Border.Light400,
                     shape = RoundedCornerShape(Dimension.SIZE_6)
                 ),
             contentAlignment = Alignment.Center
@@ -93,15 +92,15 @@ fun BsbSelectableAccountCard(
             modifier = Modifier
                 .size(Dimension.SIZE_60)
                 .background(
-                    color = if (checked) colors.orange200 else colors.primary8,
+                    color = if (checked) Bsb.Color.Primitive.Secondary200 else Bsb.Color.BG.Brand50,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = displayInitials,
-                style = Bsb.Font.heading1,
-                color = if (checked) colors.orange500 else colors.primary2
+                style = Bsb.Font.Heading6.Bold,
+                color = if (checked) Bsb.Color.Primitive.Secondary500 else Bsb.Color.Text.Brand500
             )
         }
 
@@ -111,20 +110,20 @@ fun BsbSelectableAccountCard(
         ) {
             Text(
                 text = name,
-                style = Bsb.Font.text6,
-                color = colors.gray950,
+                style = Bsb.Font.BodyS.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 maxLines = 1
             )
             Text(
                 text = bankName,
-                style = Bsb.Font.text4,
-                color = colors.gray400,
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral400,
                 maxLines = 1
             )
             Text(
                 text = accountNumber,
-                style = Bsb.Font.text5,
-                color = colors.gray400,
+                style = Bsb.Font.BodyS.Medium,
+                color = Bsb.Color.Text.Neutral400,
                 maxLines = 1
             )
         }
@@ -144,7 +143,7 @@ fun BsbSelectableAccountCard(
                     painter = painterResource(R.drawable.ic_edit),
                     contentDescription = stringResource(R.string.edit_account),
                     modifier = Modifier.size(Dimension.SIZE_20),
-                    tint = colors.primary2
+                    tint = Bsb.Color.Icons.Brand500
                 )
             }
         }

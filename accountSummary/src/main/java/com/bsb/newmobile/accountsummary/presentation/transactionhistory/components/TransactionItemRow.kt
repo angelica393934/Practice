@@ -38,9 +38,8 @@ fun TransactionItemRow(
     item: TransactionHistoryItem,
     onItemClick: ((TransactionHistoryItem) -> Unit)? = null,
 ) {
-    val colors = Bsb.Color.baseColor
     val isCredit = item.direction == TransactionDirection.CREDIT
-    val amountColor = if (isCredit) colors.green600 else colors.gray950
+    val amountColor = if (isCredit) Bsb.Color.Text.Success600 else Bsb.Color.Text.Neutral950
     val sign = if (isCredit) "+ " else "- "
     val formattedNumber = String.format(Locale.US, "%,d", item.amount)
 
@@ -84,7 +83,7 @@ fun TransactionItemRow(
                 modifier = Modifier
                     .size(Dimension.SIZE_40)
                     .background(
-                        color = if (isCredit) colors.green50 else colors.red50,
+                        color = if (isCredit) Bsb.Color.State.Success50 else Bsb.Color.State.Danger50,
                         shape = CircleShape,
                     ),
                 contentAlignment = Alignment.Center,
@@ -95,7 +94,7 @@ fun TransactionItemRow(
                     ),
                     contentDescription = if (isCredit) "Uang Masuk" else "Uang Keluar",
                     modifier = Modifier.size(Dimension.SIZE_24),
-                    tint = if (isCredit) colors.green500 else colors.red500,
+                    tint = if (isCredit) Bsb.Color.Primitive.Green500 else Bsb.Color.Icons.Danger500,
                 )
             }
 
@@ -108,16 +107,16 @@ fun TransactionItemRow(
                 if (item.title.isNotEmpty()) {
                     Text(
                         text = item.title,
-                        style = Bsb.Font.text5,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyS.Medium,
+                        color = Bsb.Color.Text.Neutral950,
                     )
                 }
 
                 if (item.description.isNotBlank()) {
                     Text(
                         text = item.description,
-                        style = Bsb.Font.caption1,
-                        color = colors.gray400,
+                        style = Bsb.Font.BodyXS.Regular,
+                        color = Bsb.Color.Text.Neutral400,
                     )
                 }
 
@@ -130,13 +129,13 @@ fun TransactionItemRow(
                 ) {
                     Text(
                         text = if (isCredit) "Uang Masuk" else "Uang Keluar",
-                        style = Bsb.Font.text7,
-                        color = colors.gray400,
+                        style = Bsb.Font.BodyXXS.Medium,
+                        color = Bsb.Color.Text.Neutral400,
                     )
 
                     Text(
                         text = annotatedAmount,
-                        style = Bsb.Font.text3,
+                        style = Bsb.Font.BodyM.Bold,
                     )
                 }
             }
@@ -145,7 +144,7 @@ fun TransactionItemRow(
         HorizontalDivider(
             modifier = Modifier.padding(horizontal = Dimension.SIZE_24),
             thickness = Dimension.SIZE_1,
-            color = colors.gray100,
+            color = Bsb.Color.Border.Light100,
         )
     }
 }

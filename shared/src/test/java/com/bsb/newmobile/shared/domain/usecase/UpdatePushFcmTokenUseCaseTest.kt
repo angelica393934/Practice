@@ -2,7 +2,7 @@ package com.bsb.newmobile.shared.domain.usecase
 
 import com.bsb.newmobile.shared.data.model.request.PushFcmTokenRequest
 import com.bsb.newmobile.shared.domain.model.PushFcmToken
-import com.bsb.newmobile.shared.domain.repository.DeviceRepository
+import com.bsb.newmobile.shared.domain.repository.SharedRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -14,7 +14,7 @@ import org.junit.Test
 
 class UpdatePushFcmTokenUseCaseTest {
 
-    private val repository: DeviceRepository = mockk()
+    private val repository: SharedRepository = mockk()
     private lateinit var useCase: UpdatePushFcmTokenUseCase
 
     @Before
@@ -25,7 +25,6 @@ class UpdatePushFcmTokenUseCaseTest {
     @Test
     fun `given repository returns success when invoke with request called then returns success Result`() =
         runTest {
-            // Given
             val request = PushFcmTokenRequest(
                 pushToken = "sample_token",
                 platform = "ANDROID",
@@ -34,10 +33,8 @@ class UpdatePushFcmTokenUseCaseTest {
             val expectedToken = PushFcmToken(registered = true)
             coEvery { repository.updatePushToken(request) } returns Result.success(expectedToken)
 
-            // When
             val result = useCase(request)
 
-            // Then
             assertTrue(result.isSuccess)
             assertEquals(expectedToken, result.getOrNull())
             coVerify(exactly = 1) { repository.updatePushToken(request) }
@@ -46,20 +43,17 @@ class UpdatePushFcmTokenUseCaseTest {
     @Test
     fun `given repository returns success when invoke with parameters called then returns success Result`() =
         runTest {
-            // Given
             val expectedToken = PushFcmToken(registered = true)
             coEvery {
                 repository.updatePushToken("sample_token", "ANDROID", true)
             } returns Result.success(expectedToken)
 
-            // When
             val result = useCase(
                 pushToken = "sample_token",
                 platform = "ANDROID",
                 permissionGranted = true,
             )
 
-            // Then
             assertTrue(result.isSuccess)
             assertEquals(expectedToken, result.getOrNull())
             coVerify(exactly = 1) { repository.updatePushToken("sample_token", "ANDROID", true) }
@@ -68,7 +62,6 @@ class UpdatePushFcmTokenUseCaseTest {
     @Test
     fun `given repository returns failure when invoke called then returns failure Result`() =
         runTest {
-            // Given
             val request = PushFcmTokenRequest(
                 pushToken = "sample_token",
                 platform = "ANDROID",
@@ -77,13 +70,10 @@ class UpdatePushFcmTokenUseCaseTest {
             val exception = RuntimeException("Network error")
             coEvery { repository.updatePushToken(request) } returns Result.failure(exception)
 
-            // When
             val result = useCase(request)
 
-            // Then
             assertTrue(result.isFailure)
             assertEquals(exception, result.exceptionOrNull())
             coVerify(exactly = 1) { repository.updatePushToken(request) }
         }
 }
-

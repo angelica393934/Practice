@@ -33,10 +33,9 @@ fun BsbSavingInfoCardMask(
     isError: Boolean = false,
     border: BorderStroke? = null,
 ) {
-    val colors = Bsb.Color.baseColor
     val cardBorder = border ?: BorderStroke(
         width = Dimension.SIZE_1,
-        color = if (isError) colors.red500 else colors.strokeGray
+        color = if (isError) Bsb.Color.Border.Danger500 else Bsb.Color.Border.Light100
     )
     val cardShape = RoundedCornerShape(Dimension.SIZE_12)
 
@@ -62,8 +61,8 @@ fun BsbSavingInfoCardMask(
                 ) {
                     Text(
                         text = accountLabel,
-                        style = Bsb.Font.caption1,
-                        color = colors.gray800
+                        style = Bsb.Font.BodyXS.Regular,
+                        color = Bsb.Color.Text.Neutral800
                     )
 
                     Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_4)) {
@@ -81,14 +80,14 @@ fun BsbSavingInfoCardMask(
                         Row(verticalAlignment = Alignment.Top) {
                             Text(
                                 text = mainAmount,
-                                style = Bsb.Font.text6,
-                                color = colors.gray950,
+                                style = Bsb.Font.BodyS.Bold,
+                                color = Bsb.Color.Text.Neutral950,
                             )
                             if (decimalPart.isNotEmpty()) {
                                 Text(
                                     text = decimalPart,
-                                    style = Bsb.Font.text7,
-                                    color = colors.gray300,
+                                    style = Bsb.Font.BodyXXS.Medium,
+                                    color = Bsb.Color.Text.Neutral300,
                                     modifier = Modifier.padding(top = Dimension.SIZE_2),
                                 )
                             }
@@ -103,8 +102,8 @@ fun BsbSavingInfoCardMask(
                                     it
                                 }
                             },
-                            style = Bsb.Font.caption1,
-                            color = colors.gray400,
+                            style = Bsb.Font.BodyXS.Regular,
+                            color = Bsb.Color.Text.Neutral400,
                         )
                     }
                 }

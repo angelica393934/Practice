@@ -39,6 +39,8 @@ data class ExecuteTransferRequest(
 
 @Serializable
 data class UpdateRecipientAliasRequest(
+    @SerialName("id")
+    val id: String,
     @SerialName("alias")
     val alias: String,
 )

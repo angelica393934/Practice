@@ -86,7 +86,7 @@ fun LoginScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(Bsb.Color.baseColor.primary8),
+                .background(Bsb.Color.BG.Brand50),
     ) {
         // Background Image
         BsbImage(
@@ -118,7 +118,7 @@ fun LoginScreen(
                 Icon(
                     painter = painterResource(id = Bsb.Icon.sys.bsbLogoLong),
                     contentDescription = "Bank Sumselbabel Logo",
-                    tint = Bsb.Color.baseColor.primary1,
+                    tint = Bsb.Color.Primitive.LegacyPrimary1,
                     modifier =
                         Modifier
                             .height(Dimension.SIZE_32)
@@ -152,7 +152,7 @@ fun LoginScreen(
                             .heightIn(max = cardMaxHeight)
                             .offset { IntOffset(0, -keyboardInsets.getBottom(this)) },
                     shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                    color = Bsb.Color.baseColor.white,
+                    color = Bsb.Color.BG.LightFff,
                 ) {
                     Column(
                         modifier =
@@ -169,8 +169,8 @@ fun LoginScreen(
                         // Form Title
                         Text(
                             text = stringResource(id = R.string.login_title),
-                            style = Bsb.Font.heading2,
-                            color = Bsb.Color.baseColor.gray950,
+                            style = Bsb.Font.BodyXL.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                             textAlign = TextAlign.Center,
                         )
 
@@ -196,7 +196,7 @@ fun LoginScreen(
                                         painter = painterResource(id = CoreUiR.drawable.ic_person),
                                         contentDescription = null,
                                         modifier = Modifier.size(Dimension.SIZE_24),
-                                        tint = if (state.isUserIdEmptyError) Bsb.Color.baseColor.red500 else Color.Unspecified,
+                                        tint = if (state.isUserIdEmptyError) Bsb.Color.Icons.Danger500 else Color.Unspecified,
                                     )
                                 },
                                 isError = state.isUserIdEmptyError,
@@ -235,8 +235,8 @@ fun LoginScreen(
                             Spacer(modifier = Modifier.height(Dimension.SIZE_4))
                             Text(
                                 text = errorMessage,
-                                style = Bsb.Font.text7,
-                                color = Bsb.Color.baseColor.red500,
+                                style = Bsb.Font.BodyXXS.Medium,
+                                color = Bsb.Color.Text.Danger500,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
@@ -248,7 +248,7 @@ fun LoginScreen(
                             checked = state.rememberUserId,
                             onCheckedChange = { onIntent(LoginIntent.OnRememberUserIdChange(it)) },
                             text = stringResource(id = R.string.login_remember_user_id),
-                            textStyle = Bsb.Font.button1.copy(color = Bsb.Color.baseColor.gray900),
+                            textStyle = Bsb.Font.BodyXS.Bold.copy(color = Bsb.Color.Text.Neutral900),
                             enabled = !state.isLoading,
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth(),
@@ -276,7 +276,7 @@ fun LoginScreen(
                                     modifier = Modifier.size(Dimension.SIZE_48),
                                     colors =
                                         IconButtonDefaults.iconButtonColors(
-                                            containerColor = Bsb.Color.baseColor.orange500,
+                                            containerColor = Bsb.Color.Primitive.Secondary500,
                                             contentColor = Color.White,
                                         ),
                                 ) {
@@ -295,8 +295,8 @@ fun LoginScreen(
                             // Masuk dengan PIN Akses Link
                             Text(
                                 text = stringResource(id = R.string.login_pin_access_link),
-                                style = Bsb.Font.button2,
-                                color = Bsb.Color.baseColor.primary2,
+                                style = Bsb.Font.BodyS.Bold,
+                                color = Bsb.Color.Text.Brand500,
                                 textAlign = TextAlign.Center,
                                 modifier =
                                     Modifier

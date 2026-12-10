@@ -6,6 +6,8 @@ import com.bsb.newmobile.transfer.data.model.request.DeleteBeneficiariesRequest
 import com.bsb.newmobile.transfer.data.model.request.ExecuteTransferRequest
 import com.bsb.newmobile.transfer.data.model.request.RecipientInquiryRequest
 import com.bsb.newmobile.transfer.data.model.request.TransferQuoteRequest
+import com.bsb.newmobile.transfer.data.model.request.TransferServicesRequest
+import com.bsb.newmobile.transfer.data.model.response.TransferServicesDataResponse
 import com.bsb.newmobile.transfer.data.model.request.UpdateRecipientAliasRequest
 import com.bsb.newmobile.transfer.data.model.response.BeneficiariesDataResponse
 import com.bsb.newmobile.transfer.data.model.response.DeleteBeneficiariesDataResponse
@@ -24,6 +26,7 @@ interface TransferRemoteDataSource : RemoteDataSource {
     suspend fun executeTransfer(idempotencyKey: String, request: ExecuteTransferRequest): BaseResponse<ExecuteTransferResponse>
     suspend fun getTransferStatus(reference: String): BaseResponse<ExecuteTransferResponse>
     suspend fun getBanks(): BaseResponse<GetBanksDataResponse>
+    suspend fun getTransferServices(request: TransferServicesRequest): BaseResponse<TransferServicesDataResponse>
     suspend fun updateBeneficiaryAlias(id: String, request: UpdateRecipientAliasRequest): BaseResponse<UpdateRecipientAliasDataResponse>
     suspend fun deleteBeneficiaries(request: DeleteBeneficiariesRequest): BaseResponse<DeleteBeneficiariesDataResponse>
 }

@@ -35,7 +35,7 @@ fun BsbCircularLoadingIndicator(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(100.dp)
                 .border(
-                    BorderStroke(2.dp, Bsb.Color.baseColor.gray200),
+                    BorderStroke(2.dp, Bsb.Color.Border.Light200),
                     RoundedCornerShape(10.dp)
                 )
                 .clip(RoundedCornerShape(10.dp))

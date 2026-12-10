@@ -2,14 +2,17 @@ package com.bsb.newmobile.dashboard.data.repository
 
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.bsb.newmobile.core.extensions.suspendRunCatching
 import com.bsb.newmobile.core.pagination.model.PagingResult
 import com.bsb.newmobile.core.pagination.paginatedFlow
 import com.bsb.newmobile.core.pagination.strategy.OffsetLimitStrategy
 import com.bsb.newmobile.core.pagination.strategy.PagingRefreshPolicy
 import com.bsb.newmobile.dashboard.R
 import com.bsb.newmobile.dashboard.data.mapper.toDomain
+import com.bsb.newmobile.dashboard.data.model.request.GetNewsListRequest
+import com.bsb.newmobile.dashboard.data.model.request.NewsDetailRequest
+import com.bsb.newmobile.dashboard.data.model.request.NotificationDetailRequest
 import com.bsb.newmobile.dashboard.data.remote.DashboardRemoteDataSource
-import com.bsb.newmobile.dashboard.domain.model.Account
 import com.bsb.newmobile.dashboard.domain.model.Menu
 import com.bsb.newmobile.dashboard.domain.model.NotificationItem
 import com.bsb.newmobile.dashboard.domain.model.Promo
@@ -20,11 +23,6 @@ import javax.inject.Inject
 class DashboardRepositoryImpl @Inject constructor(
     override val remoteDataSource: DashboardRemoteDataSource
 ) : DashboardRepository {
-
-    override suspend fun getPrimaryAccount(): Account {
-        val response = remoteDataSource.getPrimaryAccount()
-        return response.data.toDomain()
-    }
 
     override suspend fun getMenu(): Menu {
         val response = remoteDataSource.getMenu()
@@ -97,4 +95,24 @@ class DashboardRepositoryImpl @Inject constructor(
         },
         mapper = { it.toDomain() },
     )
+
+    override suspend fun getNewsList(request: GetNewsListRequest): Result<Unit> = suspendRunCatching {
+        remoteDataSource.getNewsList(request)
+        Unit
+    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+
+    override suspend fun getNewsDetail(request: NewsDetailRequest): Result<Unit> = suspendRunCatching {
+        remoteDataSource.getNewsDetail(request)
+        Unit
+    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+
+    override suspend fun getUnreadNotificationCount(): Result<Unit> = suspendRunCatching {
+        remoteDataSource.getUnreadNotificationCount()
+        Unit
+    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+
+    override suspend fun getNotificationDetail(request: NotificationDetailRequest): Result<Unit> = suspendRunCatching {
+        remoteDataSource.getNotificationDetail(request)
+        Unit
+    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
 }

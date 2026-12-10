@@ -1,5 +1,7 @@
 package com.bsb.newmobile.corenetwork.interceptor
 
+import com.bsb.newmobile.core.eventbus.event.SessionExpiredEvent
+import com.bsb.newmobile.core.eventbus.event.SessionExpiredEventHandler
 import com.bsb.newmobile.corenetwork.session.TokenRefreshResult
 import com.bsb.newmobile.corenetwork.session.TokenRefresher
 import io.mockk.coEvery
@@ -7,6 +9,8 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
@@ -31,7 +35,16 @@ class TokenRefreshInterceptorTest {
     }
 
     private val tokenRefresher: TokenRefresher = mockk()
-    private val interceptor = TokenRefreshInterceptor(tokenRefresher)
+    private val sessionExpiredEventHandler: SessionExpiredEventHandler = mockk(relaxed = true)
+    private val interceptor = TokenRefreshInterceptor(
+        tokenRefresher,
+        sessionExpiredEventHandler,
+        CoroutineScope(Dispatchers.Unconfined),
+    )
+
+    private fun verifySessionExpiredPublished(times: Int) {
+        coVerify(exactly = times) { sessionExpiredEventHandler.publish(SessionExpiredEvent) }
+    }
 
     private fun request(bearer: String? = OLD_TOKEN, apiMethod: String? = null): Request =
         Request.Builder().url("https://example.com").apply {
@@ -72,6 +85,7 @@ class TokenRefreshInterceptorTest {
 
         assertSame(response, result)
         coVerify(exactly = 0) { tokenRefresher.refresh(any()) }
+        verifySessionExpiredPublished(0)
     }
 
     @Test
@@ -91,6 +105,7 @@ class TokenRefreshInterceptorTest {
         assertSame(retried, result)
         assertEquals("Bearer $NEW_TOKEN", requests.last().header("Authorization"))
         verify(exactly = 2) { chain.proceed(any()) }
+        verifySessionExpiredPublished(0)
     }
 
     @Test
@@ -117,7 +132,7 @@ class TokenRefreshInterceptorTest {
     }
 
     @Test
-    fun `given refresh expired when intercept then returns original response`() {
+    fun `given refresh expired when intercept then returns original response and reports expiry`() {
         val request = request()
         val response = response(request, 401, SESSION_EXPIRED_BODY)
         val chain = chain(request, response)
@@ -127,6 +142,21 @@ class TokenRefreshInterceptorTest {
 
         assertSame(response, result)
         verify(exactly = 1) { chain.proceed(any()) }
+        verifySessionExpiredPublished(1)
+    }
+
+    @Test
+    fun `given session already ended by logout when intercept then returns original response silently`() {
+        val request = request()
+        val response = response(request, 401, SESSION_EXPIRED_BODY)
+        val chain = chain(request, response)
+        coEvery { tokenRefresher.refresh(OLD_TOKEN) } returns TokenRefreshResult.Ended
+
+        val result = interceptor.intercept(chain)
+
+        assertSame(response, result)
+        verify(exactly = 1) { chain.proceed(any()) }
+        verifySessionExpiredPublished(0)
     }
 
     @Test
@@ -137,6 +167,7 @@ class TokenRefreshInterceptorTest {
 
         assertThrows(IOException::class.java) { interceptor.intercept(chain) }
         verify(exactly = 1) { chain.proceed(any()) }
+        verifySessionExpiredPublished(0)
     }
 
     @Test
@@ -150,10 +181,11 @@ class TokenRefreshInterceptorTest {
 
         assertSame(stillExpired, result)
         coVerify(exactly = 1) { tokenRefresher.refresh(any()) }
+        verifySessionExpiredPublished(1)
     }
 
     @Test
-    fun `given request without bearer token when intercept then does not refresh`() {
+    fun `given request without bearer token when intercept then does not refresh or report`() {
         val request = request(bearer = null)
         val response = response(request, 401)
 
@@ -161,10 +193,11 @@ class TokenRefreshInterceptorTest {
 
         assertSame(response, result)
         coVerify(exactly = 0) { tokenRefresher.refresh(any()) }
+        verifySessionExpiredPublished(0)
     }
 
     @Test
-    fun `given endpoint ignoring session expiry when intercept then does not refresh`() {
+    fun `given endpoint ignoring session expiry when intercept then does not refresh or report`() {
         val request = request(apiMethod = "logout")
         val response = response(request, 401, SESSION_EXPIRED_BODY)
 
@@ -172,10 +205,11 @@ class TokenRefreshInterceptorTest {
 
         assertSame(response, result)
         coVerify(exactly = 0) { tokenRefresher.refresh(any()) }
+        verifySessionExpiredPublished(0)
     }
 
     @Test
-    fun `given activation endpoint when intercept then does not refresh`() {
+    fun `given activation endpoint when intercept then reports expiry without refreshing`() {
         val request = request(apiMethod = "createMpin")
         val response = response(request, 401, SESSION_EXPIRED_BODY)
 
@@ -183,6 +217,7 @@ class TokenRefreshInterceptorTest {
 
         assertSame(response, result)
         coVerify(exactly = 0) { tokenRefresher.refresh(any()) }
+        verifySessionExpiredPublished(1)
     }
 
     private companion object {

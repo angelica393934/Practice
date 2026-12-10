@@ -40,7 +40,6 @@ fun BsbNumericKeypad(
     showTopShadow: Boolean = true,
     bottomStartContent: (@Composable () -> Unit)? = null
 ) {
-    val colors = Bsb.Color.baseColor
     val rows = listOf(
         listOf("1", "2", "3"),
         listOf("4", "5", "6"),
@@ -125,7 +124,7 @@ fun BsbNumericKeypad(
                         Icon(
                             painter = painterResource(id = R.drawable.ic_backspace),
                             contentDescription = stringResource(id = R.string.action_delete),
-                            tint = colors.gray950,
+                            tint = Bsb.Color.Primitive.Neutral950,
                             modifier = Modifier.size(Dimension.SIZE_24)
                         )
                     }
@@ -144,12 +143,11 @@ private fun NumericKeypadButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     Surface(
         modifier = modifier.size(buttonSize),
         shape = CircleShape,
-        color = colors.gray50,
+        color = Bsb.Color.BG.Light50,
         shadowElevation = Dimension.SIZE_2,
         enabled = enabled,
         onClick = onClick
@@ -160,8 +158,8 @@ private fun NumericKeypadButton(
         ) {
             Text(
                 text = text,
-                style = Bsb.Font.heading1,
-                color = colors.gray950,
+                style = Bsb.Font.Heading6.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 textAlign = TextAlign.Center
             )
         }

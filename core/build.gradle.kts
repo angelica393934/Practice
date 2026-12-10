@@ -36,7 +36,6 @@ dependencies {
     implementation(libs.tink)
     implementation(libs.bundles.datastore)
     implementation(libs.accompanist.permissions)
-    implementation(libs.bundles.paging)
     implementation(libs.workmanager)
     implementation(libs.bundles.barcode)
     implementation(libs.androidx.biometric)

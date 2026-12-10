@@ -35,7 +35,6 @@ fun BsbGeneralContentCard(
     @DrawableRes imageResId: Int = R.drawable.bg_banner1,
     imageAspectRatio: Float = 3f
 ) {
-    val colors = Bsb.Color.baseColor
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -71,18 +70,18 @@ fun BsbGeneralContentCard(
             ) {
                 Text(
                     text = date,
-                    style = Bsb.Font.caption3.copy(
+                    style = Bsb.Font.BodyXS.Bold.copy(
                         fontWeight = FontWeight.Bold
                     ),
                 )
 
                 Text(
                     text = title,
-                    style = Bsb.Font.text5.copy(
+                    style = Bsb.Font.BodyS.Medium.copy(
                         fontSize = TextSize.SIZE_14,
                         lineHeight = TextSize.SIZE_20
                     ),
-                    color = colors.gray950
+                    color = Bsb.Color.Text.Neutral950
                 )
             }
         }

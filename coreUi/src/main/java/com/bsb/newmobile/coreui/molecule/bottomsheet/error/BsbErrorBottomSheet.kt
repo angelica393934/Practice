@@ -70,8 +70,8 @@ fun BsbErrorBottomSheet(
 
         Text(
             text = title,
-            style = Bsb.Font.heading2,
-            color = Bsb.Color.baseColor.gray950,
+            style = Bsb.Font.BodyXL.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -81,8 +81,8 @@ fun BsbErrorBottomSheet(
 
             Text(
                 text = description,
-                style = Bsb.Font.text4,
-                color = Bsb.Color.baseColor.gray400,
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral400,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )

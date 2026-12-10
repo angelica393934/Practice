@@ -36,7 +36,6 @@ fun LoginPinScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState? = null
 ) {
-    val colors = Bsb.Color.baseColor
 
     BsbLoadingDialog(isVisible = state.isSubmitting)
 
@@ -83,8 +82,8 @@ fun LoginPinScreen(
                 }
                 Text(
                     text = titleText,
-                    style = Bsb.Font.heading3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = Dimension.SIZE_8)
                 )
@@ -104,8 +103,8 @@ fun LoginPinScreen(
                         text = state.errorMessage
                             ?.takeIf { it.isNotBlank() }
                             ?: stringResource(R.string.error_pin_mismatch),
-                        style = Bsb.Font.caption3,
-                        color = colors.red500,
+                        style = Bsb.Font.BodyXS.Bold,
+                        color = Bsb.Color.Text.Danger500,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -116,8 +115,8 @@ fun LoginPinScreen(
 
             Text(
                 text = stringResource(R.string.message_login_pin_usage),
-                style = Bsb.Font.caption1,
-                color = colors.gray950,
+                style = Bsb.Font.BodyXS.Regular,
+                color = Bsb.Color.Text.Neutral950,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()

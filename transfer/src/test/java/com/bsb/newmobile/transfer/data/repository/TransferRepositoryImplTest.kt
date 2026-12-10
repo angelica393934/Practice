@@ -1,7 +1,13 @@
 package com.bsb.newmobile.transfer.data.repository
 
 import com.bsb.newmobile.core.database.entitiy.RecentRecipientEntity
+import com.bsb.newmobile.core.exceptions.ApiException
 import com.bsb.newmobile.transfer.data.local.TransferLocalDataSource
+import com.bsb.newmobile.core.model.BaseResponse
+import com.bsb.newmobile.transfer.data.model.request.TransferServicesRequest
+import com.bsb.newmobile.transfer.data.model.response.TransferDailyLimitResponse
+import com.bsb.newmobile.transfer.data.model.response.TransferServiceItemResponse
+import com.bsb.newmobile.transfer.data.model.response.TransferServicesDataResponse
 import com.bsb.newmobile.transfer.data.remote.TransferRemoteDataSource
 import com.bsb.newmobile.transfer.domain.model.TempRecipient
 import com.bsb.newmobile.transfer.domain.repository.TransferRepository
@@ -11,6 +17,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import kotlin.time.Instant
@@ -78,5 +85,85 @@ class TransferRepositoryImplTest {
         assertEquals("Muhammad Yahya", entitySlot.captured.name)
         assertEquals("Bank Sumselbabel", entitySlot.captured.bankName)
         assertEquals("", entitySlot.captured.alias)
+    }
+
+    // TODO(transfer-otp-api): replace these with remote data source tests once the API is ready
+    @Test
+    fun `when requestTransferOtp then returns mocked otp session for the quote`() = runTest {
+        val result = repository.requestTransferOtp("qt_01")
+
+        assertEquals("mock-transfer-otp-qt_01", result.otpRef)
+        assertEquals(180, result.expiresIn)
+    }
+
+    @Test
+    fun `given mocked valid otp when verifyTransferOtp then succeeds`() = runTest {
+        repository.verifyTransferOtp("qt_01", "otp_ref", "123456")
+    }
+
+    @Test
+    fun `given other otp when verifyTransferOtp then throws invalid otp`() = runTest {
+        val error = runCatching { repository.verifyTransferOtp("qt_01", "otp_ref", "000000") }
+            .exceptionOrNull() as ApiException
+
+        assertEquals("E_OTP_1", error.code)
+    }
+
+    @Test
+    fun `when getTransferServices then parses amounts and drops items without a service code`() = runTest {
+        val request = slot<TransferServicesRequest>()
+        coEvery { remoteDataSource.getTransferServices(capture(request)) } returns BaseResponse(
+            success = true,
+            code = "OK",
+            data = TransferServicesDataResponse(
+                items = listOf(
+                    TransferServiceItemResponse(
+                        serviceCode = "INHOUSE",
+                        fee = "0.00",
+                        minAmount = "10000.00",
+                        maxAmount = "50000000.00",
+                        dailyLimit = TransferDailyLimitResponse(
+                            maxAmount = "100000000.00",
+                            usedAmount = "25000000.00",
+                            remainingAmount = "75000000.00",
+                            maxCount = 20,
+                            remainingCount = 17,
+                        ),
+                        availableMaxAmount = "50000000.00",
+                    ),
+                    TransferServiceItemResponse(serviceCode = null, fee = "6500.00"),
+                ),
+            ),
+        )
+
+        val result = repository.getTransferServices(transferType = "BSB", bankCode = "BSB").getOrThrow()
+
+        assertEquals(TransferServicesRequest("BSB", "BSB"), request.captured)
+        assertEquals(1, result.size)
+        val service = result.first()
+        assertEquals("INHOUSE", service.serviceCode)
+        assertEquals(0L, service.fee)
+        assertEquals(10_000L, service.minAmount)
+        assertEquals(50_000_000L, service.maxAmount)
+        assertEquals(50_000_000L, service.availableMaxAmount)
+        assertEquals(75_000_000L, service.dailyLimit?.remainingAmount)
+        assertEquals(17, service.dailyLimit?.remainingCount)
+    }
+
+    @Test
+    fun `given empty data when getTransferServices then returns empty list`() = runTest {
+        coEvery { remoteDataSource.getTransferServices(any()) } returns BaseResponse(success = true, data = null)
+
+        val result = repository.getTransferServices(transferType = "BSB", bankCode = "120").getOrThrow()
+
+        assertTrue(result.isEmpty())
+    }
+
+    @Test
+    fun `given interbank when getTransferServices then returns mocked services without calling the api`() = runTest {
+        val result = repository.getTransferServices(transferType = "014", bankCode = "014").getOrThrow()
+
+        assertEquals(listOf("ONLINE", "BI_FAST", "BI_RTGS"), result.map { it.serviceCode })
+        coVerify(exactly = 0) { remoteDataSource.getTransferServices(any()) }
     }
 }

@@ -153,7 +153,7 @@ fun OnboardingScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(Bsb.Color.baseColor.primary8),
+                .background(Bsb.Color.BG.Brand50),
     ) {
         BsbImage(
             imageResId = Bsb.Background.Onboarding,
@@ -200,7 +200,7 @@ fun OnboardingScreen(
                             .fillMaxWidth()
                             .weight(BOTTOM_SECTION_WEIGHT),
                     shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                    color = Bsb.Color.baseColor.white,
+                    color = Bsb.Color.BG.LightFff,
                 ) {
                     Column(
                         modifier =
@@ -224,8 +224,8 @@ fun OnboardingScreen(
                         ) {
                             Text(
                                 text = pageData.title,
-                                style = Bsb.Font.heading2,
-                                color = Bsb.Color.baseColor.primary2,
+                                style = Bsb.Font.BodyXL.Bold,
+                                color = Bsb.Color.Text.Brand500,
                                 textAlign = TextAlign.Center,
                             )
 
@@ -233,8 +233,8 @@ fun OnboardingScreen(
 
                             Text(
                                 text = pageData.description,
-                                style = Bsb.Font.text4,
-                                color = Bsb.Color.baseColor.gray300,
+                                style = Bsb.Font.BodyS.Regular,
+                                color = Bsb.Color.Text.Neutral300,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = Dimension.SIZE_8),
                             )
@@ -289,9 +289,9 @@ fun OnboardingScreen(
                                 .clip(RoundedCornerShape(Dimension.SIZE_2))
                                 .background(
                                     if (isActive) {
-                                        Bsb.Color.baseColor.primary2
+                                        Bsb.Color.BG.Brand500
                                     } else {
-                                        Bsb.Color.baseColor.primary6
+                                        Bsb.Color.Primitive.Brand200
                                     },
                                 ),
                     )
@@ -309,14 +309,14 @@ fun OnboardingScreen(
             ) {
                 Text(
                     text = stringResource(R.string.onboarding_skip),
-                    style = Bsb.Font.button2,
-                    color = Bsb.Color.baseColor.primary2,
+                    style = Bsb.Font.BodyS.Bold,
+                    color = Bsb.Color.Text.Brand500,
                 )
                 Spacer(modifier = Modifier.width(Dimension.SIZE_4))
                 Icon(
                     painter = painterResource(id = CoreUiR.drawable.ic_arrow_forward),
                     contentDescription = null,
-                    tint = Bsb.Color.baseColor.primary2,
+                    tint = Bsb.Color.Icons.Brand500,
                     modifier = Modifier.size(Dimension.SIZE_16),
                 )
             }

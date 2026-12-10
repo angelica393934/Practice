@@ -79,7 +79,6 @@ fun BsbImageSlider(
 ) {
     if (itemCount <= 0) return
 
-    val colors = Bsb.Color.baseColor
     val pagerState = rememberPagerState(
         initialPage = initialPage.coerceIn(0, itemCount - 1),
         pageCount = { itemCount }
@@ -154,9 +153,9 @@ fun BsbImageSlider(
                                 .clip(CircleShape)
                                 .background(
                                     if (pagerState.currentPage == index) {
-                                        colors.primary2
+                                        Bsb.Color.BG.Brand500
                                     } else {
-                                        colors.primary7
+                                        Bsb.Color.BG.Brand100
                                     }
                                 )
                         )

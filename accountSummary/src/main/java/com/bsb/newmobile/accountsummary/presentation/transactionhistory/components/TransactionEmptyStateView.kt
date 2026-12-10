@@ -27,7 +27,6 @@ fun TransactionEmptyStateView(
     title: String = stringResource(R.string.title_empty_transactions),
     description: String = stringResource(R.string.desc_empty_transactions),
 ) {
-    val colors = Bsb.Color.baseColor
 
     Column(
         modifier = modifier
@@ -46,8 +45,8 @@ fun TransactionEmptyStateView(
 
         Text(
             text = title,
-            style = Bsb.Font.heading3,
-            color = colors.gray950,
+            style = Bsb.Font.BodyM.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -56,8 +55,8 @@ fun TransactionEmptyStateView(
 
         Text(
             text = description,
-            style = Bsb.Font.text4,
-            color = colors.gray400,
+            style = Bsb.Font.BodyS.Regular,
+            color = Bsb.Color.Text.Neutral400,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )

@@ -90,30 +90,29 @@ fun BsbSavingInfoCard(
     onSelectAccountClick: (() -> Unit)? = null,
     bottomContent: @Composable (() -> Unit)? = null
 ){
-    val colors = Bsb.Color.baseColor
     var isBalanceVisible by rememberSaveable(accountNumber, balanceVisible) {
         mutableStateOf(balanceVisible)
     }
-    val accent = colors.primary2
+    val accent = Bsb.Color.Border.Brand500
     val background = when {
-        variant == BsbSavingInfoCardVariant.ACCOUNT && !isDisplayed -> colors.gray50
-        variant == BsbSavingInfoCardVariant.SAVING -> if (selected || highlighted) colors.primary8 else Color.White
-        variant == BsbSavingInfoCardVariant.BALANCE -> colors.lightOrange
-        highlighted -> colors.primary7
+        variant == BsbSavingInfoCardVariant.ACCOUNT && !isDisplayed -> Bsb.Color.BG.Light50
+        variant == BsbSavingInfoCardVariant.SAVING -> if (selected || highlighted) Bsb.Color.BG.Brand50 else Color.White
+        variant == BsbSavingInfoCardVariant.BALANCE -> Bsb.Color.Primitive.LegacyLightOrange
+        highlighted -> Bsb.Color.BG.Brand100
         else -> Color.White
     }
     val border = when (variant) {
         BsbSavingInfoCardVariant.BALANCE -> null
         BsbSavingInfoCardVariant.SAVING -> BorderStroke(
             Dimension.SIZE_1,
-            if (highlighted || selected) accent else colors.gray300
+            if (highlighted || selected) accent else Bsb.Color.Border.Light300
         )
         BsbSavingInfoCardVariant.COMPACT -> BorderStroke(
             Dimension.SIZE_1,
-            if (highlighted) accent else colors.gray100
+            if (highlighted) accent else Bsb.Color.Border.Light100
         )
         BsbSavingInfoCardVariant.ACCOUNT -> if (isDisplayed) {
-            BorderStroke(Dimension.SIZE_1, colors.gray300)
+            BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light300)
         } else {
             null
         }
@@ -186,7 +185,7 @@ fun BsbSavingInfoCard(
                             } else {
                                 Text(
                                     text = accountType,
-                                    style = Bsb.Font.text6,
+                                    style = Bsb.Font.BodyS.Bold,
                                     color = Color.White
                                 )
                                 BsbSavingInfoCardAction(
@@ -225,8 +224,8 @@ fun BsbSavingInfoCard(
                             } else {
                                 Text(
                                     text = stringResource(R.string.label_current_balance),
-                                    style = Bsb.Font.caption2,
-                                    color = colors.gray800
+                                    style = Bsb.Font.BodyXS.Medium,
+                                    color = Bsb.Color.Text.Neutral800
                                 )
                             }
 
@@ -242,11 +241,11 @@ fun BsbSavingInfoCard(
                                         modifier = Modifier
                                             .width(Dimension.SIZE_120)
                                             .height(Dimension.SIZE_24),
-                                        baseColor = colors.gray200,
+                                        baseColor = Bsb.Color.BG.Light200,
                                     )
                                     BsbShimmerBox(
                                         modifier = Modifier.size(Dimension.SIZE_24),
-                                        baseColor = colors.gray200,
+                                        baseColor = Bsb.Color.BG.Light200,
                                     )
                                 } else if (isBalanceError || onRetryBalanceClick != null) {
                                     Row(
@@ -256,14 +255,14 @@ fun BsbSavingInfoCard(
                                     ) {
                                         Text(
                                             text = "-",
-                                            style = Bsb.Font.heading1,
-                                            color = colors.gray950,
+                                            style = Bsb.Font.Heading6.Bold,
+                                            color = Bsb.Color.Text.Neutral950,
                                         )
 
                                         Box(
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(Dimension.SIZE_100))
-                                                .background(colors.primary2)
+                                                .background(Bsb.Color.BG.Brand500)
                                                 .safeClickable(
                                                     role = Role.Button,
                                                     onClick = { onRetryBalanceClick?.invoke() },
@@ -286,7 +285,7 @@ fun BsbSavingInfoCard(
                                                 )
                                                 Text(
                                                     text = "Coba lagi",
-                                                    style = Bsb.Font.button1,
+                                                    style = Bsb.Font.BodyXS.Bold,
                                                     color = Color.White
                                                 )
                                             }
@@ -310,16 +309,16 @@ fun BsbSavingInfoCard(
                                     ) {
                                         Text(
                                             text = mainAmount.ifEmpty { "Rp -" },
-                                            style = Bsb.Font.heading1,
-                                            color = colors.primary1,
+                                            style = Bsb.Font.Heading6.Bold,
+                                            color = Bsb.Color.Primitive.LegacyPrimary1,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         if (decimalPart.isNotEmpty()) {
                                             Text(
                                                 text = decimalPart,
-                                                style = Bsb.Font.caption1,
-                                                color = colors.primary1,
+                                                style = Bsb.Font.BodyXS.Regular,
+                                                color = Bsb.Color.Primitive.LegacyPrimary1,
                                                 modifier = Modifier.padding(top = Dimension.SIZE_2)
                                             )
                                         }
@@ -331,8 +330,8 @@ fun BsbSavingInfoCard(
                                     ) {
                                         Text(
                                             text = currencyPrefix,
-                                            color = colors.primary1,
-                                            style = Bsb.Font.heading1,
+                                            color = Bsb.Color.Primitive.LegacyPrimary1,
+                                            style = Bsb.Font.Heading6.Bold,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -369,7 +368,7 @@ fun BsbSavingInfoCard(
                                                 isBalanceVisible = !isBalanceVisible
                                                 onBalanceVisibilityChange?.invoke(isBalanceVisible)
                                             },
-                                        tint = colors.gray950
+                                        tint = Bsb.Color.Primitive.Neutral950
                                     )
                                 }
                             }
@@ -384,18 +383,18 @@ fun BsbSavingInfoCard(
                                         modifier = Modifier
                                             .width(Dimension.SIZE_120)
                                             .height(Dimension.SIZE_12),
-                                        baseColor = colors.gray200,
+                                        baseColor = Bsb.Color.BG.Light200,
                                     )
                                     BsbShimmerBox(
                                         modifier = Modifier.size(Dimension.SIZE_18),
-                                        baseColor = colors.gray200,
+                                        baseColor = Bsb.Color.BG.Light200,
                                     )
                                 } else {
                                     // Account Number
                                     Text(
                                         text = "${stringResource(R.string.label_account_number_prefix)} ${accountNumber.chunked(4).joinToString(" ")}",
-                                        style = Bsb.Font.caption2,
-                                        color = colors.gray800,
+                                        style = Bsb.Font.BodyXS.Medium,
+                                        color = Bsb.Color.Text.Neutral800,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -409,7 +408,7 @@ fun BsbSavingInfoCard(
                                                     role = Role.Button,
                                                     onClick = onCopyClick
                                                 ),
-                                            tint = colors.gray800
+                                            tint = Bsb.Color.Icons.Neutral800
                                         )
                                     }
                                 }
@@ -450,13 +449,13 @@ fun BsbSavingInfoCard(
                             }
                             Text(
                                 text = labelText,
-                                style = Bsb.Font.text6,
-                                color = colors.gray400,
+                                style = Bsb.Font.BodyS.Bold,
+                                color = Bsb.Color.Text.Neutral400,
                             )
                             Text(
                                 text = accountType,
-                                style = Bsb.Font.text6,
-                                color = colors.gray950,
+                                style = Bsb.Font.BodyS.Bold,
+                                color = Bsb.Color.Text.Neutral950,
                             )
                         }
 
@@ -484,14 +483,14 @@ fun BsbSavingInfoCard(
                                     Row(verticalAlignment = Alignment.Top) {
                                         Text(
                                             text = mainAmount,
-                                            style = Bsb.Font.heading3,
-                                            color = colors.gray950,
+                                            style = Bsb.Font.BodyM.Bold,
+                                            color = Bsb.Color.Text.Neutral950,
                                         )
                                         if (decimalPart.isNotEmpty()) {
                                             Text(
                                                 text = decimalPart,
-                                                style = Bsb.Font.text7,
-                                                color = colors.gray300,
+                                                style = Bsb.Font.BodyXXS.Medium,
+                                                color = Bsb.Color.Text.Neutral300,
                                                 modifier = Modifier.padding(top = Dimension.SIZE_2),
                                             )
                                         }
@@ -499,14 +498,14 @@ fun BsbSavingInfoCard(
                                 } else {
                                     Text(
                                         text = buildAnnotatedString {
-                                            withStyle(SpanStyle(color = colors.gray950)) {
+                                            withStyle(SpanStyle(color = Bsb.Color.Text.Neutral950)) {
                                                 append(currencyPrefix)
                                             }
-                                            withStyle(SpanStyle(color = colors.primary1)) {
+                                            withStyle(SpanStyle(color = Bsb.Color.Primitive.LegacyPrimary1)) {
                                                 append(hiddenBalanceSymbol)
                                             }
                                         },
-                                        style = Bsb.Font.heading2,
+                                        style = Bsb.Font.BodyXL.Bold,
                                     )
                                 }
 
@@ -517,8 +516,8 @@ fun BsbSavingInfoCard(
                                 ) {
                                     Text(
                                         text = accountNumber,
-                                        style = Bsb.Font.caption1,
-                                        color = colors.gray400,
+                                        style = Bsb.Font.BodyXS.Regular,
+                                        color = Bsb.Color.Text.Neutral400,
                                     )
                                     if (onCopyClick != null) {
                                         val copyIcon = icons.copy ?: R.drawable.ic_copy
@@ -540,12 +539,12 @@ fun BsbSavingInfoCard(
                                                 painter = painterResource(id = copyIcon),
                                                 contentDescription = stringResource(R.string.action_copy),
                                                 modifier = Modifier.size(Dimension.SIZE_20),
-                                                tint = colors.gray400,
+                                                tint = Bsb.Color.Icons.Neutral400,
                                             )
                                             Text(
                                                 text = stringResource(R.string.action_copy),
-                                                style = Bsb.Font.button1,
-                                                color = colors.gray400,
+                                                style = Bsb.Font.BodyXS.Bold,
+                                                color = Bsb.Color.Text.Neutral400,
                                             )
                                         }
                                     }
@@ -559,7 +558,7 @@ fun BsbSavingInfoCard(
                                     Box(
                                         modifier = Modifier
                                             .size(Dimension.SIZE_24)
-                                            .background(colors.primary2, shape = CircleShape),
+                                            .background(Bsb.Color.BG.Brand500, shape = CircleShape),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
@@ -574,7 +573,7 @@ fun BsbSavingInfoCard(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(Dimension.SIZE_20))
-                                            .background(if (isSelectable) colors.primary2 else colors.gray100)
+                                            .background(if (isSelectable) Bsb.Color.BG.Brand500 else Bsb.Color.BG.Light100)
                                             .safeClickable(
                                                 enabled = isSelectable,
                                                 role = Role.Button,
@@ -591,8 +590,8 @@ fun BsbSavingInfoCard(
                                     ) {
                                         Text(
                                             text = selectButtonText,
-                                            style = Bsb.Font.button1,
-                                            color = if (isSelectable) Color.White else colors.gray400,
+                                            style = Bsb.Font.BodyXS.Bold,
+                                            color = if (isSelectable) Color.White else Bsb.Color.Text.Neutral400,
                                         )
                                     }
                                 }
@@ -615,19 +614,19 @@ fun BsbSavingInfoCard(
                         Text(
                             text = stringResource(R.string.label_current_balance),
                             modifier = Modifier.weight(1f),
-                            style = Bsb.Font.text4,
-                            color = colors.gray950
+                            style = Bsb.Font.BodyS.Regular,
+                            color = Bsb.Color.Text.Neutral950
                         )
                         Text(
                             text = accountType,
-                            style = Bsb.Font.text3,
-                            color = colors.primary1
+                            style = Bsb.Font.BodyM.Bold,
+                            color = Bsb.Color.Primitive.LegacyPrimary1
                         )
                     }
                     Text(
                         text = balance,
-                        style = Bsb.Font.text3,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyM.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -636,8 +635,8 @@ fun BsbSavingInfoCard(
                             accountName.takeIf { it.isNotBlank() },
                             accountNumber
                         ).joinToString(" - "),
-                        style = Bsb.Font.caption1,
-                        color = colors.gray700,
+                        style = Bsb.Font.BodyXS.Regular,
+                        color = Bsb.Color.Primitive.Neutral700,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -657,22 +656,22 @@ fun BsbSavingInfoCard(
                         Text(
                             text = accountName,
                             modifier = Modifier.weight(1f),
-                            style = Bsb.Font.text3,
-                            color = colors.gray950,
+                            style = Bsb.Font.BodyM.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = accountType,
-                            style = Bsb.Font.text6,
-                            color = colors.gray500
+                            style = Bsb.Font.BodyS.Bold,
+                            color = Bsb.Color.Text.Others500
                         )
                     }
 
                     Text(
                         text = accountNumber,
-                        style = Bsb.Font.text1,
-                        color = colors.gray950
+                        style = Bsb.Font.BodyM.Regular,
+                        color = Bsb.Color.Text.Neutral950
                     )
 
                     Row(
@@ -683,14 +682,14 @@ fun BsbSavingInfoCard(
                             modifier = Modifier
                                 .size(Dimension.SIZE_12)
                                 .background(
-                                    color = if (isDisplayed) colors.green500 else colors.orange500,
+                                    color = if (isDisplayed) Bsb.Color.Primitive.Green500 else Bsb.Color.Primitive.Secondary500,
                                     shape = CircleShape
                                 )
                         )
                         Text(
                             text = if (isDisplayed) stringResource(R.string.action_show) else stringResource(R.string.action_hide),
-                            style = Bsb.Font.button1,
-                            color = if (isDisplayed) colors.green600 else colors.orange500
+                            style = Bsb.Font.BodyXS.Bold,
+                            color = if (isDisplayed) Bsb.Color.Text.Success600 else Bsb.Color.Primitive.Secondary500
                         )
                     }
 
@@ -714,8 +713,8 @@ fun BsbSavingInfoCard(
                             iconRes = icons.arrowRight,
                             iconTrailing = true,
                             onClick = onDetailClick,
-                            textColor = colors.primary1,
-                            iconColor = colors.primary1
+                            textColor = Bsb.Color.Primitive.LegacyPrimary1,
+                            iconColor = Bsb.Color.Primitive.LegacyPrimary1
                         )
                     }
                 }
@@ -785,7 +784,7 @@ private fun BsbSavingInfoCardAction(
         }
         Text(
             text = text,
-            style = Bsb.Font.button1,
+            style = Bsb.Font.BodyXS.Bold,
             color = textColor
         )
         if (iconTrailing && iconRes != null) {

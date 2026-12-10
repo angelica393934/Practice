@@ -31,6 +31,8 @@ import com.bsb.newmobile.transfer.domain.usecase.SaveTempRecipientUseCase
 import com.bsb.newmobile.transfer.domain.usecase.SaveTempRecipientUseCaseImpl
 import com.bsb.newmobile.transfer.domain.usecase.UpdateSavedRecipientAliasUseCase
 import com.bsb.newmobile.transfer.domain.usecase.UpdateSavedRecipientAliasUseCaseImpl
+import com.bsb.newmobile.transfer.domain.usecase.GetTransferServicesUseCase
+import com.bsb.newmobile.transfer.domain.usecase.GetTransferServicesUseCaseImpl
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -92,6 +94,11 @@ abstract class TransferModule {
     abstract fun bindGetBanksUseCase(
         impl: GetBanksUseCaseImpl
     ): GetBanksUseCase
+
+    @Binds
+    abstract fun bindGetTransferServicesUseCase(
+        impl: GetTransferServicesUseCaseImpl
+    ): GetTransferServicesUseCase
 
     @Binds
     abstract fun bindGetTransferQuoteUseCase(

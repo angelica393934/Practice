@@ -76,7 +76,7 @@ fun BsbBottomSheet(
         sheetState = sheetState,
         properties = properties,
         modifier = modifier,
-        containerColor = Bsb.Color.baseColor.white,
+        containerColor = Bsb.Color.BG.LightFff,
         dragHandle = null,
         shape =
             RoundedCornerShape(
@@ -110,15 +110,15 @@ fun BsbBottomSheet(
                                     width = Dimension.SIZE_60,
                                     height = Dimension.SIZE_4,
                                 ),
-                            tint = Bsb.Color.baseColor.gray400,
+                            tint = Bsb.Color.Icons.Neutral400,
                         )
                     }
 
                     if (!title.isNullOrBlank()) {
                         Text(
                             text = title,
-                            style = Bsb.Font.heading3,
-                            color = Bsb.Color.baseColor.gray950,
+                            style = Bsb.Font.BodyM.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                             textAlign = TextAlign.Center,
                             modifier =
                                 Modifier
@@ -143,7 +143,7 @@ fun BsbBottomSheet(
                                 painter = painterResource(id = R.drawable.ic_close),
                                 contentDescription = stringResource(R.string.action_close),
                                 modifier = Modifier.size(Dimension.SIZE_24),
-                                tint = Bsb.Color.baseColor.gray950,
+                                tint = Bsb.Color.Primitive.Neutral950,
                             )
                         }
                     }
@@ -238,8 +238,8 @@ private fun BsbBottomSheetPreview() {
         ) {
             Text(
                 text = "Pilih opsi atau masukkan kredensial Anda untuk melanjutkan ke aplikasi banking.",
-                style = Bsb.Font.text4,
-                color = Bsb.Color.baseColor.gray600,
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral600,
             )
         }
     }

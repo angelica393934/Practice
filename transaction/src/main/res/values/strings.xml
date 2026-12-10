@@ -1,0 +1,40 @@
+<resources>
+    <string name="title_virtual_account">Virtual Account</string>
+    <string name="label_va_recent_transactions">Transaksi\nTerakhir</string>
+    <string name="label_va_saved_list">Daftar\nTersimpan</string>
+    <string name="hint_va_search">Ketik nomor VA atau nama layanan</string>
+    <string name="title_va_category_failed_load">Kategori belum bisa dimuat</string>
+    <string name="desc_va_category_failed_load">Periksa koneksi internet Anda, lalu coba lagi untuk memuat daftar kategori.</string>
+    <string name="hint_va_list_search">Masukkan nomor VA atau nama layanan</string>
+    <string name="title_va_search_prompt">Cari layanan pembayaran</string>
+    <string name="desc_va_search_prompt">Anda juga bisa langsung menempel nomor Virtual Account (VA) lengkap di kolom pencarian.</string>
+    <string name="title_va_not_found">Layanan tidak ditemukan</string>
+    <string name="desc_va_not_found">Periksa kembali nomor VA atau coba cari dengan nama layanan.</string>
+    <string name="title_va_invalid_number">Nomor VA tidak valid</string>
+    <string name="desc_va_invalid_number">Nomor VA hanya boleh berisi angka. Periksa kembali nomor yang Anda tempel.</string>
+    <string name="title_va_search_failed">Pencarian belum bisa dimuat</string>
+    <string name="desc_va_search_failed">Periksa koneksi internet Anda, lalu coba lagi.</string>
+    <string name="title_va_recent_transactions">Transaksi Terakhir</string>
+    <string name="info_va_recent_transactions">Hingga 10 transaksi Virtual Account terbaru.</string>
+    <string name="label_va_number">VA %1$s</string>
+    <string name="action_va_new_payment">Pembayaran Baru</string>
+    <string name="title_va_recent_transactions_empty">Belum ada transaksi VA</string>
+    <string name="desc_va_recent_transactions_empty">Pembayaran Virtual Account Anda akan muncul di sini.</string>
+    <string name="title_va_recent_transactions_failed">Transaksi belum bisa dimuat</string>
+    <string name="desc_va_recent_transactions_failed">Periksa koneksi internet Anda, lalu coba lagi.</string>
+
+    <!-- VA ACK -->
+    <string name="title_va_payment_success">Pembayaran Berhasil</string>
+    <string name="title_va_payment_failed">Pembayaran Gagal</string>
+    <string name="title_va_payment_in_process">Pembayaran Dalam Proses</string>
+    <string name="label_va_payment_recipient">Penerima Pembayaran</string>
+    <string name="label_va_transaction_detail">Detail Transaksi</string>
+    <string name="label_va_service_type">Jenis Layanan</string>
+    <string name="label_va_transfer_service">Layanan Transfer</string>
+    <string name="value_va_transfer_service">Virtual Account</string>
+    <string name="label_va_bill_amount">Nominal Tagihan</string>
+    <string name="label_va_admin_fee">Biaya Admin</string>
+    <string name="label_va_total_payment">Total Pembayaran</string>
+    <string name="label_va_sender">Pengirim</string>
+    <string name="format_va_sender_account">Bank Sumsel Babel - %1$s</string>
+</resources>

@@ -26,14 +26,14 @@ fun BsbNumberPoint(
     Row(modifier = modifier.fillMaxWidth()) {
         Text(
             text = number,
-            style = Bsb.Font.text5,
-            color = Bsb.Color.baseColor.gray950,
+            style = Bsb.Font.BodyS.Medium,
+            color = Bsb.Color.Text.Neutral950,
             )
         Spacer(modifier = Modifier.width(Dimension.SIZE_8))
         Text(
             text = text,
-            style = Bsb.Font.text5,
-            color = Bsb.Color.baseColor.gray950,
+            style = Bsb.Font.BodyS.Medium,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = textAlign,
             modifier = Modifier.weight(1f),
         )

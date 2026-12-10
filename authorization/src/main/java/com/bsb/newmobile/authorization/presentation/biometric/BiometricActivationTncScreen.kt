@@ -59,7 +59,6 @@ fun BiometricActivationTncScreen(
 ) {
     CommonUtils.TransparentStatusBarEffect(darkIcons = true)
 
-    val colors = Bsb.Color.baseColor
     var isTncAccepted by remember { mutableStateOf(false) }
 
     val tncItems = remember {
@@ -129,7 +128,7 @@ fun BiometricActivationTncScreen(
                             painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_chevron_left),
                             contentDescription = stringResource(id = com.bsb.newmobile.coreui.R.string.action_back),
                             modifier = Modifier.size(Dimension.SIZE_24),
-                            tint = colors.gray950
+                            tint = Bsb.Color.Primitive.Neutral950
                         )
                     }
 
@@ -137,8 +136,8 @@ fun BiometricActivationTncScreen(
 
                     Text(
                         text = stringResource(R.string.title_biometric_tnc),
-                        style = Bsb.Font.heading2,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyXL.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                         modifier = Modifier.padding(top = Dimension.SIZE_4, start = Dimension.SIZE_12),
                         textAlign = TextAlign.Center
                     )
@@ -176,14 +175,14 @@ fun BiometricActivationTncScreen(
                     Row(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "${index + 1}.",
-                            style = Bsb.Font.text5,
-                            color = colors.gray950,
+                            style = Bsb.Font.BodyS.Medium,
+                            color = Bsb.Color.Text.Neutral950,
                             modifier = Modifier.width(Dimension.SIZE_20)
                         )
                         Text(
                             text = item,
-                            style = Bsb.Font.text5,
-                            color = colors.gray950,
+                            style = Bsb.Font.BodyS.Medium,
+                            color = Bsb.Color.Text.Neutral950,
                             modifier = Modifier.weight(1f)
                         )
                     }

@@ -50,7 +50,6 @@ fun MonthYearPickerDialog(
     maxDate: LocalDate = LocalDate.now(),
     minYear: Int = 2000,
 ) {
-    val colors = Bsb.Color.baseColor
     var displayedYear by remember(selectedYearMonth) {
         mutableIntStateOf(selectedYearMonth.year)
     }
@@ -69,7 +68,7 @@ fun MonthYearPickerDialog(
                 .trackUserInteraction(),
             shape = RoundedCornerShape(Dimension.SIZE_16),
             colors = CardDefaults.cardColors(
-                containerColor = colors.white,
+                containerColor = Bsb.Color.BG.LightFff,
             ),
         ) {
             Column(
@@ -90,7 +89,7 @@ fun MonthYearPickerDialog(
                             .clip(CircleShape)
                             .border(
                                 width = Dimension.SIZE_1,
-                                color = if (isPrevYearEnabled) colors.gray200 else colors.gray100,
+                                color = if (isPrevYearEnabled) Bsb.Color.Border.Light200 else Bsb.Color.Border.Light100,
                                 shape = CircleShape,
                             )
                             .safeClickable(
@@ -104,14 +103,14 @@ fun MonthYearPickerDialog(
                             painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_chevron_left),
                             contentDescription = stringResource(R.string.action_previous_year),
                             modifier = Modifier.size(Dimension.SIZE_18),
-                            tint = if (isPrevYearEnabled) colors.gray700 else colors.gray300,
+                            tint = if (isPrevYearEnabled) Bsb.Color.Primitive.Neutral700 else Bsb.Color.Primitive.Neutral300,
                         )
                     }
 
                     Text(
                         text = displayedYear.toString(),
-                        style = Bsb.Font.heading2,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyXL.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                         textAlign = TextAlign.Center,
                     )
 
@@ -121,7 +120,7 @@ fun MonthYearPickerDialog(
                             .clip(CircleShape)
                             .border(
                                 width = Dimension.SIZE_1,
-                                color = if (isNextYearEnabled) colors.gray200 else colors.gray100,
+                                color = if (isNextYearEnabled) Bsb.Color.Border.Light200 else Bsb.Color.Border.Light100,
                                 shape = CircleShape,
                             )
                             .safeClickable(
@@ -135,7 +134,7 @@ fun MonthYearPickerDialog(
                             painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_chevron_right),
                             contentDescription = stringResource(R.string.action_next_year),
                             modifier = Modifier.size(Dimension.SIZE_18),
-                            tint = if (isNextYearEnabled) colors.gray700 else colors.gray300,
+                            tint = if (isNextYearEnabled) Bsb.Color.Primitive.Neutral700 else Bsb.Color.Primitive.Neutral300,
                         )
                     }
                 }
@@ -185,14 +184,13 @@ private fun MonthCell(
     onMonthClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Box(
         modifier = modifier
             .height(Dimension.SIZE_36)
             .clip(RoundedCornerShape(Dimension.SIZE_8))
             .background(
-                color = if (isSelected) colors.primary7 else Color.Transparent,
+                color = if (isSelected) Bsb.Color.BG.Brand100 else Color.Transparent,
                 shape = RoundedCornerShape(Dimension.SIZE_8),
             )
             .safeClickable(
@@ -204,11 +202,11 @@ private fun MonthCell(
     ) {
         Text(
             text = monthName,
-            style = if (isSelected) Bsb.Font.text6 else Bsb.Font.text5,
+            style = if (isSelected) Bsb.Font.BodyS.Bold else Bsb.Font.BodyS.Medium,
             color = when {
-                isSelected -> colors.primary2
-                !isEnabled -> colors.gray300
-                else -> colors.gray700
+                isSelected -> Bsb.Color.Text.Brand500
+                !isEnabled -> Bsb.Color.Text.Neutral300
+                else -> Bsb.Color.Primitive.Neutral700
             },
             textAlign = TextAlign.Center,
         )

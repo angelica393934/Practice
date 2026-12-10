@@ -1,23 +1,26 @@
 package com.bsb.newmobile.corenetwork.session
 
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
 import com.bsb.newmobile.core.exceptions.ApiException
 import com.bsb.newmobile.corenetwork.model.request.RefreshTokenRequest
-import com.bsb.newmobile.corenetwork.utils.TokenKeys
 import com.bsb.newmobile.corenetwork.utils.safeApiCall
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration.Companion.milliseconds
 
 sealed interface TokenRefreshResult {
     data class Refreshed(val accessToken: String) : TokenRefreshResult
 
     /** The session cannot be renewed, so the user has to log in again. */
     data object Expired : TokenRefreshResult
+
+    /**
+     * The session the request was sent with was already ended, e.g. by a logout, which starts its
+     * own anonymous session. Nothing is renewed and the user is not told the session expired.
+     */
+    data object Ended : TokenRefreshResult
 
     /** The refresh could not finish, e.g. no connection, so the session is kept. */
     data object Failed : TokenRefreshResult
@@ -37,24 +40,27 @@ interface TokenRefresher {
     suspend fun restore(): TokenRefreshResult
 }
 
+@Singleton
 class TokenRefresherImpl @Inject constructor(
     private val apiClient: RefreshTokenApiClient,
     private val anonymousTokenGenerator: AnonymousTokenGenerator,
-    private val securedPreferenceDataStore: SecuredPreferenceDataStore
+    private val sessionStore: SessionStore,
 ) : TokenRefresher {
+
+    // One renewal at a time, so requests that fail together share its result
+    private val lock = Mutex()
 
     override suspend fun refresh(failedAccessToken: String): TokenRefreshResult =
         withSessionLock {
-            val refreshToken = securedPreferenceDataStore.getEager(TokenKeys.REFRESH_TOKEN)
-            val accessToken = securedPreferenceDataStore.getEager(TokenKeys.AUTH_TOKEN)
+            val accessToken = sessionStore.accessToken()
+            val refreshToken = sessionStore.refreshToken()
             when {
-                // A concurrent request already renewed the session while this one waited
-                !accessToken.isNullOrEmpty() && accessToken != failedAccessToken ->
-                    TokenRefreshResult.Refreshed(accessToken)
+                // A logout ended the session after this request was sent
+                sessionStore.isEnded(failedAccessToken) || accessToken.isNullOrEmpty() ->
+                    TokenRefreshResult.Ended
 
-                // A logout cleared the session after this request was sent, and it makes its
-                // own anonymous token, so a late failure must not start another one
-                accessToken.isNullOrEmpty() -> TokenRefreshResult.Expired
+                // A concurrent request already renewed the session while this one waited
+                accessToken != failedAccessToken -> TokenRefreshResult.Refreshed(accessToken)
 
                 refreshToken.isNullOrEmpty() -> requestNewAnonymousToken()
                 else -> requestNewTokens(refreshToken)
@@ -63,10 +69,10 @@ class TokenRefresherImpl @Inject constructor(
 
     override suspend fun restore(): TokenRefreshResult =
         withSessionLock {
-            val accessToken = securedPreferenceDataStore.getEager(TokenKeys.AUTH_TOKEN)
+            val accessToken = sessionStore.accessToken()
             // A concurrent request may have restored the session while this one waited. A refresh
-            // token alone is a leftover: login saves the access token first, and the renewal
-            // here removes it so the app cannot stay without a session.
+            // token alone is a leftover: login saves both in one write, and the renewal here
+            // removes it so the app cannot stay without a session.
             if (accessToken.isNullOrEmpty()) {
                 requestNewAnonymousToken()
             } else {
@@ -75,7 +81,7 @@ class TokenRefresherImpl @Inject constructor(
         }
 
     private suspend fun withSessionLock(block: suspend () -> TokenRefreshResult): TokenRefreshResult =
-        RefreshSessionLock.get().withLock {
+        lock.withLock {
             try {
                 block()
             } catch (e: CancellationException) {
@@ -107,33 +113,18 @@ class TokenRefresherImpl @Inject constructor(
             apiClient.refreshToken(RefreshTokenRequest(refreshToken = refreshToken))
         }.data
         val newAccessToken = data?.accessToken.orEmpty()
-        val newRefreshToken = data?.refreshToken.orEmpty()
+        if (newAccessToken.isEmpty()) return TokenRefreshResult.Expired
 
-        // A logout during the call cleared the session, so it must not be brought back
-        val isSessionCleared =
-            securedPreferenceDataStore.getEager(TokenKeys.REFRESH_TOKEN) != refreshToken
-        if (newAccessToken.isEmpty() || isSessionCleared) return TokenRefreshResult.Expired
-
-        if (newRefreshToken.isNotEmpty()) {
-            securedPreferenceDataStore.save(TokenKeys.REFRESH_TOKEN, newRefreshToken)
-        }
-        securedPreferenceDataStore.save(TokenKeys.AUTH_TOKEN, newAccessToken)
-        awaitStoredToken(newAccessToken)
-        return TokenRefreshResult.Refreshed(newAccessToken)
-    }
-
-    // getEager reads an in-memory copy that updates after save returns. Without this wait the next
-    // request in the queue would see the old tokens and spend the rotated refresh token again.
-    private suspend fun awaitStoredToken(accessToken: String) {
-        withTimeoutOrNull(STORE_SYNC_TIMEOUT_MILLIS.milliseconds) {
-            securedPreferenceDataStore.observeOrNull(TokenKeys.AUTH_TOKEN)
-                .first { it == accessToken }
-        }
+        val isSaved = sessionStore.saveRefreshed(
+            expectedRefreshToken = refreshToken,
+            accessToken = newAccessToken,
+            refreshToken = data?.refreshToken.orEmpty(),
+        )
+        return if (isSaved) TokenRefreshResult.Refreshed(newAccessToken) else TokenRefreshResult.Ended
     }
 
     private companion object {
         val CLIENT_ERROR_CODES = 400..499
         val TEMPORARY_ERROR_CODES = setOf(408, 429)
-        const val STORE_SYNC_TIMEOUT_MILLIS = 1_000L
     }
 }

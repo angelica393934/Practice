@@ -58,7 +58,7 @@ fun BsbPasswordInputField(
                 painter = painterResource(id = R.drawable.ic_lock),
                 contentDescription = null,
                 modifier = Modifier.size(Dimension.SIZE_24),
-                tint = if (isError) Bsb.Color.baseColor.red500 else Color.Unspecified
+                tint = if (isError) Bsb.Color.Icons.Danger500 else Color.Unspecified
             )
         },
         trailingIcon = {

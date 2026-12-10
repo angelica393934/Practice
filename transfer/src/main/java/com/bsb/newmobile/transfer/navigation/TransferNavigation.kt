@@ -1,6 +1,8 @@
 package com.bsb.newmobile.transfer.navigation
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
+import com.bsb.newmobile.coreui.screen.ack.AckRoute
 import com.bsb.newmobile.navigation.back
 import com.bsb.newmobile.navigation.clearAndGoTo
 import com.bsb.newmobile.navigation.destination.AppNavKey
@@ -8,6 +10,7 @@ import com.bsb.newmobile.navigation.destination.ChooseBankDestination
 import com.bsb.newmobile.navigation.destination.HomeDashboardDestination
 import com.bsb.newmobile.navigation.destination.InputRecipientDestination
 import com.bsb.newmobile.navigation.destination.MpinDestination
+import com.bsb.newmobile.navigation.destination.OtpDestination
 import com.bsb.newmobile.navigation.destination.TransferAckDestination
 import com.bsb.newmobile.navigation.destination.TransferDestination
 import com.bsb.newmobile.navigation.destination.TransferDetailDestination
@@ -15,8 +18,9 @@ import com.bsb.newmobile.navigation.destination.TransferDraft
 import com.bsb.newmobile.navigation.goTo
 import com.bsb.newmobile.navigation.replaceLast
 import com.bsb.newmobile.navigation.utils.enums.MpinPurpose
+import com.bsb.newmobile.navigation.utils.enums.OtpPurpose
 import com.bsb.newmobile.transfer.presentation.TransferRoute
-import com.bsb.newmobile.transfer.presentation.ack.TransferAckScreenRoute
+import com.bsb.newmobile.transfer.presentation.ack.TransferAckViewModel
 import com.bsb.newmobile.transfer.presentation.detail.TransferDetailScreenRoute
 import com.bsb.newmobile.transfer.presentation.recipient.InputRecipientScreenRoute
 import com.bsb.newmobile.transfer.presentation.recipient.bank.ChooseBankScreenRoute
@@ -31,8 +35,10 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
             onNavigateBack = {
                 backStack.back()
             },
-            onNavigateToTransferDetail = {
-                backStack.goToTransferDetail()
+            onNavigateToTransferDetail = { recipient ->
+                backStack.goToTransferDetail(
+                    isInterbank = !TransferConstants.isSameBank(recipient.bankCode),
+                )
             },
             onNavigateToNewTransfer = {
                 backStack.goTo(
@@ -45,6 +51,28 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
             },
             onSkipToNewTransfer = {
                 backStack.replaceLast(
+                    InputRecipientDestination(
+                        draft = backStack.transferDraft,
+                        bankCode = TransferConstants.BSB_BANK_CODE,
+                        bankName = TransferConstants.BSB_BANK_NAME,
+                    )
+                )
+            },
+            onNavigateToScheduledTransferIntro = {
+                backStack.goTo(com.bsb.newmobile.navigation.destination.ScheduledTransferIntroDestination)
+            },
+            onNavigateToScheduledTransferList = {
+            }
+        )
+    }
+
+    entry<com.bsb.newmobile.navigation.destination.ScheduledTransferIntroDestination> {
+        com.bsb.newmobile.transfer.presentation.scheduled.ScheduledTransferIntroScreen(
+            onNavigateBack = {
+                backStack.back()
+            },
+            onScheduleNowClick = {
+                backStack.goTo(
                     InputRecipientDestination(
                         draft = backStack.transferDraft,
                         bankCode = TransferConstants.BSB_BANK_CODE,
@@ -83,7 +111,10 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
                 backStack.back()
             },
             onNavigateToTransferDetail = { alias ->
-                backStack.goToTransferDetail(alias)
+                backStack.goToTransferDetail(
+                    alias = alias,
+                    isInterbank = !TransferConstants.isSameBank(viewModel.state.value.selectedBank?.bankCode),
+                )
             },
             onNavigateToChooseBank = {
                 backStack.goTo(ChooseBankDestination)
@@ -120,6 +151,7 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
         TransferDetailScreenRoute(
             alias = key.alias,
             draft = key.draft,
+            isInterbank = key.isInterbank,
             onNavigateBack = {
                 backStack.back()
             },
@@ -128,6 +160,19 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
             },
             onNavigateToMpin = { quoteId, alias ->
                 backStack.goTo(MpinDestination(purpose = MpinPurpose.TRANSFER, quoteId = quoteId, alias = alias))
+            },
+            onNavigateToOtp = { session, quoteId, alias ->
+                backStack.goTo(
+                    OtpDestination(
+                        purpose = OtpPurpose.TRANSFER,
+                        otpRef = session.otpRef,
+                        maskedPhone = session.maskedPhone,
+                        expiresIn = session.expiresIn,
+                        resendIn = session.resendIn,
+                        quoteId = quoteId,
+                        alias = alias
+                    )
+                )
             },
             onNavigateToAck = { reference ->
                 backStack.goTo(TransferAckDestination(reference))
@@ -141,10 +186,16 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
             resultBus.sendResult(TransferAckDestination.RESULT_KEY, true)
             backStack.clearAndGoTo(HomeDashboardDestination)
         }
-        TransferAckScreenRoute(
-            reference = key.reference,
+        val goToScheduledList = {
+            resultBus.sendResult(TransferAckDestination.RESULT_KEY, true)
+            backStack.clearAndGoTo(HomeDashboardDestination)
+        }
+        AckRoute(
+            id = key.reference,
+            viewModel = hiltViewModel<TransferAckViewModel>(),
             isCloseButtonVisible = !key.isFromMpin,
             onNavigateToHome = goHome,
+            onNavigateToScheduledList = goToScheduledList,
             onNavigateBack = {
                 if (key.isFromMpin) goHome() else backStack.back()
             }
@@ -173,7 +224,10 @@ private fun MutableList<AppNavKey>.backWithTransferDraft(draft: TransferDraft) {
     }
 }
 
-private fun MutableList<AppNavKey>.goToTransferDetail(alias: String? = null) {
+private fun MutableList<AppNavKey>.goToTransferDetail(
+    alias: String? = null,
+    isInterbank: Boolean = false,
+) {
     val draft = transferDraft
     // The draft is consumed here so it can't refill a later transfer from the same back stack
     indices.forEach { index ->
@@ -189,5 +243,5 @@ private fun MutableList<AppNavKey>.goToTransferDetail(alias: String? = null) {
     if (previousDetailIndex != -1) {
         subList(previousDetailIndex, size).clear()
     }
-    goTo(TransferDetailDestination(alias, draft))
+    goTo(TransferDetailDestination(alias = alias, draft = draft, isInterbank = isInterbank))
 }

@@ -81,8 +81,8 @@ private fun BsbPullToRefreshIndicator(
 @Composable
 private fun BsbRefreshProgress(progress: (() -> Float)? = null) {
     val modifier = Modifier.size(24.dp)
-    val color = Bsb.Color.baseColor.primary2
-    val trackColor = Bsb.Color.baseColor.primary8
+    val color = Bsb.Color.Border.Brand500
+    val trackColor = Bsb.Color.BG.Brand50
     val strokeWidth = 4.dp
 
     if (progress == null) {

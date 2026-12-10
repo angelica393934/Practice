@@ -21,7 +21,6 @@ import com.bsb.newmobile.coreui.atom.button.BsbButton
 import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.BsbTheme
-import com.bsb.newmobile.coreui.theme.primitives.Colors
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 
 @Composable
@@ -30,7 +29,6 @@ fun TransactionFailedLoadView(
     descriptionText: String? = null,
     onRetryClick: (() -> Unit)? = null,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Column(
         modifier = modifier
@@ -49,8 +47,8 @@ fun TransactionFailedLoadView(
 
         Text(
             text = stringResource(R.string.title_failed_load_transaction),
-            style = Bsb.Font.heading3,
-            color = colors.gray950,
+            style = Bsb.Font.BodyM.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -59,8 +57,8 @@ fun TransactionFailedLoadView(
 
         Text(
             text = descriptionText ?: stringResource(R.string.desc_failed_load_transaction),
-            style = Bsb.Font.text4,
-            color = colors.gray400,
+            style = Bsb.Font.BodyS.Regular,
+            color = Bsb.Color.Text.Neutral400,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -72,7 +70,7 @@ fun TransactionFailedLoadView(
                 text = stringResource(R.string.action_retry),
                 onClick = onRetryClick,
                 leadingIconRes = com.bsb.newmobile.coreui.R.drawable.ic_refresh,
-                iconTint = Colors.White,
+                iconTint = Bsb.Color.Icons.NeutralFff,
                 variant = BsbButtonVariant.PRIMARY,
             )
         }

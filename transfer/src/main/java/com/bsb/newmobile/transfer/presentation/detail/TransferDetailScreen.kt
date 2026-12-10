@@ -35,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -51,7 +50,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bsb.newmobile.core.utils.CommonUtils
 import com.bsb.newmobile.core.utils.CommonUtils.copyTextToClipboard
-import com.bsb.newmobile.core.utils.safeClickable
 import com.bsb.newmobile.coreui.BsbSavingInfoCard
 import com.bsb.newmobile.coreui.BsbSavingInfoCardMask
 import com.bsb.newmobile.coreui.BsbSavingInfoCardVariant
@@ -62,6 +60,7 @@ import com.bsb.newmobile.coreui.atom.input.BsbInputField
 import com.bsb.newmobile.coreui.atom.input.BsbPriceInputField
 import com.bsb.newmobile.coreui.molecule.bottomsheet.BsbBottomSheet
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.GeneralErrorBottomSheet
+import com.bsb.newmobile.coreui.molecule.bottomsheet.soon.ComingSoonBottomSheet
 import com.bsb.newmobile.coreui.molecule.dialog.BsbLoadingDialog
 import com.bsb.newmobile.coreui.molecule.pulltorefresh.BsbPullToRefreshBox
 import com.bsb.newmobile.coreui.molecule.topbar.BsbTopBar
@@ -72,15 +71,25 @@ import com.bsb.newmobile.navigation.destination.TransferDraft
 import com.bsb.newmobile.shared.domain.model.UserAccount
 import com.bsb.newmobile.transfer.R
 import com.bsb.newmobile.transfer.domain.model.TempRecipient
+import com.bsb.newmobile.transfer.presentation.detail.component.ChangePillButton
+import com.bsb.newmobile.transfer.presentation.detail.component.FormattedCurrencyText
+import com.bsb.newmobile.transfer.presentation.detail.component.ScheduleCardUi
+import com.bsb.newmobile.transfer.presentation.detail.component.ScheduledTransferCard
+import com.bsb.newmobile.transfer.presentation.detail.component.TransferServiceCard
+import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceCatalog
+import com.bsb.newmobile.transfer.presentation.detail.model.TransferServicePreviewData
 import com.bsb.newmobile.coreui.R as CoreUiR
+import com.bsb.newmobile.shared.domain.strategy.OtpSession
 
 @Composable
 fun TransferDetailScreenRoute(
     alias: String? = null,
     draft: TransferDraft? = null,
+    isInterbank: Boolean = false,
     onNavigateBack: () -> Unit,
     onNavigateToInputRecipient: (TransferDraft) -> Unit,
     onNavigateToMpin: (String, String?) -> Unit,
+    onNavigateToOtp: (OtpSession, String, String?) -> Unit,
     onNavigateToAck: (String) -> Unit = {},
     viewModel: TransferDetailViewModel = hiltViewModel(),
 ) {
@@ -89,6 +98,10 @@ fun TransferDetailScreenRoute(
 
     LaunchedEffect(alias) {
         viewModel.initAlias(alias)
+    }
+
+    LaunchedEffect(isInterbank) {
+        viewModel.initInterbank(isInterbank)
     }
 
     LaunchedEffect(draft) {
@@ -107,6 +120,11 @@ fun TransferDetailScreenRoute(
                     )
                 )
                 is TransferDetailEffect.NavigateToMpin -> onNavigateToMpin(
+                    effect.quoteId,
+                    effect.alias
+                )
+                is TransferDetailEffect.NavigateToOtp -> onNavigateToOtp(
+                    effect.session,
                     effect.quoteId,
                     effect.alias
                 )
@@ -130,6 +148,12 @@ fun TransferDetailScreenRoute(
             onDismissRequest = { viewModel.onIntent(TransferDetailIntent.DismissGeneralError) },
         )
     }
+
+    if (state.isComingSoonSheetVisible) {
+        ComingSoonBottomSheet(
+            onDismissRequest = { viewModel.onIntent(TransferDetailIntent.DismissComingSoonSheet) },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,7 +164,6 @@ fun TransferDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val colors = Bsb.Color.baseColor
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
     val imeBottomDp = with(density) { WindowInsets.ime.getBottom(density).toDp() }
@@ -156,7 +179,9 @@ fun TransferDetailScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             BsbTopBar(
-                title = stringResource(R.string.title_transfer_same_bank),
+                title = stringResource(
+                    if (state.isInterbank) R.string.title_transfer_interbank else R.string.title_transfer_same_bank
+                ),
                 variant = BsbTopBarVariant.BRANDED,
                 onBackClick = { onIntent(TransferDetailIntent.ClickBack) },
             )
@@ -195,8 +220,7 @@ fun TransferDetailScreen(
                     BsbButton(
                         text = stringResource(R.string.action_check_transaction),
                         variant = BsbButtonVariant.PRIMARY,
-                        trailingIconRes = CoreUiR.drawable.ic_arrow_forward,
-                        iconTint = if (isEnable) Bsb.Color.baseColor.white else Bsb.Color.baseColor.gray400,
+                        containerBrush = Bsb.Color.GradientButton.Primary,
                         enabled = isEnable,
                         onClick = {
                             keyboardController?.hide()
@@ -236,7 +260,7 @@ fun TransferDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(Dimension.SIZE_16),
                     color = Color.White,
-                    border = BorderStroke(Dimension.SIZE_1, colors.strokeGray),
+                    border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
                 ) {
                     Column(
                         modifier = Modifier
@@ -245,8 +269,8 @@ fun TransferDetailScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.label_send_to),
-                            style = Bsb.Font.text6,
-                            color = colors.gray950,
+                            style = Bsb.Font.BodyS.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                         )
 
                         Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -258,7 +282,7 @@ fun TransferDetailScreen(
                             BsbInitialAvatar(
                                 name = recipientName,
                                 size = Dimension.SIZE_54,
-                                backgroundColor = colors.primary8,
+                                backgroundColor = Bsb.Color.BG.Brand50,
                             )
 
                             Spacer(modifier = Modifier.width(Dimension.SIZE_12))
@@ -266,40 +290,26 @@ fun TransferDetailScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = recipientName,
-                                    style = Bsb.Font.text6,
-                                    color = colors.gray950,
+                                    style = Bsb.Font.BodyS.Bold,
+                                    color = Bsb.Color.Text.Neutral950,
                                 )
                                 Spacer(modifier = Modifier.height(Dimension.SIZE_1))
                                 Text(
                                     text = bankName.uppercase(),
-                                    style = Bsb.Font.caption2,
-                                    color = colors.gray400,
+                                    style = Bsb.Font.BodyXS.Medium,
+                                    color = Bsb.Color.Text.Neutral400,
                                 )
                                 Spacer(modifier = Modifier.height(Dimension.SIZE_1))
                                 Text(
                                     text = accountNumber,
-                                    style = Bsb.Font.caption2,
-                                    color = colors.gray400,
+                                    style = Bsb.Font.BodyXS.Medium,
+                                    color = Bsb.Color.Text.Neutral400,
                                 )
                             }
 
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(Dimension.SIZE_100))
-                                    .background(colors.primary7)
-                                    .safeClickable { onIntent(TransferDetailIntent.ClickChangeRecipient) }
-                                    .padding(
-                                        horizontal = Dimension.SIZE_20,
-                                        vertical = Dimension.SIZE_12
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.action_change),
-                                    style = Bsb.Font.button1,
-                                    color = colors.primary3,
-                                )
-                            }
+                            ChangePillButton(
+                                onClick = { onIntent(TransferDetailIntent.ClickChangeRecipient) },
+                            )
                         }
                     }
                 }
@@ -311,7 +321,7 @@ fun TransferDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(Dimension.SIZE_16),
                     color = Color.White,
-                    border = BorderStroke(Dimension.SIZE_1, colors.primary2),
+                    border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Brand500),
                 ) {
                     Column(
                         modifier = Modifier
@@ -324,14 +334,14 @@ fun TransferDetailScreen(
                             onValueChange = { onIntent(TransferDetailIntent.UpdateAmount(it)) },
                             label = stringResource(R.string.label_nominal),
                             emphasizeLabel = true,
-                            minimumAmount = 10_000L,
-                            maximumAmount = 50_000_000L,
+                            minimumAmount = state.minTransferAmount,
+                            maximumAmount = state.maxTransferAmount,
                             validateMinimum = true,
                             validateMaximum = true,
                             isError = state.isAmountEmptyError || state.quoteErrorMessage != null,
                             errorMessage = state.quoteErrorMessage
                                 ?: stringResource(R.string.error_input_amount_required),
-                            underlineColor = colors.primary2,
+                            underlineColor = Bsb.Color.Border.Brand500,
                             modifier = Modifier.fillMaxWidth(),
                         )
 
@@ -340,8 +350,8 @@ fun TransferDetailScreen(
                         // Section: Source Account
                         Text(
                             text = stringResource(R.string.label_source_account),
-                            style = Bsb.Font.text6,
-                            color = colors.gray950,
+                            style = Bsb.Font.BodyS.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                         )
 
                         Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -375,21 +385,21 @@ fun TransferDetailScreen(
                                 horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_8),
                             ) {
                                 Icon(
-                                    painter = painterResource(id = CoreUiR.drawable.ic_info),
+                                    painter = painterResource(id = Bsb.Icon.sys.info),
                                     contentDescription = null,
                                     modifier = Modifier.size(Dimension.SIZE_16),
-                                    tint = colors.red500,
+                                    tint = Bsb.Color.Icons.Danger500,
                                 )
                                 Text(
                                     text = stringResource(R.string.error_source_account_same_as_destination),
-                                    style = Bsb.Font.caption1,
-                                    color = colors.red500,
+                                    style = Bsb.Font.BodyXS.Regular,
+                                    color = Bsb.Color.Text.Danger500,
                                 )
                             }
                         }
 
                         HorizontalDivider(
-                            color = colors.strokeGray,
+                            color = Bsb.Color.Border.Light100,
                             thickness = Dimension.SIZE_1,
                             modifier = Modifier.padding(vertical = Dimension.SIZE_16)
                         )
@@ -401,17 +411,17 @@ fun TransferDetailScreen(
                             placeholder = stringResource(R.string.hint_add_notes),
                             leadingIcon = {
                                 Icon(
-                                    painter = painterResource(id = CoreUiR.drawable.ic_document),
+                                    painter = painterResource(id = Bsb.Icon.sys.document),
                                     contentDescription = null,
-                                    tint = colors.gray400,
+                                    tint = Bsb.Color.Icons.Neutral400,
                                     modifier = Modifier.size(Dimension.SIZE_20),
                                 )
                             },
                             trailingIcon = {
                                 Text(
                                     text = "${state.note.length}/35",
-                                    style = Bsb.Font.caption1,
-                                    color = colors.gray300,
+                                    style = Bsb.Font.BodyXS.Regular,
+                                    color = Bsb.Color.Text.Neutral300,
                                 )
                             },
                             shape = RoundedCornerShape(Dimension.SIZE_100),
@@ -427,66 +437,47 @@ fun TransferDetailScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.label_transfer_fee),
-                                style = Bsb.Font.text5,
-                                color = colors.gray950,
+                                style = Bsb.Font.BodyS.Medium,
+                                color = Bsb.Color.Text.Neutral950,
                             )
 
                             Spacer(modifier = Modifier.weight(1f))
 
-                            Text(
-                                text = stringResource(R.string.label_free),
-                                style = Bsb.Font.text6,
-                                color = colors.gray400,
-                            )
+                            val transferFee = state.transferFee
+                            if (transferFee > 0L) {
+                                FormattedCurrencyText(
+                                    amount = transferFee,
+                                    color = Bsb.Color.Text.Neutral400,
+                                )
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.label_free),
+                                    style = Bsb.Font.BodyS.Bold,
+                                    color = Bsb.Color.Text.Neutral400,
+                                )
+                            }
                         }
                     }
                 }
 
-                // TODO Hide scheduled transfer for now
-//                Spacer(modifier = Modifier.height(Dimension.SIZE_16))
-//
-//                // Card 3: Schedule Transfer Card
-//                Surface(
-//                    modifier = Modifier.fillMaxWidth(),
-//                    shape = RoundedCornerShape(Dimension.SIZE_16),
-//                    color = Color.White,
-//                    border = BorderStroke(Dimension.SIZE_1, colors.strokeGray),
-//                ) {
-//                    Row(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(horizontal = Dimension.SIZE_16, vertical = Dimension.SIZE_16),
-//                        verticalAlignment = Alignment.CenterVertically,
-//                    ) {
-//                        Text(
-//                            text = stringResource(R.string.label_schedule_transfer_prompt),
-//                            style = Bsb.Font.text6,
-//                            color = colors.gray950,
-//                        )
-//
-//                        Spacer(modifier = Modifier.weight(1f))
-//
-//                        Row(
-//                            verticalAlignment = Alignment.CenterVertically,
-//                            modifier = Modifier.safeClickable {
-//                                Toast.makeText(context, "Layanan transfer terjadwal segera hadir", Toast.LENGTH_SHORT).show()
-//                            }
-//                        ) {
-//                            Icon(
-//                                painter = painterResource(id = CoreUiR.drawable.ic_calendar),
-//                                contentDescription = null,
-//                                tint = colors.primary2,
-//                                modifier = Modifier.size(Dimension.SIZE_18),
-//                            )
-//                            Spacer(modifier = Modifier.width(Dimension.SIZE_6))
-//                            Text(
-//                                text = stringResource(R.string.action_set_schedule),
-//                                style = Bsb.Font.button2,
-//                                color = colors.primary2,
-//                            )
-//                        }
-//                    }
-//                }
+                Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+
+                // Card 3: Schedule Transfer Card (switch disabled until scheduling is built)
+                ScheduledTransferCard(
+                    ui = ScheduleCardUi.Off,
+                    onSwitchClick = { onIntent(TransferDetailIntent.ClickScheduledTransfer) },
+                )
+
+                // Card 4: Transfer Service Card (interbank only)
+                if (state.isInterbank) {
+                    state.selectedTransferService?.let { service ->
+                        Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+                        TransferServiceCard(
+                            serviceName = service.name,
+                            onChangeClick = { onIntent(TransferDetailIntent.ClickChangeTransferService) },
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_24))
             }
@@ -513,10 +504,22 @@ fun TransferDetailScreen(
             )
         }
 
+        // Transfer Service Bottom Sheet
+        if (state.isTransferServiceSheetVisible) {
+            TransferServiceBottomSheet(
+                options = state.transferServices,
+                selectedCode = state.selectedTransferServiceCode,
+                onSelect = { onIntent(TransferDetailIntent.SelectTransferService(it)) },
+                onDismissRequest = { onIntent(TransferDetailIntent.DismissTransferServiceSheet) },
+            )
+        }
+
         // Confirmation Bottom Sheet
         if (state.isConfirmationSheetVisible) {
             TransferConfirmationBottomSheet(
                 quote = state.quote,
+                isScheduledTransfer = state.isScheduledTransfer && state.isScheduleEnabled,
+                scheduledDate = state.scheduledDate,
                 isLoading = state.isExecutingTransfer,
                 onConfirm = { onIntent(TransferDetailIntent.ExecuteTransfer) },
                 onDismiss = { onIntent(TransferDetailIntent.DismissConfirmationSheet) },
@@ -561,8 +564,8 @@ private fun SourceAccountBottomSheet(
                         modifier = Modifier.fillMaxWidth(),
                         text = stringResource(R.string.title_select_source_account),
                         textAlign = TextAlign.Start,
-                        style = Bsb.Font.heading3,
-                        color = Bsb.Color.baseColor.gray950
+                        style = Bsb.Font.BodyM.Bold,
+                        color = Bsb.Color.Text.Neutral950
                     )
                 }
                 items(
@@ -606,6 +609,26 @@ private fun TransferDetailScreenPreview() {
                 accountNumber = "1988877771",
                 bankCode = "BSB",
             )
+        ),
+        onIntent = {},
+    )
+}
+
+@Preview(name = "Transfer Detail Screen - Interbank", showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun TransferDetailScreenInterbankPreview() {
+    TransferDetailScreen(
+        state = TransferDetailState(
+            recipient = TempRecipient(
+                inquiryId = "1",
+                name = "Muhammad Yahya",
+                bankName = "Bank BCA",
+                accountNumber = "7061234567",
+                bankCode = "014",
+            ),
+            isInterbank = true,
+            transferServices = TransferServicePreviewData.options,
+            selectedTransferServiceCode = TransferServiceCatalog.CODE_ONLINE,
         ),
         onIntent = {},
     )

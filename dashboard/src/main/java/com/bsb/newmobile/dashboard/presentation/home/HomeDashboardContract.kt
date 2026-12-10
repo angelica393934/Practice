@@ -163,6 +163,7 @@ sealed interface HomeDashboardEffect {
     data object NavigateToLogout : HomeDashboardEffect
     data object NavigateToQris : HomeDashboardEffect
     data object NavigateToTransfer : HomeDashboardEffect
+    data object NavigateToVirtualAccount : HomeDashboardEffect
     data object NavigateToOtherMenus : HomeDashboardEffect
     data object NavigateToPromo : HomeDashboardEffect
     data class NavigateToPromoDetail(val promoId: String) : HomeDashboardEffect

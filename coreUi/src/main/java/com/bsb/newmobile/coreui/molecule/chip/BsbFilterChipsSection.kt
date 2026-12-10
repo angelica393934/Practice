@@ -46,7 +46,6 @@ fun BsbFilterChipsSection(
 ) {
     if (dateRangeLabel == null && selectedFilterLabel == null) return
 
-    val colors = Bsb.Color.baseColor
 
     Row(
         modifier = modifier
@@ -58,19 +57,19 @@ fun BsbFilterChipsSection(
     ) {
         // Reset Chip
         FilterChipContainer(
-            backgroundColor = colors.primary7,
+            backgroundColor = Bsb.Color.BG.Brand100,
             onClick = onResetClick,
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_refresh),
                 contentDescription = stringResource(R.string.chip_reset),
                 modifier = Modifier.size(Dimension.SIZE_16),
-                tint = colors.primary2,
+                tint = Bsb.Color.Icons.Brand500,
             )
             Text(
                 text = stringResource(R.string.chip_reset),
-                style = Bsb.Font.button1,
-                color = colors.primary2,
+                style = Bsb.Font.BodyXS.Bold,
+                color = Bsb.Color.Text.Brand500,
             )
         }
 
@@ -79,18 +78,18 @@ fun BsbFilterChipsSection(
             modifier = Modifier
                 .width(Dimension.SIZE_1)
                 .height(Dimension.SIZE_24)
-                .background(colors.gray200),
+                .background(Bsb.Color.BG.Light200),
         )
 
         // Selected Date Chip
         if (dateRangeLabel != null) {
             FilterChipContainer(
-                backgroundColor = colors.primary2,
+                backgroundColor = Bsb.Color.BG.Brand500,
                 onClick = onDateChipClick,
             ) {
                 Text(
                     text = dateRangeLabel,
-                    style = Bsb.Font.button1,
+                    style = Bsb.Font.BodyXS.Bold,
                     color = Color.White,
                 )
                 Icon(
@@ -105,7 +104,7 @@ fun BsbFilterChipsSection(
         // Selected Category / Status Chip
         if (selectedFilterLabel != null) {
             FilterChipContainer(
-                backgroundColor = colors.primary2,
+                backgroundColor = Bsb.Color.BG.Brand500,
                 onClick = onFilterChipClick,
             ) {
                 Icon(
@@ -116,7 +115,7 @@ fun BsbFilterChipsSection(
                 )
                 Text(
                     text = selectedFilterLabel,
-                    style = Bsb.Font.button1,
+                    style = Bsb.Font.BodyXS.Bold,
                     color = Color.White,
                 )
             }

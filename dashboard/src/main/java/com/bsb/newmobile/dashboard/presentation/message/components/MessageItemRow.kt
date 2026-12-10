@@ -37,7 +37,6 @@ fun MessageItemRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Column(
         modifier = Modifier
@@ -47,7 +46,7 @@ fun MessageItemRow(
     ) {
         HorizontalDivider(
             thickness = Dimension.SIZE_0_5,
-            color = colors.gray100,
+            color = Bsb.Color.Border.Light100,
         )
 
         Column(
@@ -63,8 +62,8 @@ fun MessageItemRow(
             ) {
                 Text(
                     text = item.title,
-                    style = Bsb.Font.caption3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyXS.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -76,14 +75,14 @@ fun MessageItemRow(
                                 SpanStyle(
                                     fontSize = TextSize.SIZE_10,
                                     baselineShift = BaselineShift.Superscript,
-                                    color = colors.gray500
+                                    color = Bsb.Color.Text.Others500
                                 )
                             ) {
                                 append("00")
                             }
                         },
-                        style = Bsb.Font.text4,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyS.Regular,
+                        color = Bsb.Color.Text.Neutral950,
                         textAlign = TextAlign.End,
                         modifier = Modifier.width(Dimension.SIZE_140)
                     )
@@ -100,25 +99,25 @@ fun MessageItemRow(
                         Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_4)) {
                             Text(
                                 text = stringResource(R.string.label_message_from),
-                                style = Bsb.Font.caption1,
-                                color = colors.gray400
+                                style = Bsb.Font.BodyXS.Regular,
+                                color = Bsb.Color.Text.Neutral400
                             )
                             Text(
                                 text = stringResource(R.string.label_message_to),
-                                style = Bsb.Font.caption1,
-                                color = colors.gray400
+                                style = Bsb.Font.BodyXS.Regular,
+                                color = Bsb.Color.Text.Neutral400
                             )
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_4)) {
                             Text(
                                 text = item.sourceAccount,
-                                style = Bsb.Font.caption2,
-                                color = colors.gray400
+                                style = Bsb.Font.BodyXS.Medium,
+                                color = Bsb.Color.Text.Neutral400
                             )
                             Text(
                                 text = item.destinationAccount,
-                                style = Bsb.Font.caption2,
-                                color = colors.gray400
+                                style = Bsb.Font.BodyXS.Medium,
+                                color = Bsb.Color.Text.Neutral400
                             )
                         }
                     }
@@ -133,8 +132,8 @@ fun MessageItemRow(
                 ) {
                     Text(
                         text = item.body,
-                        style = Bsb.Font.caption2,
-                        color = colors.gray400,
+                        style = Bsb.Font.BodyXS.Medium,
+                        color = Bsb.Color.Text.Neutral400,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -143,7 +142,7 @@ fun MessageItemRow(
 
         HorizontalDivider(
             thickness = Dimension.SIZE_0_5,
-            color = colors.gray100,
+            color = Bsb.Color.Border.Light100,
         )
     }
 }
@@ -153,11 +152,10 @@ private fun MessageStatusChip(
     status: MessageStatus,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
     val (labelRes, backgroundColor) = when (status) {
-        MessageStatus.SUCCESS -> R.string.label_message_status_success to colors.green700
-        MessageStatus.FAILED -> R.string.label_message_status_failed to colors.red700
-        MessageStatus.IN_PROGRESS -> R.string.label_message_status_in_progress to colors.orange600
+        MessageStatus.SUCCESS -> R.string.label_message_status_success to Bsb.Color.State.Success500
+        MessageStatus.FAILED -> R.string.label_message_status_failed to Bsb.Color.Primitive.Red700
+        MessageStatus.IN_PROGRESS -> R.string.label_message_status_in_progress to Bsb.Color.Primitive.Secondary600
     }
 
     Box(
@@ -168,8 +166,8 @@ private fun MessageStatusChip(
     ) {
         Text(
             text = stringResource(labelRes),
-            style = Bsb.Font.text7,
-            color = colors.white
+            style = Bsb.Font.BodyXXS.Medium,
+            color = Bsb.Color.Text.NeutralFff
         )
     }
 }

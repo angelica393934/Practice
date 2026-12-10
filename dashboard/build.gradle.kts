@@ -18,7 +18,6 @@ android {
 
 dependencies {
     dashboardModuleDeps(project)
-    implementation(libs.bundles.paging)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 }

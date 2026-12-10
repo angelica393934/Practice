@@ -52,12 +52,11 @@ fun BsbTopBar(
     onBackClick: (() -> Unit)? = null,
     onCloseClick: (() -> Unit)? = null,
 ) {
-    val colors = Bsb.Color.baseColor
     val isBranded = variant == BsbTopBarVariant.BRANDED
     val isCircular = variant == BsbTopBarVariant.CIRCLE_BUTTONS
     val isHandle = variant == BsbTopBarVariant.WITH_HANDLE || variant == BsbTopBarVariant.HANDLE_ONLY
     val showActions = variant != BsbTopBarVariant.HANDLE_ONLY
-    val iconColor = if (isBranded || isCircular) Color.White else colors.gray950
+    val iconColor = if (isBranded || isCircular) Color.White else Bsb.Color.Primitive.Neutral950
     val contentHeight = when (variant) {
         BsbTopBarVariant.STANDARD -> Dimension.SIZE_72
         BsbTopBarVariant.WITH_HANDLE -> Dimension.SIZE_72
@@ -114,7 +113,7 @@ fun BsbTopBar(
                             width = if (variant == BsbTopBarVariant.HANDLE_ONLY) Dimension.SIZE_80 else Dimension.SIZE_60,
                             height = Dimension.SIZE_8,
                         ),
-                        tint = colors.gray400,
+                        tint = Bsb.Color.Icons.Neutral400,
                     )
                 } else {
                     Text(
@@ -122,8 +121,8 @@ fun BsbTopBar(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = Dimension.SIZE_80),
-                        style = if (variant == BsbTopBarVariant.STANDARD) Bsb.Font.heading3 else Bsb.Font.heading2,
-                        color = if (isBranded) Color.White else colors.gray950,
+                        style = if (variant == BsbTopBarVariant.STANDARD) Bsb.Font.BodyM.Bold else Bsb.Font.BodyXL.Bold,
+                        color = if (isBranded) Color.White else Bsb.Color.Text.Neutral950,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
@@ -171,7 +170,6 @@ private fun BsbTopBarAction(
     tint: Color,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Box(
         modifier = modifier
@@ -180,7 +178,7 @@ private fun BsbTopBarAction(
                 if (circular) {
                     Modifier
                         .clip(CircleShape)
-                        .background(colors.primary2)
+                        .background(Bsb.Color.BG.Brand500)
                 } else {
                     Modifier
                 },

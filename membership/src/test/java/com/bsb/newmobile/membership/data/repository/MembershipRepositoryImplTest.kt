@@ -2,9 +2,9 @@ package com.bsb.newmobile.membership.data.repository
 
 import com.bsb.newmobile.authorization.storage.BiometricStorage
 import com.bsb.newmobile.authorization.storage.LoginPinStorage
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
 import com.bsb.newmobile.core.exceptions.ApiException
 import com.bsb.newmobile.corenetwork.model.ApiResponse
+import com.bsb.newmobile.corenetwork.session.SessionStore
 import com.bsb.newmobile.membership.data.model.request.LoginRequest
 import com.bsb.newmobile.membership.data.model.response.CreateCredentialsDataResponse
 import com.bsb.newmobile.membership.data.model.response.CustomerResponse
@@ -26,7 +26,7 @@ import org.junit.Test
 class MembershipRepositoryImplTest {
 
     private val remoteDataSource: MembershipRemoteDataSource = mockk()
-    private val securedPreferenceDataStore: SecuredPreferenceDataStore = mockk(relaxed = true)
+    private val sessionStore: SessionStore = mockk(relaxed = true)
     private val biometricStorage: BiometricStorage = mockk(relaxed = true)
     private val loginPinStorage: LoginPinStorage = mockk(relaxed = true)
     private lateinit var repository: MembershipRepositoryImpl
@@ -35,7 +35,7 @@ class MembershipRepositoryImplTest {
     fun setUp() {
         repository = MembershipRepositoryImpl(
             remoteDataSource,
-            securedPreferenceDataStore,
+            sessionStore,
             biometricStorage,
             loginPinStorage
         )
@@ -176,6 +176,7 @@ class MembershipRepositoryImplTest {
             assertEquals("access_123", result.accessToken)
             assertEquals("Robet", result.customer.name)
             coVerify(exactly = 1) { remoteDataSource.login(loginReq) }
+            coVerify(exactly = 1) { sessionStore.saveLogin("access_123", "refresh_456") }
         }
 
     @Test
@@ -215,7 +216,7 @@ class MembershipRepositoryImplTest {
         val syncPushFcmTokenUseCase: SyncPushFcmTokenUseCase = mockk()
         val repoWithPush = MembershipRepositoryImpl(
             remoteDataSource,
-            securedPreferenceDataStore,
+            sessionStore,
             biometricStorage,
             loginPinStorage,
             syncPushFcmTokenUseCase
@@ -237,7 +238,7 @@ class MembershipRepositoryImplTest {
         val syncPushFcmTokenUseCase: SyncPushFcmTokenUseCase = mockk()
         val repoWithPush = MembershipRepositoryImpl(
             remoteDataSource,
-            securedPreferenceDataStore,
+            sessionStore,
             biometricStorage,
             loginPinStorage,
             syncPushFcmTokenUseCase
@@ -259,7 +260,7 @@ class MembershipRepositoryImplTest {
         val syncPushFcmTokenUseCase: SyncPushFcmTokenUseCase = mockk()
         val repoWithPush = MembershipRepositoryImpl(
             remoteDataSource,
-            securedPreferenceDataStore,
+            sessionStore,
             biometricStorage,
             loginPinStorage,
             syncPushFcmTokenUseCase
@@ -281,7 +282,7 @@ class MembershipRepositoryImplTest {
         val syncPushFcmTokenUseCase: SyncPushFcmTokenUseCase = mockk()
         val repoWithPush = MembershipRepositoryImpl(
             remoteDataSource,
-            securedPreferenceDataStore,
+            sessionStore,
             biometricStorage,
             loginPinStorage,
             syncPushFcmTokenUseCase

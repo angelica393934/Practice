@@ -1,5 +1,13 @@
 package com.bsb.newmobile.core.utils
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.bsb.newmobile.core.extensions.emptyString
 import com.bsb.newmobile.core.model.LanguageEnum
 import timber.log.Timber
@@ -13,8 +21,8 @@ import java.util.Currency
 import java.util.Locale
 import kotlin.math.roundToInt
 
-val localeIndonesia = Locale("id", "ID")
-val localeEnglish = Locale("en", "EN")
+val localeIndonesia: Locale = Locale.forLanguageTag("id-ID")
+val localeEnglish: Locale = Locale.forLanguageTag("en-US")
 const val CURRENCY_INDONESIA = "IDR"
 
 fun Double.toStringCurrency(locale: Locale = localeIndonesia): String {
@@ -132,3 +140,50 @@ fun String.parseCurrencyToBigDecimal(symbol: String = emptyString(), locale: Loc
     Timber.e(e)
     BigDecimal.ZERO
 }
+
+fun Long.toAnnotatedCurrency(
+    prefix: String = "Rp ",
+    cents: String = "00",
+    fontWeight: FontWeight = FontWeight.W500,
+    fontSize: TextUnit = 8.sp,
+    baselineShift: Float = 0.4f,
+    locale: Locale = localeIndonesia,
+): AnnotatedString {
+    val symbols = DecimalFormatSymbols(locale).apply {
+        groupingSeparator = '.'
+        decimalSeparator = ','
+    }
+    val formatter = DecimalFormat("#,##0", symbols)
+    val formatted = formatter.format(this)
+    return buildAnnotatedString {
+        append("$prefix$formatted")
+        if (cents.isNotEmpty()) {
+            append(" ")
+            withStyle(
+                SpanStyle(
+                    fontWeight = fontWeight,
+                    fontSize = fontSize,
+                    baselineShift = BaselineShift(baselineShift),
+                )
+            ) {
+                append(cents)
+            }
+        }
+    }
+}
+
+fun Double.toAnnotatedCurrency(
+    prefix: String = "Rp ",
+    cents: String = "00",
+    fontWeight: FontWeight = FontWeight.W500,
+    fontSize: TextUnit = 8.sp,
+    baselineShift: Float = 0.4f,
+    locale: Locale = localeIndonesia,
+): AnnotatedString = this.toLong().toAnnotatedCurrency(
+    prefix = prefix,
+    cents = cents,
+    fontWeight = fontWeight,
+    fontSize = fontSize,
+    baselineShift = baselineShift,
+    locale = locale,
+)

@@ -27,10 +27,9 @@ fun BsbInitialAvatar(
     name: String,
     modifier: Modifier = Modifier,
     size: Dp = Dimension.SIZE_40,
-    textStyle: TextStyle = Bsb.Font.heading2,
-    backgroundColor: Color = Bsb.Color.baseColor.primary8,
+    textStyle: TextStyle = Bsb.Font.BodyXL.Bold,
+    backgroundColor: Color = Bsb.Color.BG.Brand50,
 ) {
-    val colors = Bsb.Color.baseColor
     val initials = remember(name) { name.toInitials() }
 
     Box(
@@ -43,7 +42,7 @@ fun BsbInitialAvatar(
         Text(
             text = initials,
             style = textStyle,
-            color = colors.primary2,
+            color = Bsb.Color.Text.Brand500,
             maxLines = 1
         )
     }

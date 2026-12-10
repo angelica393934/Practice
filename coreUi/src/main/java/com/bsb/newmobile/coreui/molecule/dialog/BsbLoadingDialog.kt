@@ -48,8 +48,8 @@ private fun BsbLoadingContent() {
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(42.dp),
-            color = Bsb.Color.baseColor.primary2,
-            trackColor = Bsb.Color.baseColor.primary8,
+            color = Bsb.Color.BG.Brand500,
+            trackColor = Bsb.Color.BG.Brand50,
             strokeWidth = 7.dp,
             strokeCap = StrokeCap.Round,
         )

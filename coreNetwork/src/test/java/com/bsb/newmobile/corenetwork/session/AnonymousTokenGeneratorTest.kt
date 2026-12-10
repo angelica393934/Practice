@@ -1,14 +1,10 @@
 package com.bsb.newmobile.corenetwork.session
 
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
 import com.bsb.newmobile.corenetwork.model.ApiResponse
 import com.bsb.newmobile.corenetwork.model.response.AnonymousSessionDataResponse
-import com.bsb.newmobile.corenetwork.utils.TokenKeys
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -19,8 +15,8 @@ class AnonymousTokenGeneratorTest {
 
     private val apiClient: AnonymousTokenApiClient = mockk()
     private val renewalApiClient: AnonymousTokenApiClient = mockk()
-    private val dataStore: SecuredPreferenceDataStore = mockk(relaxed = true)
-    private val generator = AnonymousTokenGeneratorImpl({ apiClient }, renewalApiClient, dataStore)
+    private val sessionStore: SessionStore = mockk(relaxed = true)
+    private val generator = AnonymousTokenGeneratorImpl({ apiClient }, renewalApiClient, sessionStore)
 
     private fun success(accessToken: String? = "new_anon") = Response.success(
         ApiResponse(data = AnonymousSessionDataResponse(accessToken = accessToken))
@@ -28,21 +24,20 @@ class AnonymousTokenGeneratorTest {
 
     @Before
     fun setUp() {
-        every { dataStore.getEager(TokenKeys.REFRESH_TOKEN) } returns null
-        every { dataStore.observeOrNull(TokenKeys.AUTH_TOKEN) } returns flowOf("new_anon")
-        every { dataStore.observeOrNull(TokenKeys.REFRESH_TOKEN) } returns flowOf(null)
+        coEvery { sessionStore.refreshToken() } returns null
+        coEvery { sessionStore.saveAnonymous(any(), any()) } answers { firstArg() }
     }
 
     @Test
-    fun `given leftover refresh token when generate then removes it and saves access token`() =
+    fun `given leftover refresh token when generate then saves anonymous session against it`() =
         runTest {
-            every { dataStore.getEager(TokenKeys.REFRESH_TOKEN) } returns "old_refresh"
+            coEvery { sessionStore.refreshToken() } returns "old_refresh"
             coEvery { apiClient.generateAnonymousSession(any()) } returns success()
 
-            generator.generate()
+            val result = generator.generate()
 
-            coVerify(exactly = 1) { dataStore.remove(TokenKeys.REFRESH_TOKEN) }
-            coVerify(exactly = 1) { dataStore.save(TokenKeys.AUTH_TOKEN, "new_anon") }
+            assertEquals("new_anon", result?.accessToken)
+            coVerify(exactly = 1) { sessionStore.saveAnonymous("new_anon", "old_refresh") }
         }
 
     @Test
@@ -55,36 +50,30 @@ class AnonymousTokenGeneratorTest {
     }
 
     @Test
-    fun `when renew then uses renewal client and removes refresh token`() = runTest {
+    fun `when renew then uses renewal client and returns token in use`() = runTest {
         coEvery { renewalApiClient.generateAnonymousSessionWithoutRetry(any()) } returns success()
 
         assertEquals("new_anon", generator.renew())
 
         coVerify(exactly = 0) { apiClient.generateAnonymousSessionWithoutRetry(any()) }
-        coVerify(exactly = 1) { dataStore.remove(TokenKeys.REFRESH_TOKEN) }
+        coVerify(exactly = 1) { sessionStore.saveAnonymous("new_anon", null) }
     }
 
     @Test
-    fun `given login during call when renew then keeps login tokens`() = runTest {
-        every { dataStore.getEager(TokenKeys.AUTH_TOKEN) } returns "login_access"
-        coEvery { renewalApiClient.generateAnonymousSessionWithoutRetry(any()) } coAnswers {
-            every { dataStore.getEager(TokenKeys.REFRESH_TOKEN) } returns "login_refresh"
-            success()
-        }
+    fun `given login during call when renew then returns login token`() = runTest {
+        coEvery { renewalApiClient.generateAnonymousSessionWithoutRetry(any()) } returns success()
+        coEvery { sessionStore.saveAnonymous("new_anon", null) } returns "login_access"
 
         assertEquals("login_access", generator.renew())
-
-        coVerify(exactly = 0) { dataStore.remove(TokenKeys.REFRESH_TOKEN) }
-        coVerify(exactly = 0) { dataStore.save(TokenKeys.AUTH_TOKEN, any()) }
     }
 
     @Test
-    fun `given empty access token when renew then keeps stored tokens`() = runTest {
+    fun `given empty access token when renew then passes empty token`() = runTest {
         coEvery { renewalApiClient.generateAnonymousSessionWithoutRetry(any()) } returns
                 success(accessToken = null)
 
         assertEquals("", generator.renew())
 
-        coVerify(exactly = 0) { dataStore.save(TokenKeys.AUTH_TOKEN, any()) }
+        coVerify(exactly = 1) { sessionStore.saveAnonymous("", null) }
     }
 }

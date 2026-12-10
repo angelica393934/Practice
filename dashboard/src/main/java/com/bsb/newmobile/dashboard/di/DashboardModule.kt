@@ -9,6 +9,14 @@ import com.bsb.newmobile.dashboard.domain.usecase.GetMenuUseCase
 import com.bsb.newmobile.dashboard.domain.usecase.GetMenuUseCaseImpl
 import com.bsb.newmobile.dashboard.domain.usecase.GetMessagesUseCase
 import com.bsb.newmobile.dashboard.domain.usecase.GetMessagesUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.GetNewsListUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetNewsListUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.GetNewsDetailUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetNewsDetailUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.GetUnreadNotificationCountUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetUnreadNotificationCountUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.GetNotificationDetailUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetNotificationDetailUseCaseImpl
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -50,6 +58,26 @@ abstract class DashboardModule {
     abstract fun bindGetPromoDetailUseCase(
         impl: com.bsb.newmobile.dashboard.domain.usecase.GetPromoDetailUseCaseImpl
     ): com.bsb.newmobile.dashboard.domain.usecase.GetPromoDetailUseCase
+
+    @Binds
+    abstract fun bindGetNewsListUseCase(
+        impl: GetNewsListUseCaseImpl
+    ): GetNewsListUseCase
+
+    @Binds
+    abstract fun bindGetNewsDetailUseCase(
+        impl: GetNewsDetailUseCaseImpl
+    ): GetNewsDetailUseCase
+
+    @Binds
+    abstract fun bindGetUnreadNotificationCountUseCase(
+        impl: GetUnreadNotificationCountUseCaseImpl
+    ): GetUnreadNotificationCountUseCase
+
+    @Binds
+    abstract fun bindGetNotificationDetailUseCase(
+        impl: GetNotificationDetailUseCaseImpl
+    ): GetNotificationDetailUseCase
 
     companion object {
         @Provides

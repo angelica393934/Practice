@@ -10,7 +10,8 @@ annotation class ActivationAuth
 
 /**
  * Marks a Retrofit endpoint whose session-expired response must not trigger the
- * session-expired flow in [ResponseInterceptor], e.g. logout, which leaves the session anyway.
+ * session renewal or the session-expired flow in [TokenRefreshInterceptor], e.g. logout, which
+ * leaves the session anyway.
  */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.RUNTIME)

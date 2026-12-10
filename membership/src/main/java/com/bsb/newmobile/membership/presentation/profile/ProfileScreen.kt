@@ -204,7 +204,6 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
     bottomContentPadding: Dp = Dimension.SIZE_0
 ) {
-    val colors = Bsb.Color.baseColor
 
     BsbLoadingDialog(isVisible = state.isUpdatingBiometric)
 
@@ -219,7 +218,7 @@ fun ProfileScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.gray50)
+            .background(Bsb.Color.BG.Light50)
             .verticalScroll(rememberScrollState())
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -248,8 +247,8 @@ fun ProfileScreen(
             ) {
                 Text(
                     text = stringResource(R.string.profile_title),
-                    style = Bsb.Font.heading3,
-                    color = colors.white,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.NeutralFff,
                     textAlign = TextAlign.Center
                 )
 
@@ -290,9 +289,9 @@ fun ProfileScreen(
             ProfileMenuItemCard(
                 title = stringResource(R.string.profile_menu_logout),
                 iconRes = Bsb.Icon.sys.logoutNew,
-                iconBgColor = colors.red50,
-                iconTint = colors.red500,
-                titleColor = colors.red500,
+                iconBgColor = Bsb.Color.State.Danger50,
+                iconTint = Bsb.Color.Icons.Danger500,
+                titleColor = Bsb.Color.Text.Danger500,
                 showTrailingChevron = false,
                 onClick = { onIntent(ProfileIntent.Logout) }
             )
@@ -301,8 +300,8 @@ fun ProfileScreen(
 
             Text(
                 text = stringResource(R.string.profile_app_version, appVersion),
-                style = Bsb.Font.caption1,
-                color = colors.primary2,
+                style = Bsb.Font.BodyXS.Regular,
+                color = Bsb.Color.Text.Brand500,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -320,7 +319,6 @@ private fun ProfileMenuSection(
     onIntent: (ProfileIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -328,8 +326,8 @@ private fun ProfileMenuSection(
     ) {
         Text(
             text = title,
-            style = Bsb.Font.text5,
-            color = colors.tertiaryl3
+            style = Bsb.Font.BodyS.Medium,
+            color = Bsb.Color.Primitive.LegacyGray666
         )
 
         menus.forEach { item ->
@@ -339,18 +337,18 @@ private fun ProfileMenuSection(
             val (iconBgColor, iconTint) = when (item) {
                 is ProfileMenuType.Email,
                 is ProfileMenuType.SourceAccount,
-                is ProfileMenuType.Language -> colors.primary8 to colors.primary2
+                is ProfileMenuType.Language -> Bsb.Color.BG.Brand50 to Bsb.Color.Icons.Brand500
 
                 is ProfileMenuType.ChangePassword,
                 is ProfileMenuType.Biometric,
                 is ProfileMenuType.ChangeAccessLogin,
-                is ProfileMenuType.ChangeMpin -> colors.orange50 to colors.orange500
+                is ProfileMenuType.ChangeMpin -> Bsb.Color.Primitive.Secondary50 to Bsb.Color.Primitive.Secondary500
 
                 is ProfileMenuType.Faq,
                 is ProfileMenuType.TermAndCondition,
                 is ProfileMenuType.AboutUs,
                 is ProfileMenuType.AtmLocation,
-                is ProfileMenuType.HelpCenter -> colors.green50 to colors.green600
+                is ProfileMenuType.HelpCenter -> Bsb.Color.State.Success50 to Bsb.Color.Icons.Success600
             }
 
             ProfileMenuItemCard(
@@ -399,19 +397,18 @@ private fun ProfileMenuItemCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     description: String? = null,
-    titleColor: Color = Bsb.Color.baseColor.gray950,
+    titleColor: Color = Bsb.Color.Text.Neutral950,
     showTrailingChevron: Boolean = true,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    val colors = Bsb.Color.baseColor
     val shape = RoundedCornerShape(Dimension.SIZE_16)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(colors.white)
-            .border(width = Dimension.SIZE_1, color = colors.gray100, shape = shape)
+            .background(Bsb.Color.BG.LightFff)
+            .border(width = Dimension.SIZE_1, color = Bsb.Color.Border.Light100, shape = shape)
             .then(
                 if (onClick != null) {
                     Modifier.safeClickable(role = Role.Button, onClick = onClick)
@@ -444,7 +441,7 @@ private fun ProfileMenuItemCard(
         ) {
             Text(
                 text = title,
-                style = Bsb.Font.text5,
+                style = Bsb.Font.BodyS.Medium,
                 color = titleColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -453,8 +450,8 @@ private fun ProfileMenuItemCard(
             description?.let {
                 Text(
                     text = it,
-                    style = Bsb.Font.text7,
-                    color = colors.gray400,
+                    style = Bsb.Font.BodyXXS.Medium,
+                    color = Bsb.Color.Text.Neutral400,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -467,7 +464,7 @@ private fun ProfileMenuItemCard(
                 Icon(
                     painter = painterResource(id = Bsb.Icon.sys.chevronRightNew),
                     contentDescription = null,
-                    tint = colors.tertiaryl3,
+                    tint = Bsb.Color.Primitive.LegacyGray666,
                     modifier = Modifier.size(Dimension.SIZE_20)
                 )
             }

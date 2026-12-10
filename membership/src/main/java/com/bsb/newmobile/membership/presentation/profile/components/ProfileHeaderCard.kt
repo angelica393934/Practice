@@ -43,7 +43,6 @@ fun ProfileHeaderCard(
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
     val cardShape = RoundedCornerShape(Dimension.SIZE_20)
 
     Box(
@@ -75,12 +74,12 @@ fun ProfileHeaderCard(
                     shadow = Shadow(
                         radius = Dimension.SIZE_6,
                         spread = Dimension.SIZE_0,
-                        color = colors.gray400,
+                        color = Bsb.Color.Primitive.Neutral400,
                         alpha = 0.15f,
                         offset = DpOffset(x = Dimension.SIZE_0, y = Dimension.SIZE_2)
                     )
                 )
-                .background(colors.white, cardShape)
+                .background(Bsb.Color.BG.LightFff, cardShape)
                 .padding(Dimension.SIZE_16),
             horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_10),
             verticalAlignment = Alignment.CenterVertically
@@ -96,15 +95,15 @@ fun ProfileHeaderCard(
             ) {
                 Text(
                     text = name,
-                    style = Bsb.Font.text3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = phoneNumber,
-                    style = Bsb.Font.caption2,
-                    color = colors.gray400
+                    style = Bsb.Font.BodyXS.Medium,
+                    color = Bsb.Color.Text.Neutral400
                 )
             }
 
@@ -112,14 +111,14 @@ fun ProfileHeaderCard(
                 modifier = Modifier
                     .size(Dimension.SIZE_36)
                     .clip(CircleShape)
-                    .background(colors.gray50)
+                    .background(Bsb.Color.BG.Light50)
                     .safeClickable(role = Role.Button, onClick = onEditClick),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(id = Bsb.Icon.sys.editNew),
                     contentDescription = stringResource(R.string.profile_action_edit),
-                    tint = colors.gray800,
+                    tint = Bsb.Color.Icons.Neutral800,
                     modifier = Modifier.size(Dimension.SIZE_18)
                 )
             }

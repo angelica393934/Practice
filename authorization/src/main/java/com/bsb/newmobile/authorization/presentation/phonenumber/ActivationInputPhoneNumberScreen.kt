@@ -70,19 +70,19 @@ fun ActivationInputPhoneNumberScreen(
         ) {
             Text(
                 text = stringResource(R.string.title_enter_phone_number),
-                style = Bsb.Font.heading3.copy(
+                style = Bsb.Font.BodyM.Bold.copy(
                     fontWeight = FontWeight.W800,
                     fontSize = TextSize.SIZE_16,
                 ),
-                color = Bsb.Color.baseColor.gray950,
+                color = Bsb.Color.Text.Neutral950,
             )
 
             Spacer(modifier = Modifier.height(Dimension.SIZE_4))
 
             Text(
                 text = stringResource(R.string.subtitle_enter_phone_number),
-                style = Bsb.Font.text5,
-                color = Bsb.Color.baseColor.gray300,
+                style = Bsb.Font.BodyS.Medium,
+                color = Bsb.Color.Text.Neutral300,
             )
 
             Spacer(modifier = Modifier.height(Dimension.SIZE_16))
@@ -96,7 +96,7 @@ fun ActivationInputPhoneNumberScreen(
                         painter = painterResource(id = R.drawable.ic_phone),
                         contentDescription = null,
                         modifier = Modifier.size(Dimension.SIZE_24),
-                        tint = if (state.isError) Bsb.Color.baseColor.red500 else Color.Unspecified,
+                        tint = if (state.isError) Bsb.Color.Icons.Danger500 else Color.Unspecified,
                     )
                 },
                 isError = state.isError,

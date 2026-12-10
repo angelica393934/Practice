@@ -14,5 +14,4 @@ android {
 
 dependencies {
     sharedModuleDeps(project)
-    implementation(libs.bundles.paging)
 }

@@ -29,6 +29,8 @@ import com.bsb.newmobile.coreui.interaction.LocalOnUserInteraction
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.SecurityDetectedBottomSheet
 import com.bsb.newmobile.coreui.theme.BsbTheme
 import com.bsb.newmobile.security.SecurityThreat
+import com.bsb.newmobile.security.screen.PrivacyOverlay
+import com.bsb.newmobile.security.screen.SecureScreenController
 import com.nbs.nucleo_security.FreeRaspListener
 import com.nbs.nucleo_security.RaspError
 import dagger.hilt.android.AndroidEntryPoint
@@ -42,6 +44,8 @@ class MainActivity : FragmentActivity(), FreeRaspListener {
     lateinit var analytics: Analytics
 
     private val viewModel: MainMviViewModel by viewModels()
+
+    private val secureScreenController = SecureScreenController(this)
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -92,6 +96,7 @@ class MainActivity : FragmentActivity(), FreeRaspListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        secureScreenController.attach()
 
         Timber.tag("app").d("onCreate: $intent")
         if (savedInstanceState == null && !intent.isFromHistory()) {
@@ -135,6 +140,7 @@ class MainActivity : FragmentActivity(), FreeRaspListener {
                             onConnectionRetry = { viewModel.onIntent(MainIntent.ConnectionRetryRequested) },
                             onLoggedInChanged = { viewModel.onIntent(MainIntent.LoggedInChanged(it)) },
                             onScreenChanged = { analytics.trackScreen(it) },
+                            onSecureScreenChanged = secureScreenController::setScreenSecure,
                         )
                         state.securityThreat?.let { threat ->
                             SecurityDetectedBottomSheet(
@@ -142,6 +148,7 @@ class MainActivity : FragmentActivity(), FreeRaspListener {
                                 onCloseAppClick = { finishAffinity() },
                             )
                         }
+                        PrivacyOverlay()
                     }
                 }
             }

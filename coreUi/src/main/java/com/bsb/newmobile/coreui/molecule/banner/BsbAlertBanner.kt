@@ -34,7 +34,7 @@ fun BsbAlertBanner(
     modifier: Modifier = Modifier,
     title: String? = null,
     onDismiss: (() -> Unit)? = null,
-    backgroundColor: Color = Bsb.Color.baseColor.orange400,
+    backgroundColor: Color = Bsb.Color.Primitive.Secondary400,
     contentColor: Color = Color.White,
     closeIconSize: Dp = Dimension.SIZE_24,
 ) {
@@ -55,7 +55,7 @@ fun BsbAlertBanner(
     modifier: Modifier = Modifier,
     title: String? = null,
     onDismiss: (() -> Unit)? = null,
-    backgroundColor: Color = Bsb.Color.baseColor.orange400,
+    backgroundColor: Color = Bsb.Color.Primitive.Secondary400,
     contentColor: Color = Color.White,
     closeIconSize: Dp = Dimension.SIZE_24
 ) {
@@ -81,7 +81,7 @@ fun BsbAlertBanner(
                 if (!title.isNullOrEmpty()) {
                     Text(
                         text = title,
-                        style = Bsb.Font.caption3,
+                        style = Bsb.Font.BodyXS.Bold,
                         color = contentColor
                     )
                     Spacer(modifier = Modifier.height(Dimension.SIZE_4))
@@ -89,7 +89,7 @@ fun BsbAlertBanner(
 
                 Text(
                     text = annotatedMessage,
-                    style = Bsb.Font.text7,
+                    style = Bsb.Font.BodyXXS.Medium,
                     color = contentColor
                 )
             }

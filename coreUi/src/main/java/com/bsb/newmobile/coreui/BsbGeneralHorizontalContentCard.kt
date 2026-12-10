@@ -125,7 +125,7 @@ fun BsbHorizontalGeneralContentCardItem(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(horizontal = Dimension.SIZE_24, vertical = Dimension.SIZE_20),
-            style = Bsb.Font.caption2.copy(
+            style = Bsb.Font.BodyXS.Medium.copy(
                 fontSize = TextSize.SIZE_12,
                 lineHeight = TextSize.SIZE_16,
                 fontWeight = FontWeight.W500
@@ -155,7 +155,7 @@ private fun BsbHorizontalGeneralContentCardPreview() {
         ),
     )
 
-    Surface(color = Bsb.Color.baseColor.gray50) {
+    Surface(color = Bsb.Color.BG.Light50) {
         Column(
             modifier = Modifier.padding(vertical = Dimension.SIZE_16),
             verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_16),

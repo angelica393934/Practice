@@ -16,19 +16,18 @@ fun TransactionDateHeader(
     dateText: String,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.primary8)
+            .background(Bsb.Color.BG.Brand50)
             .padding(horizontal = Dimension.SIZE_16, vertical = Dimension.SIZE_12),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
             text = dateText,
-            style = Bsb.Font.text6,
-            color = colors.gray950,
+            style = Bsb.Font.BodyS.Bold,
+            color = Bsb.Color.Text.Neutral950,
         )
     }
 }

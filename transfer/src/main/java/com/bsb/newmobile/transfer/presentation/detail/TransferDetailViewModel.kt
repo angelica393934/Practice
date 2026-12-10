@@ -9,8 +9,14 @@ import com.bsb.newmobile.shared.domain.usecase.GetTransferQuoteUseCase
 import com.bsb.newmobile.transfer.domain.model.TempRecipient
 import com.bsb.newmobile.transfer.domain.model.TransferAccountParty
 import com.bsb.newmobile.transfer.domain.usecase.GetTempRecipientUseCase
+import com.bsb.newmobile.transfer.domain.usecase.IsTransferOtpRequiredUseCase
+import com.bsb.newmobile.transfer.domain.usecase.RequestTransferOtpUseCase
+import com.bsb.newmobile.transfer.domain.usecase.GetTransferServicesUseCase
+import com.bsb.newmobile.transfer.presentation.detail.model.toOption
+import com.bsb.newmobile.transfer.util.CurrencyFormatter
 import com.bsb.newmobile.transfer.util.constants.TransferConstants
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -19,10 +25,14 @@ class TransferDetailViewModel @Inject constructor(
     private val getTempRecipientUseCase: GetTempRecipientUseCase,
     private val getTransferQuoteUseCase: GetTransferQuoteUseCase,
     private val getAccountsUseCase: GetAccountsUseCase,
+    private val isTransferOtpRequiredUseCase: IsTransferOtpRequiredUseCase,
+    private val requestTransferOtpUseCase: RequestTransferOtpUseCase,
+    private val getTransferServicesUseCase: GetTransferServicesUseCase,
 ) : BaseMviViewModel<TransferDetailIntent, TransferDetailEvent, TransferDetailState, TransferDetailEffect>(TransferDetailState()) {
 
     private var isDraftRestored = false
     private var draftSourceAccountNumber: String? = null
+    private var transferServicesJob: Job? = null
 
     init {
         onIntent(TransferDetailIntent.LoadRecipient)
@@ -32,6 +42,21 @@ class TransferDetailViewModel @Inject constructor(
     fun initAlias(alias: String?) {
         if (state.value.alias != alias) {
             sendEvent(TransferDetailEvent.SetAlias(alias))
+        }
+    }
+
+    fun initInterbank(isInterbank: Boolean) {
+        if (state.value.isInterbank != isInterbank) {
+            sendEvent(TransferDetailEvent.InterbankSet(isInterbank))
+        }
+        if (isInterbank && state.value.transferServices.isEmpty()) {
+            loadTransferServices()
+        }
+    }
+
+    fun initScheduledTransferMode(isScheduled: Boolean) {
+        if (state.value.isScheduledTransfer != isScheduled) {
+            sendEvent(TransferDetailEvent.ScheduledTransferModeSet(isScheduled))
         }
     }
 
@@ -59,13 +84,14 @@ class TransferDetailViewModel @Inject constructor(
             TransferDetailIntent.Refresh -> refresh()
             TransferDetailIntent.LoadRecipient -> loadRecipient()
             TransferDetailIntent.LoadSourceAccounts -> loadSourceAccounts()
+            TransferDetailIntent.LoadTransferServices -> loadTransferServices()
             is TransferDetailIntent.UpdateAmount -> {
                 sendEvent(TransferDetailEvent.AmountUpdated(intent.amount))
 
                 val amountLong = intent.amount.filter { it.isDigit() }.toLongOrNull() ?: 0L
                 val balanceLong = state.value.selectedSourceAccount?.balance?.toLong() ?: 0L
 
-                if (amountLong > balanceLong && amountLong <= 50_000_000L) {
+                if (amountLong > balanceLong && amountLong <= state.value.maxTransferAmount) {
                     sendEvent(TransferDetailEvent.QuoteFailed("Saldo pada Rekening Sumber Anda tidak mencukupi"))
                 }
             }
@@ -104,6 +130,40 @@ class TransferDetailViewModel @Inject constructor(
             }
             TransferDetailIntent.DismissGeneralError -> {
                 sendEvent(TransferDetailEvent.GeneralErrorChanged(null))
+            }
+            // TODO(transfer-schedule): toggle scheduling once the feature is built
+            TransferDetailIntent.ClickScheduledTransfer -> {
+                sendEvent(TransferDetailEvent.ComingSoonSheetVisibilityChanged(true))
+            }
+            TransferDetailIntent.DismissComingSoonSheet -> {
+                sendEvent(TransferDetailEvent.ComingSoonSheetVisibilityChanged(false))
+            }
+            TransferDetailIntent.ClickChangeTransferService -> {
+                if (state.value.transferServices.isEmpty()) {
+                    loadTransferServices()
+                } else {
+                    sendEvent(TransferDetailEvent.TransferServiceSheetVisibilityChanged(true))
+                }
+            }
+            is TransferDetailIntent.SelectTransferService -> {
+                if (intent.option.isSelectable) {
+                    sendEvent(TransferDetailEvent.TransferServiceSelected(intent.option.code))
+                }
+            }
+            TransferDetailIntent.DismissTransferServiceSheet -> {
+                sendEvent(TransferDetailEvent.TransferServiceSheetVisibilityChanged(false))
+            }
+            is TransferDetailIntent.ToggleScheduleTransfer -> {
+                sendEvent(TransferDetailEvent.ScheduleTransferToggled(intent.isEnabled))
+            }
+            TransferDetailIntent.OpenScheduleBottomSheet -> {
+                sendEvent(TransferDetailEvent.ScheduleBottomSheetVisibilityChanged(true))
+            }
+            TransferDetailIntent.DismissScheduleBottomSheet -> {
+                sendEvent(TransferDetailEvent.ScheduleBottomSheetVisibilityChanged(false))
+            }
+            is TransferDetailIntent.SelectScheduledDate -> {
+                sendEvent(TransferDetailEvent.ScheduledDateSelected(intent.scheduledDate))
             }
         }
     }
@@ -203,21 +263,115 @@ class TransferDetailViewModel @Inject constructor(
                 errorMessage = event.message,
             )
             is TransferDetailEvent.GeneralErrorChanged -> currentState.copy(generalError = event.error)
+            is TransferDetailEvent.InterbankSet -> currentState.copy(isInterbank = event.isInterbank)
+            is TransferDetailEvent.ComingSoonSheetVisibilityChanged -> currentState.copy(
+                isComingSoonSheetVisible = event.isVisible
+            )
+            is TransferDetailEvent.TransferServicesLoaded -> {
+                val keepSelection = event.services.any {
+                    it.code == currentState.selectedTransferServiceCode && it.isSelectable
+                }
+                currentState.copy(
+                    transferServices = event.services,
+                    selectedTransferServiceCode = if (keepSelection) {
+                        currentState.selectedTransferServiceCode
+                    } else {
+                        event.services.firstOrNull { it.isSelectable }?.code
+                    },
+                )
+            }
+            is TransferDetailEvent.TransferServiceSheetVisibilityChanged -> currentState.copy(
+                isTransferServiceSheetVisible = event.isVisible
+            )
+            is TransferDetailEvent.TransferServiceSelected -> currentState.copy(
+                selectedTransferServiceCode = event.code,
+                isTransferServiceSheetVisible = false,
+                // Limits change with the service, so an old amount error may no longer apply
+                quoteErrorMessage = null,
+            )
+            is TransferDetailEvent.ScheduledTransferModeSet -> currentState.copy(
+                isScheduledTransfer = event.isScheduled,
+                isScheduleEnabled = event.isScheduled,
+                executionType = if (event.isScheduled) TransferExecutionType.SCHEDULED else TransferExecutionType.IMMEDIATE,
+            )
+            is TransferDetailEvent.ScheduleTransferToggled -> currentState.copy(
+                isScheduleEnabled = event.isEnabled,
+                hasScheduleError = false,
+                executionType = if (event.isEnabled) TransferExecutionType.SCHEDULED else TransferExecutionType.IMMEDIATE,
+            )
+            is TransferDetailEvent.ScheduleBottomSheetVisibilityChanged -> currentState.copy(
+                isScheduleBottomSheetVisible = event.isVisible
+            )
+            is TransferDetailEvent.ScheduledDateSelected -> currentState.copy(
+                scheduledDate = event.scheduledDate,
+                hasScheduleError = false,
+                isScheduleBottomSheetVisible = false,
+            )
+            TransferDetailEvent.ScheduleValidationError -> currentState.copy(
+                hasScheduleError = true
+            )
         }
 
     private fun refresh() {
         if (state.value.isRefreshing) return
 
         sendEvent(TransferDetailEvent.RefreshStarted)
-        loadRecipient()
+        loadRecipient(reloadTransferServices = true)
         loadSourceAccounts()
     }
 
-    private fun loadRecipient() {
+    /**
+     * Loads the services (and so the fee and amount limits) for the recipient's bank.
+     * Needs the recipient's bank code, so it is skipped until the recipient is loaded;
+     * [loadRecipient] calls it again once it is.
+     */
+    // TODO(transfer-services): send the selected service code with the quote once the quote API accepts it
+    private fun loadTransferServices() {
+        val currentState = state.value
+        val recipient = currentState.recipient
+        if (recipient == null || recipient.bankCode.isBlank()) return
+        if (transferServicesJob?.isActive == true) return
+
+        transferServicesJob = viewModelScope.launch {
+            startMviSuspend(
+                onError = { throwable ->
+                    // Same-bank falls back to the default limits; interbank needs a service to continue
+                    if (state.value.isInterbank) {
+                        throwable.toGeneralError(retry = TransferDetailIntent.LoadTransferServices)?.let {
+                            sendEvent(TransferDetailEvent.GeneralErrorChanged(it))
+                        }
+                    }
+                },
+                onSuccess = { services ->
+                    sendEvent(TransferDetailEvent.TransferServicesLoaded(services.map { it.toOption() }))
+                },
+            ) {
+                getTransferServicesUseCase(
+                    transferType = recipient.toTransferType(),
+                    bankCode = recipient.bankCode,
+                ).getOrThrow()
+            }
+        }
+    }
+
+    private fun loadRecipient(reloadTransferServices: Boolean = false) {
         viewModelScope.launch {
             val recipient = getTempRecipientUseCase() ?: TempRecipient()
             sendEvent(TransferDetailEvent.RecipientLoaded(recipient))
+            if (reloadTransferServices || state.value.transferServices.isEmpty()) {
+                loadTransferServices()
+            }
         }
+    }
+
+    /** 10000 -> "Rp 10.000" */
+    private fun Long.toIdr(): String = "Rp ${CurrencyFormatter.formatNumber(this).replace(',', '.')}"
+
+    private fun TempRecipient.toTransferType(): String = when {
+        bankCode.equals("OWN_ACCOUNT", ignoreCase = true) -> "OWN_ACCOUNT"
+        bankCode.equals(TransferConstants.BSB_BANK_CODE, ignoreCase = true) ||
+            bankCode.equals("BSB", ignoreCase = true) -> "BSB"
+        else -> bankCode
     }
 
     private fun loadSourceAccounts() {
@@ -247,6 +401,11 @@ class TransferDetailViewModel @Inject constructor(
 
         var hasError = false
 
+        if (currentState.isScheduledTransfer && currentState.isScheduleEnabled && currentState.scheduledDate == null) {
+            sendEvent(TransferDetailEvent.ScheduleValidationError)
+            hasError = true
+        }
+
         if (currentState.isSourceAccountSameAsDestination) {
             sendEvent(TransferDetailEvent.SourceAccountSameError)
             hasError = true
@@ -255,11 +414,11 @@ class TransferDetailViewModel @Inject constructor(
         if (currentState.amount.isBlank() || currentState.amount == "0") {
             sendEvent(TransferDetailEvent.AmountEmptyError)
             hasError = true
-        } else if (amountLong < 10_000L) {
-            sendEvent(TransferDetailEvent.QuoteFailed("Nilai minimal transfer adalah Rp 10.000"))
+        } else if (amountLong < currentState.minTransferAmount) {
+            sendEvent(TransferDetailEvent.QuoteFailed("Nilai minimal transfer adalah ${currentState.minTransferAmount.toIdr()}"))
             hasError = true
-        } else if (amountLong > 50_000_000L) {
-            sendEvent(TransferDetailEvent.QuoteFailed("Nilai maksimal transfer adalah Rp 50.000.000"))
+        } else if (amountLong > currentState.maxTransferAmount) {
+            sendEvent(TransferDetailEvent.QuoteFailed("Nilai maksimal transfer adalah ${currentState.maxTransferAmount.toIdr()}"))
             hasError = true
         } else if (amountLong > balanceLong) {
             sendEvent(TransferDetailEvent.QuoteFailed("Saldo pada Rekening Sumber Anda tidak mencukupi"))
@@ -283,11 +442,7 @@ class TransferDetailViewModel @Inject constructor(
                 },
             ) {
                 val isOwnAccount = recipient.bankCode.equals("OWN_ACCOUNT", ignoreCase = true)
-                val transferType = when {
-                    isOwnAccount -> "OWN_ACCOUNT"
-                    recipient.bankCode.equals(TransferConstants.BSB_BANK_CODE, ignoreCase = true) || recipient.bankCode.equals("BSB", ignoreCase = true) -> "BSB"
-                    else -> recipient.bankCode
-                }
+                val transferType = recipient.toTransferType()
 
                 val quote = getTransferQuoteUseCase(
                     transferType = transferType,
@@ -305,8 +460,35 @@ class TransferDetailViewModel @Inject constructor(
     private fun executeTransfer() {
         val currentState = state.value
         val quote = currentState.quote ?: return
+        if (currentState.isExecutingTransfer) return
 
         sendEvent(TransferDetailEvent.ConfirmationSheetVisibilityChanged(false))
-        sendEffect(TransferDetailEffect.NavigateToMpin(quote.quoteId, currentState.alias))
+
+        viewModelScope.launch {
+            if (isTransferOtpRequiredUseCase(quote)) {
+                requestTransferOtp(quote.quoteId, currentState.alias)
+            } else {
+                sendEffect(TransferDetailEffect.NavigateToMpin(quote.quoteId, currentState.alias))
+            }
+        }
+    }
+
+    // The OTP sits between the confirmation sheet and MPIN once the configurable limit is reached
+    private suspend fun requestTransferOtp(quoteId: String, alias: String?) {
+        startMviSuspend(
+            onLoading = { sendEvent(TransferDetailEvent.TransferExecutionLoading) },
+            onError = { e ->
+                // TODO(transfer-otp-api): map request OTP errors once the contract is defined
+                val errorMsg = e.message ?: "Gagal mengirim kode OTP"
+                sendEvent(TransferDetailEvent.TransferExecutionFailed(errorMsg))
+                sendEffect(TransferDetailEffect.ShowToast(errorMsg))
+            },
+            onSuccess = { session ->
+                sendEvent(TransferDetailEvent.TransferExecutionSuccess)
+                sendEffect(TransferDetailEffect.NavigateToOtp(session, quoteId, alias))
+            }
+        ) {
+            requestTransferOtpUseCase(quoteId)
+        }
     }
 }

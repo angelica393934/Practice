@@ -87,6 +87,7 @@ fun DependencyHandler.transactionModuleDeps(target: Project) {
     implementModule(target, Modules.CORE)
     implementModule(target, Modules.NAVIGATION)
     implementModule(target, Modules.CORE_UI)
+    implementModule(target, Modules.CORE_NETWORK)
 }
 
 fun DependencyHandler.transferModuleDeps(target: Project) {

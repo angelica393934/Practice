@@ -58,14 +58,14 @@ fun WelcomeScreen(
     CommonUtils.TransparentStatusBarEffect(darkIcons = true)
 
     val annotatedTitle = buildAnnotatedString {
-        withStyle(SpanStyle(color = Bsb.Color.baseColor.primary1)) {
+        withStyle(SpanStyle(color = Bsb.Color.Primitive.LegacyPrimary1)) {
             append(stringResource(id = R.string.welcome_title_part1))
             append(" ")
         }
-        withStyle(SpanStyle(color = Bsb.Color.baseColor.orange500)) {
+        withStyle(SpanStyle(color = Bsb.Color.Primitive.Secondary500)) {
             append(stringResource(id = R.string.welcome_title_highlight))
         }
-        withStyle(SpanStyle(color = Bsb.Color.baseColor.primary1)) {
+        withStyle(SpanStyle(color = Bsb.Color.Primitive.LegacyPrimary1)) {
             append(stringResource(id = R.string.welcome_title_part2))
         }
     }
@@ -76,7 +76,7 @@ fun WelcomeScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(Bsb.Color.baseColor.primary8),
+                .background(Bsb.Color.BG.Brand50),
     ) {
         BsbImage(
             imageResId = Bsb.Background.Welcome,
@@ -114,7 +114,7 @@ fun WelcomeScreen(
                     Icon(
                         painter = painterResource(id = Bsb.Icon.sys.bsbLogoLong),
                         contentDescription = "Bank Sumselbabel Logo",
-                        tint = Bsb.Color.baseColor.primary1,
+                        tint = Bsb.Color.Primitive.LegacyPrimary1,
                         modifier =
                             Modifier
                                 .height(Dimension.SIZE_40)
@@ -142,7 +142,7 @@ fun WelcomeScreen(
                     // Title text with styled AnnotatedString
                     Text(
                         text = annotatedTitle,
-                        style = Bsb.Font.heading1,
+                        style = Bsb.Font.Heading6.Bold,
                         modifier = Modifier.fillMaxWidth(),
                     )
 
@@ -177,7 +177,7 @@ fun WelcomeScreen(
                                 .fillMaxHeight()
                                 .aspectRatio(4f / 3f, matchHeightConstraintsFirst = true)
                                 .clip(RoundedCornerShape(Dimension.SIZE_100))
-                                .background(Bsb.Color.baseColor.orange500)
+                                .background(Bsb.Color.Primitive.Secondary500)
                                 .safeClickable(role = Role.Button, onClick = onBiometricClick),
                         contentAlignment = Alignment.Center,
                     ) {

@@ -39,13 +39,12 @@ fun BsbSwitch(
     thumbSize: Dp = Dimension.SIZE_36,
     thumbPadding: Dp = Dimension.SIZE_6,
 ) {
-    val colors = Bsb.Color.baseColor
     val trackColor by animateColorAsState(
-        targetValue = if (checked) colors.primary7 else colors.gray100,
+        targetValue = if (checked) Bsb.Color.BG.Brand100 else Bsb.Color.BG.Light100,
         label = "BsbSwitchTrackColor"
     )
     val thumbColor by animateColorAsState(
-        targetValue = if (checked) colors.primary2 else colors.gray300,
+        targetValue = if (checked) Bsb.Color.BG.Brand500 else Bsb.Color.BG.Light300,
         label = "BsbSwitchThumbColor"
     )
     val thumbOffset by animateDpAsState(

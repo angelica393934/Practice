@@ -1,7 +1,7 @@
 package com.bsb.newmobile.dashboard.data.remote
 
 import com.bsb.newmobile.corenetwork.model.ApiResponse
-import com.bsb.newmobile.dashboard.data.model.response.AccountResponse
+import com.bsb.newmobile.dashboard.data.model.request.GetNotificationsRequest
 import com.bsb.newmobile.dashboard.data.model.response.NotificationItemResponse
 import com.bsb.newmobile.dashboard.data.model.response.NotificationMetadataResponse
 import com.bsb.newmobile.dashboard.data.model.response.NotificationResponse
@@ -23,26 +23,6 @@ class DashboardRemoteDataSourceTest {
     fun setUp() {
         remoteDataSource = DashboardRemoteDataSourceImpl(apiClient)
     }
-
-    @Test
-    fun `given apiClient returns success when getPrimaryAccount called then returns result`() =
-        runTest {
-            // Given
-            val expectedResponse = ApiResponse(
-                success = true,
-                code = "OK",
-                message = "Success",
-                data = AccountResponse(accountNumber = "198887777", balance = "1245000.00")
-            )
-            coEvery { apiClient.getPrimaryAccount() } returns Response.success(expectedResponse)
-
-            // When
-            val result = remoteDataSource.getPrimaryAccount()
-
-            // Then
-            assertEquals(expectedResponse, result)
-            coVerify(exactly = 1) { apiClient.getPrimaryAccount() }
-        }
 
     @Test
     fun `given apiClient returns success when getNotifications called then returns result`() =
@@ -74,7 +54,7 @@ class DashboardRemoteDataSourceTest {
                 )
             )
             coEvery {
-                apiClient.getNotifications(filter = "TRANSACTION", limit = 20, skip = 0)
+                apiClient.getNotifications(GetNotificationsRequest(filter = "TRANSACTION", limit = 20, skip = 0))
             } returns Response.success(expectedResponse)
 
             // When
@@ -83,7 +63,7 @@ class DashboardRemoteDataSourceTest {
             // Then
             assertEquals(expectedResponse, result)
             coVerify(exactly = 1) {
-                apiClient.getNotifications(filter = "TRANSACTION", limit = 20, skip = 0)
+                apiClient.getNotifications(GetNotificationsRequest(filter = "TRANSACTION", limit = 20, skip = 0))
             }
         }
 }

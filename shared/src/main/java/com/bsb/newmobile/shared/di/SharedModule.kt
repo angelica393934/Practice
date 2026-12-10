@@ -1,32 +1,36 @@
 package com.bsb.newmobile.shared.di
 
-import com.bsb.newmobile.shared.data.remote.AccountApiClient
-import com.bsb.newmobile.shared.data.remote.AccountRemoteDataSource
-import com.bsb.newmobile.shared.data.remote.AccountRemoteDataSourceImpl
-import com.bsb.newmobile.shared.data.remote.DeviceApiClient
-import com.bsb.newmobile.shared.data.remote.DeviceRemoteDataSource
-import com.bsb.newmobile.shared.data.remote.DeviceRemoteDataSourceImpl
 import com.bsb.newmobile.shared.data.remote.SharedApiClient
-import com.bsb.newmobile.shared.data.repository.AccountRepositoryImpl
-import com.bsb.newmobile.shared.data.repository.DeviceRepositoryImpl
+import com.bsb.newmobile.shared.data.remote.SharedRemoteDataSource
+import com.bsb.newmobile.shared.data.remote.SharedRemoteDataSourceImpl
 import com.bsb.newmobile.shared.data.repository.SharedRepositoryImpl
-import com.bsb.newmobile.shared.domain.repository.AccountRepository
-import com.bsb.newmobile.shared.domain.repository.DeviceRepository
 import com.bsb.newmobile.shared.domain.repository.SharedRepository
 import com.bsb.newmobile.shared.domain.usecase.GenerateAnonymousTokenUseCase
 import com.bsb.newmobile.shared.domain.usecase.GenerateAnonymousTokenUseCaseImpl
+import com.bsb.newmobile.shared.domain.usecase.GetAccountDetailUseCase
+import com.bsb.newmobile.shared.domain.usecase.GetAccountDetailUseCaseImpl
+import com.bsb.newmobile.shared.domain.usecase.GetAccountStatementsPdfUseCase
+import com.bsb.newmobile.shared.domain.usecase.GetAccountStatementsPdfUseCaseImpl
+import com.bsb.newmobile.shared.domain.usecase.GetAccountStatementsUseCase
+import com.bsb.newmobile.shared.domain.usecase.GetAccountStatementsUseCaseImpl
 import com.bsb.newmobile.shared.domain.usecase.GetAccountsUseCase
 import com.bsb.newmobile.shared.domain.usecase.GetAccountsUseCaseImpl
+import com.bsb.newmobile.shared.domain.usecase.GetBalanceVisibilityUseCase
+import com.bsb.newmobile.shared.domain.usecase.GetBalanceVisibilityUseCaseImpl
+import com.bsb.newmobile.shared.domain.usecase.GetPrimaryUserAccountUseCase
+import com.bsb.newmobile.shared.domain.usecase.GetPrimaryUserAccountUseCaseImpl
 import com.bsb.newmobile.shared.domain.usecase.GetProfileUseCase
 import com.bsb.newmobile.shared.domain.usecase.GetProfileUseCaseImpl
 import com.bsb.newmobile.shared.domain.usecase.LogoutUseCase
 import com.bsb.newmobile.shared.domain.usecase.LogoutUseCaseImpl
+import com.bsb.newmobile.shared.domain.usecase.SetBalanceVisibilityUseCase
+import com.bsb.newmobile.shared.domain.usecase.SetBalanceVisibilityUseCaseImpl
+import com.bsb.newmobile.shared.domain.usecase.SetPrimaryAccountUseCase
+import com.bsb.newmobile.shared.domain.usecase.SetPrimaryAccountUseCaseImpl
 import com.bsb.newmobile.shared.domain.usecase.SyncPushFcmTokenUseCase
 import com.bsb.newmobile.shared.domain.usecase.SyncPushFcmTokenUseCaseImpl
 import com.bsb.newmobile.shared.domain.usecase.UpdatePushFcmTokenUseCase
 import com.bsb.newmobile.shared.domain.usecase.UpdatePushFcmTokenUseCaseImpl
-import com.bsb.newmobile.shared.domain.usecase.SetPrimaryAccountUseCase
-import com.bsb.newmobile.shared.domain.usecase.SetPrimaryAccountUseCaseImpl
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -38,6 +42,12 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SharedModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindSharedRemoteDataSource(
+        impl: SharedRemoteDataSourceImpl
+    ): SharedRemoteDataSource
 
     @Binds
     @Singleton
@@ -53,18 +63,6 @@ abstract class SharedModule {
 
     @Binds
     @Singleton
-    abstract fun bindAccountRemoteDataSource(
-        impl: AccountRemoteDataSourceImpl
-    ): AccountRemoteDataSource
-
-    @Binds
-    @Singleton
-    abstract fun bindAccountRepository(
-        impl: AccountRepositoryImpl
-    ): AccountRepository
-
-    @Binds
-    @Singleton
     abstract fun bindGetAccountsUseCase(
         impl: GetAccountsUseCaseImpl
     ): GetAccountsUseCase
@@ -72,20 +70,20 @@ abstract class SharedModule {
     @Binds
     @Singleton
     abstract fun bindGetPrimaryUserAccountUseCase(
-        impl: com.bsb.newmobile.shared.domain.usecase.GetPrimaryUserAccountUseCaseImpl
-    ): com.bsb.newmobile.shared.domain.usecase.GetPrimaryUserAccountUseCase
+        impl: GetPrimaryUserAccountUseCaseImpl
+    ): GetPrimaryUserAccountUseCase
 
     @Binds
     @Singleton
     abstract fun bindGetBalanceVisibilityUseCase(
-        impl: com.bsb.newmobile.shared.domain.usecase.GetBalanceVisibilityUseCaseImpl
-    ): com.bsb.newmobile.shared.domain.usecase.GetBalanceVisibilityUseCase
+        impl: GetBalanceVisibilityUseCaseImpl
+    ): GetBalanceVisibilityUseCase
 
     @Binds
     @Singleton
     abstract fun bindSetBalanceVisibilityUseCase(
-        impl: com.bsb.newmobile.shared.domain.usecase.SetBalanceVisibilityUseCaseImpl
-    ): com.bsb.newmobile.shared.domain.usecase.SetBalanceVisibilityUseCase
+        impl: SetBalanceVisibilityUseCaseImpl
+    ): SetBalanceVisibilityUseCase
 
     @Binds
     abstract fun bindLogoutUseCase(
@@ -96,18 +94,6 @@ abstract class SharedModule {
     abstract fun bindGetProfileUseCase(
         impl: GetProfileUseCaseImpl
     ): GetProfileUseCase
-
-    @Binds
-    @Singleton
-    abstract fun bindDeviceRemoteDataSource(
-        impl: DeviceRemoteDataSourceImpl
-    ): DeviceRemoteDataSource
-
-    @Binds
-    @Singleton
-    abstract fun bindDeviceRepository(
-        impl: DeviceRepositoryImpl
-    ): DeviceRepository
 
     @Binds
     @Singleton
@@ -127,25 +113,28 @@ abstract class SharedModule {
         impl: SetPrimaryAccountUseCaseImpl
     ): SetPrimaryAccountUseCase
 
-    companion object {
-        @Provides
-        @Singleton
-        fun provideAccountApiClient(retrofit: Retrofit): AccountApiClient =
-            retrofit.create(AccountApiClient::class.java)
+    @Binds
+    @Singleton
+    abstract fun bindGetAccountDetailUseCase(
+        impl: GetAccountDetailUseCaseImpl
+    ): GetAccountDetailUseCase
 
+    @Binds
+    @Singleton
+    abstract fun bindGetAccountStatementsUseCase(
+        impl: GetAccountStatementsUseCaseImpl
+    ): GetAccountStatementsUseCase
+
+    @Binds
+    @Singleton
+    abstract fun bindGetAccountStatementsPdfUseCase(
+        impl: GetAccountStatementsPdfUseCaseImpl
+    ): GetAccountStatementsPdfUseCase
+
+    companion object {
         @Provides
         @Singleton
         fun provideSharedApiClient(retrofit: Retrofit): SharedApiClient =
             retrofit.create(SharedApiClient::class.java)
-
-        @Provides
-        @Singleton
-        fun provideDeviceApiClient(retrofit: Retrofit): DeviceApiClient =
-            retrofit.create(DeviceApiClient::class.java)
-
-        @Provides
-        @Singleton
-        fun provideTransactionHistoryApiClient(retrofit: Retrofit): com.bsb.newmobile.shared.data.remote.TransactionHistoryApiClient =
-            retrofit.create(com.bsb.newmobile.shared.data.remote.TransactionHistoryApiClient::class.java)
     }
 }

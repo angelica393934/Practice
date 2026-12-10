@@ -34,7 +34,6 @@ import com.bsb.newmobile.core.extensions.StringExtension.ZERO_INT
 import com.bsb.newmobile.core.extensions.StringExtension.ZERO_LONG
 import com.bsb.newmobile.core.extensions.StringExtension.ZERO_PERCENT_STRING
 import com.bsb.newmobile.core.extensions.StringExtension.ZERO_STRING
-import com.bsb.newmobile.core.model.LanguageEnum
 import com.bsb.newmobile.core.utils.Constants.AMEX_BIN_NUMBER_THIRTY_FOUR
 import com.bsb.newmobile.core.utils.Constants.AMEX_BIN_NUMBER_THIRTY_SEVEN
 import com.bsb.newmobile.core.utils.Constants.AMEX_MAX_NUMBER
@@ -154,10 +153,7 @@ fun zeroDecimal() = ZERO_DECIMAL
 fun zeroPercentString() = ZERO_PERCENT_STRING
 
 fun String?.toBigDecimalOrZero(
-    locale: Locale = Locale(
-        LanguageEnum.INDONESIAN.code,
-        LanguageEnum.INDONESIAN.country,
-    ),
+    locale: Locale = Locale.forLanguageTag("id-ID"),
     shouldRound: Boolean = true,
     scaleValue: Int = 2,
     roundingMode: RoundingMode = RoundingMode.HALF_EVEN,
@@ -174,10 +170,7 @@ fun String?.toBigDecimalOrZero(
 }
 
 fun String?.toBigDecimalOrNull(
-    locale: Locale = Locale(
-        LanguageEnum.INDONESIAN.code,
-        LanguageEnum.INDONESIAN.country,
-    ),
+    locale: Locale = Locale.forLanguageTag("id-ID"),
     shouldRound: Boolean = true,
 ): BigDecimal? = if (this.isNullOrEmpty()) {
     null
@@ -192,10 +185,7 @@ fun String?.toBigDecimalOrNull(
 }
 
 fun Double?.toBigDecimalOrZero(
-    locale: Locale = Locale(
-        LanguageEnum.INDONESIAN.code,
-        LanguageEnum.INDONESIAN.country,
-    ),
+    locale: Locale = Locale.forLanguageTag("id-ID"),
 ): BigDecimal = this?.toString().toBigDecimalOrZero(locale)
 
 fun String?.hasMinus(): Boolean = this?.contains("-") == true

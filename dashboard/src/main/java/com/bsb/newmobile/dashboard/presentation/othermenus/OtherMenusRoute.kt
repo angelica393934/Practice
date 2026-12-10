@@ -15,18 +15,21 @@ import com.bsb.newmobile.coreui.molecule.bottomsheet.soon.ComingSoonBottomSheet
 fun OtherMenusRoute(
     onBack: () -> Unit,
     onNavigateToTransfer: () -> Unit,
+    onNavigateToVirtualAccount: () -> Unit,
     viewModel: OtherMenusViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showComingSoonSheet by remember { mutableStateOf(false) }
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnNavigateToTransfer by rememberUpdatedState(onNavigateToTransfer)
+    val currentOnNavigateToVirtualAccount by rememberUpdatedState(onNavigateToVirtualAccount)
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 OtherMenusEffect.ShowComingSoon -> showComingSoonSheet = true
                 OtherMenusEffect.NavigateToTransfer -> currentOnNavigateToTransfer()
+                OtherMenusEffect.NavigateToVirtualAccount -> currentOnNavigateToVirtualAccount()
                 OtherMenusEffect.NavigateBack -> currentOnBack()
             }
         }

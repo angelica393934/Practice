@@ -9,8 +9,10 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
 
+private val INDONESIAN_LOCALE = Locale.forLanguageTag("id-ID")
+
 fun Int.asWholeCurrency(
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = INDONESIAN_LOCALE,
     customizeCurrencySymbol: String = emptyString(),
     hasCurrencySymbol: Boolean = true,
 ) = asCurrency(
@@ -24,14 +26,13 @@ fun Int.asWholeCurrency(
 fun Double.asCurrency(
     maxFraction: Int = 2,
     minFraction: Int = 2,
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = INDONESIAN_LOCALE,
     customizeCurrencySymbol: String = emptyString(),
     hasCurrencySymbol: Boolean = true,
     shouldRound: Boolean = true,
 ): String {
-    val localeId = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country)
     val formatterByLocale = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
-    val formatterId = NumberFormat.getCurrencyInstance(localeId) as DecimalFormat
+    val formatterId = NumberFormat.getCurrencyInstance(INDONESIAN_LOCALE) as DecimalFormat
 
     val symbolsByLocale = formatterByLocale.decimalFormatSymbols
     val currencySymbol = when {
@@ -57,7 +58,7 @@ fun Double.asCurrency(
 }
 
 fun BigDecimal.asWholeCurrency(
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = INDONESIAN_LOCALE,
     customizeCurrencySymbol: String = emptyString(),
     hasCurrencySymbol: Boolean = true,
     shouldRound: Boolean = true,
@@ -73,14 +74,13 @@ fun BigDecimal.asWholeCurrency(
 fun BigDecimal.asCurrency(
     maxFraction: Int = 2,
     minFraction: Int = 2,
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = INDONESIAN_LOCALE,
     customizeCurrencySymbol: String = emptyString(),
     hasCurrencySymbol: Boolean = true,
     shouldRound: Boolean = true,
 ): String {
-    val localeId = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country)
     val formatterByLocale = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
-    val formatterId = NumberFormat.getCurrencyInstance(localeId) as DecimalFormat
+    val formatterId = NumberFormat.getCurrencyInstance(INDONESIAN_LOCALE) as DecimalFormat
 
     val symbolsByLocale = formatterByLocale.decimalFormatSymbols
     val currencySymbol = when {
@@ -109,7 +109,7 @@ fun BigDecimal.asCurrency(
 }
 
 fun String.asWholeCurrency(
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = INDONESIAN_LOCALE,
     customizeCurrencySymbol: String = emptyString(),
     hasCurrencySymbol: Boolean = true,
     shouldRound: Boolean = true,
@@ -125,15 +125,14 @@ fun String.asWholeCurrency(
 fun String.asCurrency(
     maxFraction: Int = 2,
     minFraction: Int = 2,
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = INDONESIAN_LOCALE,
     customizeCurrencySymbol: String = emptyString(),
     hasCurrencySymbol: Boolean = true,
     shouldRound: Boolean = true,
 ): String {
     val number = this.toDoubleOrNull() ?: return emptyString()
-    val localeId = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country)
     val formatterByLocale = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
-    val formatterId = NumberFormat.getCurrencyInstance(localeId) as DecimalFormat
+    val formatterId = NumberFormat.getCurrencyInstance(INDONESIAN_LOCALE) as DecimalFormat
 
     val symbolsByLocale = formatterByLocale.decimalFormatSymbols
     val currencySymbol = when {
@@ -161,13 +160,12 @@ fun String.asCurrency(
 fun Int.asCurrency(
     maxFraction: Int = 2,
     minFraction: Int = 2,
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = INDONESIAN_LOCALE,
     customizeCurrencySymbol: String = emptyString(),
     hasCurrencySymbol: Boolean = true,
 ): String {
-    val localeId = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country)
     val formatterByLocale = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
-    val formatterId = NumberFormat.getCurrencyInstance(localeId) as DecimalFormat
+    val formatterId = NumberFormat.getCurrencyInstance(INDONESIAN_LOCALE) as DecimalFormat
 
     val symbolsByLocale = formatterByLocale.decimalFormatSymbols
     val currencySymbol = when {
@@ -200,7 +198,7 @@ fun String.formatMinusCurrency(): String = if (this.startsWith("-Rp")) {
 fun String.formatCurrency(
     minFraction: Int = 2,
     maxFraction: Int = 2,
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = INDONESIAN_LOCALE,
 ): String {
     /*  Sample value
         value : "IDR 21.2" -> "IDR 21,20"

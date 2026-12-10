@@ -1,5 +1,6 @@
 package com.bsb.newmobile.authorization.data.remote
 
+import com.bsb.newmobile.authorization.data.model.request.ResetCredentialsRequest
 import com.bsb.newmobile.authorization.data.model.response.BiometricDataResponse
 import com.bsb.newmobile.authorization.data.model.response.MpinDataResponse
 import com.bsb.newmobile.authorization.data.model.response.OtpDataResponse
@@ -19,4 +20,5 @@ interface AuthorizationRemoteDataSource : RemoteDataSource {
     ): ApiResponse<BiometricDataResponse>
 
     suspend fun disableBiometric(): ApiResponse<BiometricDataResponse>
+    suspend fun resetCredentials(request: ResetCredentialsRequest): ApiResponse<Unit>
 }

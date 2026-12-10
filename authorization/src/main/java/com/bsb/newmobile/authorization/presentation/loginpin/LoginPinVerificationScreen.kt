@@ -37,7 +37,6 @@ fun LoginPinVerificationScreen(
     onIntent: (LoginPinVerificationIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     BsbLoadingDialog(isVisible = state.isLoginLoading)
 
@@ -53,8 +52,8 @@ fun LoginPinVerificationScreen(
 
         Text(
             text = stringResource(R.string.title_login_pin_verification),
-            style = Bsb.Font.heading3,
-            color = colors.gray950,
+            style = Bsb.Font.BodyM.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = Dimension.SIZE_32)
         )
@@ -74,8 +73,8 @@ fun LoginPinVerificationScreen(
                 text = state.errorMessage
                     ?.takeIf { it.isNotBlank() }
                     ?: stringResource(R.string.error_pin_mismatch),
-                style = Bsb.Font.text6.copy(fontWeight = FontWeight.Bold),
-                color = colors.red500,
+                style = Bsb.Font.BodyS.Bold,
+                color = Bsb.Color.Text.Danger500,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -99,7 +98,7 @@ fun LoginPinVerificationScreen(
                         Icon(
                             painter = painterResource(id = Bsb.Icon.sys.biometric),
                             contentDescription = null,
-                            tint = colors.primary2,
+                            tint = Bsb.Color.Icons.Brand500,
                             modifier = Modifier.size(Dimension.SIZE_32)
                         )
                     }
@@ -111,8 +110,8 @@ fun LoginPinVerificationScreen(
 
         Text(
             text = stringResource(R.string.action_login_with_password),
-            style = Bsb.Font.button2,
-            color = colors.primary2,
+            style = Bsb.Font.BodyS.Bold,
+            color = Bsb.Color.Text.Brand500,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .safeClickable(role = Role.Button) {

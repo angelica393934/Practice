@@ -4,8 +4,11 @@ import com.bsb.newmobile.core.model.BaseResponse
 import com.bsb.newmobile.corenetwork.utils.HeaderKeys
 import com.bsb.newmobile.transfer.data.model.request.DeleteBeneficiariesRequest
 import com.bsb.newmobile.transfer.data.model.request.ExecuteTransferRequest
+import com.bsb.newmobile.transfer.data.model.request.GetBeneficiariesRequest
+import com.bsb.newmobile.transfer.data.model.request.GetTransferStatusRequest
 import com.bsb.newmobile.transfer.data.model.request.RecipientInquiryRequest
 import com.bsb.newmobile.transfer.data.model.request.TransferQuoteRequest
+import com.bsb.newmobile.transfer.data.model.request.TransferServicesRequest
 import com.bsb.newmobile.transfer.data.model.request.UpdateRecipientAliasRequest
 import com.bsb.newmobile.transfer.data.model.response.BeneficiariesDataResponse
 import com.bsb.newmobile.transfer.data.model.response.DeleteBeneficiariesDataResponse
@@ -14,27 +17,21 @@ import com.bsb.newmobile.transfer.data.model.response.GetBanksDataResponse
 import com.bsb.newmobile.transfer.data.model.response.RecentRecipientsDataResponse
 import com.bsb.newmobile.transfer.data.model.response.RecipientInquiryResponse
 import com.bsb.newmobile.transfer.data.model.response.TransferQuoteResponse
+import com.bsb.newmobile.transfer.data.model.response.TransferServicesDataResponse
 import com.bsb.newmobile.transfer.data.model.response.UpdateRecipientAliasDataResponse
 import retrofit2.Response
 import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.HTTP
 import retrofit2.http.Header
-import retrofit2.http.PATCH
 import retrofit2.http.POST
-import retrofit2.http.Path
-import retrofit2.http.Query
 
 interface TransferApiClient {
 
-    @GET("v1/transfers/recent-recipients")
-    suspend fun getRecentRecipients(
+    @POST("v2/transfers/recent-recipients")
+    suspend fun getRecentRecipients(): Response<BaseResponse<RecentRecipientsDataResponse>>
 
-    ): Response<BaseResponse<RecentRecipientsDataResponse>>
-
-    @GET("v1/beneficiaries")
+    @POST("v2/beneficiaries/list")
     suspend fun getBeneficiaries(
-        @Query("q") query: String? = null,
+        @Body request: GetBeneficiariesRequest = GetBeneficiariesRequest(),
     ): Response<BaseResponse<BeneficiariesDataResponse>>
 
     @POST("v1/transfers/recipient-inquiry")
@@ -56,21 +53,25 @@ interface TransferApiClient {
         @Body request: ExecuteTransferRequest,
     ): Response<BaseResponse<ExecuteTransferResponse>>
 
-    @GET("v1/transfers/{reference}")
+    @POST("v2/transfers/status")
     suspend fun getTransferStatus(
-        @Path("reference") reference: String,
+        @Body request: GetTransferStatusRequest,
     ): Response<BaseResponse<ExecuteTransferResponse>>
 
-    @GET("v1/transfers/banks")
+    @POST("v2/transfers/banks")
     suspend fun getBanks(): Response<BaseResponse<GetBanksDataResponse>>
 
-    @PATCH("v1/beneficiaries/{id}")
+    @POST("v2/transfers/services")
+    suspend fun getTransferServices(
+        @Body request: TransferServicesRequest,
+    ): Response<BaseResponse<TransferServicesDataResponse>>
+
+    @POST("v2/beneficiaries/alias")
     suspend fun updateBeneficiaryAlias(
-        @Path("id") id: String,
         @Body request: UpdateRecipientAliasRequest,
     ): Response<BaseResponse<UpdateRecipientAliasDataResponse>>
 
-    @HTTP(method = "DELETE", path = "v1/beneficiaries", hasBody = true)
+    @POST("v2/beneficiaries/delete")
     suspend fun deleteBeneficiaries(
         @Body request: DeleteBeneficiariesRequest,
     ): Response<BaseResponse<DeleteBeneficiariesDataResponse>>

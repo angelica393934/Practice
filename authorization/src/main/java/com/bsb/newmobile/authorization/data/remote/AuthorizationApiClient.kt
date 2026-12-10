@@ -4,6 +4,7 @@ import com.bsb.newmobile.authorization.data.model.request.CreateMpinRequest
 import com.bsb.newmobile.authorization.data.model.request.EnableBiometricRequest
 import com.bsb.newmobile.authorization.data.model.request.RequestActivationOtpRequest
 import com.bsb.newmobile.authorization.data.model.request.ResendOtpRequest
+import com.bsb.newmobile.authorization.data.model.request.ResetCredentialsRequest
 import com.bsb.newmobile.authorization.data.model.request.VerifyActivationOtpRequest
 import com.bsb.newmobile.authorization.data.model.response.BiometricDataResponse
 import com.bsb.newmobile.authorization.data.model.response.MpinDataResponse
@@ -14,7 +15,6 @@ import com.bsb.newmobile.corenetwork.model.ApiResponse
 import com.bsb.newmobile.corenetwork.utils.HeaderKeys
 import retrofit2.Response
 import retrofit2.http.Body
-import retrofit2.http.DELETE
 import retrofit2.http.Header
 import retrofit2.http.POST
 
@@ -48,6 +48,11 @@ interface AuthorizationApiClient {
         @Body request: EnableBiometricRequest
     ): Response<ApiResponse<BiometricDataResponse>>
 
-    @DELETE("v1/auth/biometric")
+    @POST("v2/auth/biometric/disable")
     suspend fun disableBiometric(): Response<ApiResponse<BiometricDataResponse>>
+
+    @POST("v2/internal/auth/credentials/reset")
+    suspend fun resetCredentials(
+        @Body request: ResetCredentialsRequest
+    ): Response<ApiResponse<Unit>>
 }

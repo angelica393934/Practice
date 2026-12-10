@@ -1,25 +1,23 @@
 package com.bsb.newmobile.authorization.data.repository
 
 import com.bsb.newmobile.authorization.data.mapper.toDomain
+import com.bsb.newmobile.authorization.data.model.request.ResetCredentialsRequest
 import com.bsb.newmobile.authorization.data.remote.AuthorizationRemoteDataSource
 import com.bsb.newmobile.authorization.domain.model.BiometricData
 import com.bsb.newmobile.authorization.domain.model.MpinData
 import com.bsb.newmobile.authorization.domain.model.OtpData
 import com.bsb.newmobile.authorization.domain.model.VerifyOtpData
 import com.bsb.newmobile.authorization.domain.repository.AuthorizationRepository
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
-import com.bsb.newmobile.corenetwork.utils.TokenKeys
+import com.bsb.newmobile.corenetwork.session.SessionStore
+import com.bsb.newmobile.core.extensions.suspendRunCatching
 import com.bsb.newmobile.shared.domain.usecase.SyncPushFcmTokenUseCase
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration.Companion.milliseconds
 
 class AuthorizationRepositoryImpl @Inject constructor(
     override val remoteDataSource: AuthorizationRemoteDataSource,
-    private val securedPreferenceDataStore: SecuredPreferenceDataStore,
+    private val sessionStore: SessionStore,
     private val syncPushFcmTokenUseCase: SyncPushFcmTokenUseCase
 ) : AuthorizationRepository {
 
@@ -34,10 +32,7 @@ class AuthorizationRepositoryImpl @Inject constructor(
         // Activation token is sent as Bearer (via SessionInterceptor + @ActivationAuth) for
         // create credentials & create MPIN only; other endpoints keep using AUTH_TOKEN
         if (verifyOtpData.activationToken.isNotEmpty()) {
-            securedPreferenceDataStore.save(
-                TokenKeys.ACTIVATION_TOKEN,
-                verifyOtpData.activationToken
-            )
+            sessionStore.saveActivationToken(verifyOtpData.activationToken)
         }
         return verifyOtpData
     }
@@ -50,13 +45,7 @@ class AuthorizationRepositoryImpl @Inject constructor(
     override suspend fun createMpin(mpin: String): MpinData {
         val response = remoteDataSource.createMpin(mpin)
         val mpinData = response.data.toDomain()
-        securedPreferenceDataStore.remove(TokenKeys.ACTIVATION_TOKEN)
-        if (mpinData.accessToken.isNotEmpty()) {
-            securedPreferenceDataStore.save(TokenKeys.AUTH_TOKEN, mpinData.accessToken)
-        }
-        if (mpinData.refreshToken.isNotEmpty()) {
-            securedPreferenceDataStore.save(TokenKeys.REFRESH_TOKEN, mpinData.refreshToken)
-        }
+        sessionStore.finishActivation(mpinData.accessToken, mpinData.refreshToken)
         registerPushFcmToken(mpinData.accessToken)
         return mpinData
     }
@@ -64,12 +53,6 @@ class AuthorizationRepositoryImpl @Inject constructor(
     private suspend fun registerPushFcmToken(accessToken: String) {
         if (accessToken.isEmpty()) return
         try {
-            // getEager reads an in-memory copy that updates after save returns. Without this wait
-            // the push token would be registered under the previous anonymous session.
-            withTimeoutOrNull(STORE_SYNC_TIMEOUT_MILLIS.milliseconds) {
-                securedPreferenceDataStore.observeOrNull(TokenKeys.AUTH_TOKEN)
-                    .first { it == accessToken }
-            }
             syncPushFcmTokenUseCase()
         } catch (e: CancellationException) {
             throw e
@@ -92,7 +75,8 @@ class AuthorizationRepositoryImpl @Inject constructor(
         return response.data.toDomain()
     }
 
-    private companion object {
-        const val STORE_SYNC_TIMEOUT_MILLIS = 1_000L
-    }
+    override suspend fun resetCredentials(request: ResetCredentialsRequest): Result<Unit> = suspendRunCatching {
+        remoteDataSource.resetCredentials(request)
+        Unit
+    }.onFailure { if (it is CancellationException) throw it }
 }

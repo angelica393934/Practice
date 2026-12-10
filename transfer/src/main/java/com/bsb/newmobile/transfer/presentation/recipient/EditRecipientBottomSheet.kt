@@ -109,7 +109,6 @@ fun EditRecipientContent(
     isError: Boolean = false,
     errorMessage: String? = null,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -119,8 +118,8 @@ fun EditRecipientContent(
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
             text = stringResource(R.string.title_account_owner),
-            style = Bsb.Font.heading3,
-            color = colors.gray950,
+            style = Bsb.Font.BodyM.Bold,
+            color = Bsb.Color.Text.Neutral950,
         )
 
         Row(
@@ -131,13 +130,13 @@ fun EditRecipientContent(
             Box(
                 modifier = Modifier
                     .size(Dimension.SIZE_60)
-                    .background(color = colors.primary8, shape = CircleShape),
+                    .background(color = Bsb.Color.BG.Brand50, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = recipient.displayInitialsName,
-                    style = Bsb.Font.heading1,
-                    color = colors.primary2
+                    style = Bsb.Font.Heading6.Bold,
+                    color = Bsb.Color.Text.Brand500
                 )
             }
 
@@ -147,24 +146,24 @@ fun EditRecipientContent(
             ) {
                 Text(
                     text = recipient.name,
-                    style = Bsb.Font.text6.copy(
+                    style = Bsb.Font.BodyS.Bold.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = TextSize.SIZE_14
                     ),
-                    color = colors.gray950,
+                    color = Bsb.Color.Text.Neutral950,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = recipient.bankName,
-                    style = Bsb.Font.text4,
-                    color = colors.gray400,
+                    style = Bsb.Font.BodyS.Regular,
+                    color = Bsb.Color.Text.Neutral400,
                     maxLines = 1
                 )
                 Text(
                     text = recipient.accountNumber,
-                    style = Bsb.Font.text5,
-                    color = colors.gray400,
+                    style = Bsb.Font.BodyS.Medium,
+                    color = Bsb.Color.Text.Neutral400,
                     maxLines = 1
                 )
             }
@@ -172,20 +171,20 @@ fun EditRecipientContent(
 
 
         HorizontalDivider(
-            color = colors.gray100,
+            color = Bsb.Color.Border.Light100,
             thickness = Dimension.SIZE_1
         )
 
         Text(
             text = stringResource(R.string.title_change_alias_name),
-            style = Bsb.Font.button2,
-            color = colors.gray950,
+            style = Bsb.Font.BodyS.Bold,
+            color = Bsb.Color.Text.Neutral950,
         )
 
         Text(
             text = stringResource(R.string.change_alias_name_desc),
-            style = Bsb.Font.caption2,
-            color = colors.gray400,
+            style = Bsb.Font.BodyXS.Medium,
+            color = Bsb.Color.Text.Neutral400,
         )
 
         // Alias Text Input
@@ -208,7 +207,7 @@ fun EditRecipientContent(
                 Icon(
                     painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_person),
                     contentDescription = null,
-                    tint = if (isError) Bsb.Color.baseColor.red500 else colors.gray200,
+                    tint = if (isError) Bsb.Color.Icons.Danger500 else Bsb.Color.Primitive.Neutral200,
                     modifier = Modifier.size(Dimension.SIZE_20)
                 )
             },

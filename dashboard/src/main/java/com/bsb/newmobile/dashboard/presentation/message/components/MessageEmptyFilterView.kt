@@ -26,7 +26,6 @@ import com.bsb.newmobile.coreui.R as CoreUiR
 fun MessageEmptyFilterView(
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Box(
         modifier = modifier,
@@ -52,8 +51,8 @@ fun MessageEmptyFilterView(
 
             Text(
                 text = stringResource(CoreUiR.string.title_empty_filter),
-                style = Bsb.Font.heading3,
-                color = colors.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -62,8 +61,8 @@ fun MessageEmptyFilterView(
 
             Text(
                 text = stringResource(CoreUiR.string.message_empty_filter),
-                style = Bsb.Font.text4,
-                color = colors.gray400,
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral400,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )

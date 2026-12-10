@@ -1,6 +1,13 @@
 package com.bsb.newmobile.authorization.presentation.otp
 
 import androidx.compose.foundation.border
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.Immutable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +47,33 @@ import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.BsbTheme
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 
+/**
+ * Box look of [BsbOtpInputField]. [Legacy] is the original activation look, [Standard] the newer
+ * OTP design: thin border, rounder corners and a soft ring outside the red border on error.
+ */
+@Immutable
+data class BsbOtpInputFieldStyle(
+    val cornerRadius: Dp,
+    val borderWidth: Dp,
+    val spacing: Dp,
+    val errorRingWidth: Dp,
+) {
+    companion object {
+        val Legacy = BsbOtpInputFieldStyle(
+            cornerRadius = Dimension.SIZE_10,
+            borderWidth = Dimension.SIZE_2,
+            spacing = Dimension.SIZE_8,
+            errorRingWidth = Dimension.SIZE_0,
+        )
+        val Standard = BsbOtpInputFieldStyle(
+            cornerRadius = Dimension.SIZE_16,
+            borderWidth = Dimension.SIZE_1,
+            spacing = Dimension.SIZE_10,
+            errorRingWidth = Dimension.SIZE_2,
+        )
+    }
+}
+
 @Composable
 fun BsbOtpInputField(
     value: String,
@@ -49,11 +83,12 @@ fun BsbOtpInputField(
     enabled: Boolean = true,
     isError: Boolean = false,
     focusRequester: FocusRequester = remember { FocusRequester() },
+    style: BsbOtpInputFieldStyle = BsbOtpInputFieldStyle.Legacy,
 ) {
     if (digitCount <= 0) return
 
-    val colors = Bsb.Color.baseColor
-    val shape = RoundedCornerShape(Dimension.SIZE_10)
+    val shape = RoundedCornerShape(style.cornerRadius)
+    val errorRingColor = Bsb.Color.Border.Danger100
     val digits = value.filter { it in '0'..'9' }.take(digitCount)
     var isFocused by remember { mutableStateOf(false) }
 
@@ -118,23 +153,36 @@ fun BsbOtpInputField(
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_8),
+                            horizontalArrangement = Arrangement.spacedBy(style.spacing),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             repeat(digitCount) { index ->
                                 val isFilled = index < digits.length
                                 val isCurrent = isFocused && index == digits.length
                                 val borderColor = when {
-                                    isError -> colors.red500
-                                    isFilled || isCurrent -> colors.primary2
-                                    else -> colors.gray200
+                                    isError -> Bsb.Color.Border.Danger500
+                                    isFilled || isCurrent -> Bsb.Color.Border.Brand500
+                                    else -> Bsb.Color.Border.Light200
                                 }
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
                                         .aspectRatio(1f)
+                                        .drawBehind {
+                                            // Ring drawn outside the box so it doesn't change the box size
+                                            val ring = style.errorRingWidth.toPx()
+                                            if (isError && ring > 0f) {
+                                                drawRoundRect(
+                                                    color = errorRingColor,
+                                                    topLeft = Offset(-ring / 2, -ring / 2),
+                                                    size = Size(size.width + ring, size.height + ring),
+                                                    cornerRadius = CornerRadius(style.cornerRadius.toPx() + ring / 2),
+                                                    style = Stroke(width = ring),
+                                                )
+                                            }
+                                        }
                                         .border(
-                                            width = Dimension.SIZE_2,
+                                            width = style.borderWidth,
                                             color = borderColor,
                                             shape = shape,
                                         ),
@@ -142,8 +190,8 @@ fun BsbOtpInputField(
                                 ) {
                                     Text(
                                         text = digits.getOrNull(index)?.toString().orEmpty(),
-                                        style = Bsb.Font.heading2.copy(fontWeight = FontWeight.SemiBold),
-                                        color = colors.gray950,
+                                        style = Bsb.Font.BodyXL.SemiBold,
+                                        color = Bsb.Color.Text.Neutral950,
                                         textAlign = TextAlign.Center,
                                     )
                                 }
@@ -169,5 +217,18 @@ fun BsbOtpInputField(
 private fun BsbOtpInputFieldPreview() {
     BsbTheme {
         BsbOtpInputField(value = "", onValueChange = {})
+    }
+}
+
+@Preview(showBackground = true, widthDp = 393)
+@Composable
+private fun BsbOtpInputFieldStandardErrorPreview() {
+    BsbTheme {
+        BsbOtpInputField(
+            value = "",
+            onValueChange = {},
+            isError = true,
+            style = BsbOtpInputFieldStyle.Standard,
+        )
     }
 }

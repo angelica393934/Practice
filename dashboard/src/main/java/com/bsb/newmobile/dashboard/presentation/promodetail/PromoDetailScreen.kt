@@ -32,7 +32,6 @@ fun PromoDetailScreen(
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -60,8 +59,8 @@ fun PromoDetailScreen(
             ) {
                 Text(
                     text = promo.title,
-                    style = Bsb.Font.heading3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_16))
@@ -79,16 +78,16 @@ fun PromoDetailScreen(
 
                 Text(
                     text = promo.date,
-                    style = Bsb.Font.caption3,
-                    color = colors.gray500,
+                    style = Bsb.Font.BodyXS.Bold,
+                    color = Bsb.Color.Text.Others500,
                 )
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_12))
 
                 Text(
                     text = promo.description,
-                    style = Bsb.Font.text5,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyS.Medium,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_24))

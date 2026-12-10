@@ -142,7 +142,6 @@ private fun MessageScreenContent(
     onIntent: (MessageIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
     var isDateRangeExceed30Days by remember { mutableStateOf(false) }
 
     val exceed30DaysSnackbarHostState = remember { SnackbarHostState() }
@@ -165,7 +164,7 @@ private fun MessageScreenContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.white)
+            .background(Bsb.Color.BG.LightFff)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             BsbTopBar(
@@ -325,7 +324,7 @@ private fun MessageScreenContent(
                                                         CircularProgressIndicator(
                                                             modifier = Modifier.size(Dimension.SIZE_24),
                                                             strokeWidth = Dimension.SIZE_2,
-                                                            color = colors.primary1,
+                                                            color = Bsb.Color.Primitive.LegacyPrimary1,
                                                         )
                                                     }
                                                 },
@@ -339,8 +338,8 @@ private fun MessageScreenContent(
                                                     ) {
                                                         Text(
                                                             text = stringResource(R.string.empty_state_action),
-                                                            style = Bsb.Font.button1,
-                                                            color = colors.primary1,
+                                                            style = Bsb.Font.BodyXS.Bold,
+                                                            color = Bsb.Color.Primitive.LegacyPrimary1,
                                                         )
                                                     }
                                                 }
@@ -425,7 +424,7 @@ private fun MessageScreenContent(
 
         BsbSnackbarHost(
             hostState = exceed30DaysSnackbarHostState,
-            containerColor = colors.orange500,
+            containerColor = Bsb.Color.Primitive.Secondary500,
             contentColor = Color.White,
             showIcon = false,
             durationMs = null,

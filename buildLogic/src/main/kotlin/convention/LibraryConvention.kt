@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 import utils.applyPlugin
 import utils.implementation
+import utils.implementationBundle
 
 class LibraryConvention : Plugin<Project> {
     override fun apply(target: Project) {
@@ -62,7 +63,8 @@ class LibraryConvention : Plugin<Project> {
             with(target) {
                 implementation("androidx-core-ktx")
                 implementation("timber")
-                implementation("paging")
+                // "paging" is a bundle in the catalog, so implementation("paging") added nothing
+                implementationBundle("paging")
                 implementation("kotlinx-collections-immutable")
                 implementation("kotlinx-coroutines-android")
             }

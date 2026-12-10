@@ -53,14 +53,14 @@ fun BsbInputField(
     singleLine: Boolean = true,
     isClearTextEnable: Boolean = false,
     allowEmoji: Boolean = false,
-    textStyle: TextStyle = if (isError) Bsb.Font.text6 else Bsb.Font.text5,
+    textStyle: TextStyle = if (isError) Bsb.Font.BodyS.Bold else Bsb.Font.BodyS.Medium,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     focusedContainerColor: Color = Color.Transparent,
     unfocusedContainerColor: Color = Color.Transparent,
-    focusedBorderColor: Color = Bsb.Color.baseColor.primary2,
-    unfocusedBorderColor: Color = Bsb.Color.baseColor.gray300,
-    placeholderColor: Color = Bsb.Color.baseColor.gray300,
+    focusedBorderColor: Color = Bsb.Color.Border.Brand500,
+    unfocusedBorderColor: Color = Bsb.Color.Border.Light300,
+    placeholderColor: Color = Bsb.Color.Text.Neutral300,
     shape: RoundedCornerShape = RoundedCornerShape(Dimension.SIZE_100),
     contentPadding: PaddingValues = PaddingValues(
         horizontal = Dimension.SIZE_20,
@@ -77,29 +77,29 @@ fun BsbInputField(
             Text(
                 modifier = Modifier.padding(start = Dimension.SIZE_20),
                 text = label,
-                style = Bsb.Font.caption2,
-                color = if (isError) Bsb.Color.baseColor.red500 else Bsb.Color.baseColor.gray950
+                style = Bsb.Font.BodyXS.Medium,
+                color = if (isError) Bsb.Color.Text.Danger500 else Bsb.Color.Text.Neutral950
             )
             Spacer(modifier = Modifier.height(Dimension.SIZE_4))
         }
 
         val colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Bsb.Color.baseColor.gray950,
-            unfocusedTextColor = Bsb.Color.baseColor.gray950,
-            errorTextColor = Bsb.Color.baseColor.red500,
-            disabledTextColor = Bsb.Color.baseColor.gray200,
+            focusedTextColor = Bsb.Color.Text.Neutral950,
+            unfocusedTextColor = Bsb.Color.Text.Neutral950,
+            errorTextColor = Bsb.Color.Text.Danger500,
+            disabledTextColor = Bsb.Color.Text.Others200,
 
             focusedContainerColor = focusedContainerColor,
             unfocusedContainerColor = unfocusedContainerColor,
-            disabledContainerColor = Bsb.Color.baseColor.gray50,
+            disabledContainerColor = Bsb.Color.BG.Light50,
 
             focusedBorderColor = focusedBorderColor,
             unfocusedBorderColor = unfocusedBorderColor,
-            disabledBorderColor = Bsb.Color.baseColor.gray50,
-            errorBorderColor = Bsb.Color.baseColor.red500,
+            disabledBorderColor = Bsb.Color.Primitive.Neutral50,
+            errorBorderColor = Bsb.Color.Border.Danger500,
 
-            cursorColor = Bsb.Color.baseColor.primary2,
-            errorCursorColor = Bsb.Color.baseColor.red500,
+            cursorColor = Bsb.Color.Text.Brand500,
+            errorCursorColor = Bsb.Color.Text.Danger500,
         )
 
         val cleanValue = if (allowEmoji) value else value.removeEmoji()
@@ -110,7 +110,7 @@ fun BsbInputField(
                     Icon(
                         painter = painterResource(id = Bsb.Icon.sys.clear),
                         contentDescription = null,
-                        tint = if (isError) Bsb.Color.baseColor.red500 else Bsb.Color.baseColor.gray300,
+                        tint = if (isError) Bsb.Color.Icons.Danger500 else Bsb.Color.Primitive.Neutral300,
                         modifier = Modifier
                             .size(Dimension.SIZE_20)
                             .safeClickable { onValueChange("") }
@@ -130,12 +130,12 @@ fun BsbInputField(
             enabled = enabled,
             textStyle = textStyle.copy(
                 color = when {
-                    !enabled -> Bsb.Color.baseColor.gray200
-                    isError -> Bsb.Color.baseColor.red500
-                    else -> Bsb.Color.baseColor.gray950
+                    !enabled -> Bsb.Color.Text.Others200
+                    isError -> Bsb.Color.Text.Danger500
+                    else -> Bsb.Color.Text.Neutral950
                 }
             ),
-            cursorBrush = SolidColor(if (isError) Bsb.Color.baseColor.red500 else Bsb.Color.baseColor.primary2),
+            cursorBrush = SolidColor(if (isError) Bsb.Color.Text.Danger500 else Bsb.Color.Text.Brand500),
             interactionSource = interactionSource,
             visualTransformation = visualTransformation,
             keyboardOptions = keyboardOptions,
@@ -151,7 +151,7 @@ fun BsbInputField(
                             Text(
                                 text = placeholder,
                                 // Plus Jakarta Sans swaps "x" after a digit for "×" via calt, which breaks hints like 08xxxx
-                                style = Bsb.Font.text5.copy(fontFeatureSettings = "'calt' 0"),
+                                style = Bsb.Font.BodyS.Medium.copy(fontFeatureSettings = "'calt' 0"),
                                 color = placeholderColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -196,8 +196,8 @@ fun BsbInputField(
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = errorMessage,
-                style = Bsb.Font.text7,
-                color = Bsb.Color.baseColor.red500,
+                style = Bsb.Font.BodyXXS.Medium,
+                color = Bsb.Color.Text.Danger500,
                 textAlign = TextAlign.Start
             )
         }

@@ -2,6 +2,7 @@ package com.bsb.newmobile.coreui.atom.button
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
@@ -56,12 +58,13 @@ fun BsbButton(
     iconSize: Dp = Dimension.SIZE_24,
     iconSpacing: Dp = Dimension.SIZE_10,
     iconTint: Color? = null,
-    textStyle: TextStyle = Bsb.Font.button2,
+    textStyle: TextStyle = Bsb.Font.BodyS.Bold,
     maxLines: Int = 1,
     contentPadding: PaddingValues = PaddingValues(
         horizontal = Dimension.SIZE_24,
         vertical = Dimension.SIZE_12
-    )
+    ),
+    containerBrush: Brush? = null
 ) {
     val containerColor: Color
     val contentColor: Color
@@ -71,42 +74,50 @@ fun BsbButton(
 
     when (variant) {
         BsbButtonVariant.PRIMARY -> {
-            containerColor = Bsb.Color.baseColor.primary2
-            contentColor = Bsb.Color.baseColor.white
-            disabledContainerColor = Bsb.Color.baseColor.gray100
-            disabledContentColor = Bsb.Color.baseColor.gray400
+            containerColor = Bsb.Color.BG.Brand500
+            contentColor = Bsb.Color.Text.NeutralFff
+            disabledContainerColor = Bsb.Color.BG.Light100
+            disabledContentColor = Bsb.Color.Text.Neutral400
         }
         BsbButtonVariant.SECONDARY -> {
-            containerColor = Bsb.Color.baseColor.primary7
-            contentColor = Bsb.Color.baseColor.primary1
-            disabledContainerColor = Bsb.Color.baseColor.gray100
-            disabledContentColor = Bsb.Color.baseColor.gray400
+            containerColor = Bsb.Color.BG.Brand100
+            contentColor = Bsb.Color.Primitive.LegacyPrimary1
+            disabledContainerColor = Bsb.Color.BG.Light100
+            disabledContentColor = Bsb.Color.Text.Neutral400
         }
         BsbButtonVariant.OUTLINED -> {
             containerColor = Color.Transparent
-            contentColor = Bsb.Color.baseColor.gray950
-            disabledContainerColor = Bsb.Color.baseColor.gray100
-            disabledContentColor = Bsb.Color.baseColor.gray400
-            borderStroke = BorderStroke(Dimension.SIZE_1, Bsb.Color.baseColor.gray100)
+            contentColor = Bsb.Color.Text.Neutral950
+            disabledContainerColor = Bsb.Color.BG.Light100
+            disabledContentColor = Bsb.Color.Text.Neutral400
+            borderStroke = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100)
         }
         BsbButtonVariant.TEXT -> {
             containerColor = Color.Transparent
-            contentColor = Bsb.Color.baseColor.primary1
+            contentColor = Bsb.Color.Primitive.LegacyPrimary1
             disabledContainerColor = Color.Transparent
-            disabledContentColor = Bsb.Color.baseColor.gray400
+            disabledContentColor = Bsb.Color.Text.Neutral400
         }
     }
 
     val buttonColors = ButtonDefaults.buttonColors(
-        containerColor = containerColor,
+        containerColor = if (containerBrush != null) Color.Transparent else containerColor,
         contentColor = contentColor,
         disabledContainerColor = disabledContainerColor,
         disabledContentColor = disabledContentColor
     )
 
+    val gradientModifier = if (enabled && containerBrush != null) {
+        Modifier.background(brush = containerBrush, shape = shape)
+    } else {
+        Modifier
+    }
+
     Button(
         onClick = onClick,
-        modifier = modifier.defaultMinSize(minHeight = minHeight),
+        modifier = modifier
+            .defaultMinSize(minHeight = minHeight)
+            .then(gradientModifier),
         enabled = enabled,
         shape = shape,
         colors = buttonColors,
@@ -157,6 +168,12 @@ fun BsbButtonPreview() {
     Surface(modifier = Modifier.padding(Dimension.SIZE_16)) {
         Column {
             BsbButton(modifier = Modifier.defaultMinSize(minHeight = Dimension.SIZE_8), leadingIconRes = R.drawable.ic_balance, text = "ButtonPrimary", onClick = { }, variant = BsbButtonVariant.PRIMARY)
+            Spacer(modifier = Modifier.height(Dimension.SIZE_8))
+            BsbButton(
+                text = "Gradient Primary",
+                onClick = {},
+                containerBrush = Bsb.Color.GradientButton.Primary
+            )
             Spacer(modifier = Modifier.height(Dimension.SIZE_8))
             BsbButton(text = "Disabled Primary", onClick = { }, variant = BsbButtonVariant.PRIMARY, enabled = false)
             Spacer(modifier = Modifier.height(Dimension.SIZE_8))

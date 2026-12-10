@@ -32,6 +32,12 @@ data class BsbIllustration(
     @DrawableRes override val TransferError: Int = R.drawable.ic_illustration_account_not_found,
     @DrawableRes override val Watermark: Int = R.drawable.img_watermark,
     @DrawableRes override val AccessDenied: Int = R.drawable.ic_illustration_access_denied,
+    @DrawableRes override val OtpMailbox: Int = R.drawable.ic_illustration_otp_mailbox,
+    @DrawableRes override val ScheduledTransferHeader: Int = R.drawable.img_scheduled_transfer,
+    @DrawableRes override val ScheduledTransferEasyPlanning: Int = R.drawable.img_calendar_scheduled,
+    @DrawableRes override val ScheduledTransferFullControl: Int = R.drawable.img_control_in_your_hand,
+    @DrawableRes override val ScheduledTransferNotifications: Int = R.drawable.img_notif_schedule,
+    @DrawableRes override val CategoryFailedLoad: Int = R.drawable.ic_illustration_category_failed_load,
 
     override val Empty: EmptyState = EmptyState,
 ) : BaseBsbIllustration()

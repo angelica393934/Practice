@@ -1,8 +1,15 @@
 package com.bsb.newmobile.transfer.data.repository
 
+import com.bsb.newmobile.core.exceptions.ApiException
+import com.bsb.newmobile.core.extensions.suspendRunCatching
+import com.bsb.newmobile.corenetwork.model.AuthErrorCode
+import com.bsb.newmobile.shared.domain.strategy.OtpSession
 import com.bsb.newmobile.transfer.data.local.TempRecipientData
 import com.bsb.newmobile.transfer.data.local.TransferLocalDataSource
 import com.bsb.newmobile.transfer.data.mapper.toBankDomain
+import com.bsb.newmobile.transfer.domain.model.TransferService
+import com.bsb.newmobile.transfer.util.constants.TransferConstants
+import com.bsb.newmobile.transfer.data.mapper.toTransferServicesDomain
 import com.bsb.newmobile.transfer.data.mapper.toDomain
 import com.bsb.newmobile.transfer.data.mapper.toRecentRecipientEntity
 import com.bsb.newmobile.transfer.data.mapper.toRecentRecipientsDomain
@@ -11,6 +18,7 @@ import com.bsb.newmobile.transfer.data.model.request.DeleteBeneficiariesRequest
 import com.bsb.newmobile.transfer.data.model.request.ExecuteTransferRequest
 import com.bsb.newmobile.transfer.data.model.request.RecipientInquiryRequest
 import com.bsb.newmobile.transfer.data.model.request.TransferQuoteRequest
+import com.bsb.newmobile.transfer.data.model.request.TransferServicesRequest
 import com.bsb.newmobile.transfer.data.model.request.UpdateRecipientAliasRequest
 import com.bsb.newmobile.transfer.data.remote.TransferRemoteDataSource
 import com.bsb.newmobile.transfer.domain.model.Bank
@@ -20,8 +28,10 @@ import com.bsb.newmobile.transfer.domain.model.TransferQuote
 import com.bsb.newmobile.transfer.domain.model.TransferReceipt
 import com.bsb.newmobile.transfer.domain.model.TransferRecipient
 import com.bsb.newmobile.transfer.domain.repository.TransferRepository
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 class TransferRepositoryImpl @Inject constructor(
     override val remoteDataSource: TransferRemoteDataSource,
@@ -47,7 +57,7 @@ class TransferRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateSavedRecipientAlias(recipientId: String, newAlias: String): Boolean {
-        val request = UpdateRecipientAliasRequest(alias = newAlias)
+        val request = UpdateRecipientAliasRequest(id = recipientId, alias = newAlias)
         val response = remoteDataSource.updateBeneficiaryAlias(recipientId, request)
         return response.success == true
     }
@@ -70,6 +80,19 @@ class TransferRepositoryImpl @Inject constructor(
         val data = response.result
         return data.toBankDomain()
     }
+
+    override suspend fun getTransferServices(
+        transferType: String,
+        bankCode: String,
+    ): Result<List<TransferService>> = suspendRunCatching {
+        // TODO(transfer-services): remove the mock once the API returns interbank services (today it only returns INHOUSE)
+        if (!TransferConstants.isSameBank(transferType)) {
+            return@suspendRunCatching MockTransferServices.interbank
+        }
+        remoteDataSource.getTransferServices(TransferServicesRequest(transferType, bankCode))
+            .result
+            .toTransferServicesDomain()
+    }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
 
     override suspend fun quoteTransfer(
         transferType: String,
@@ -144,7 +167,48 @@ class TransferRepositoryImpl @Inject constructor(
         localDataSource.clearTempRecipient()
     }
 
+    // TODO(transfer-otp-api): dummy mock until the API contract is ready. Replace with a call to
+    //  remoteDataSource + a mapper, like executeTransfer above.
+    override suspend fun requestTransferOtp(quoteId: String): OtpSession {
+        delay(MOCK_OTP_DELAY_MS)
+        return mockOtpSession(otpRef = "$MOCK_OTP_REF_PREFIX$quoteId")
+    }
+
+    // TODO(transfer-otp-api): dummy mock until the API contract is ready. Any OTP other than
+    //  MOCK_VALID_OTP fails as INVALID_OTP so the wrong OTP state can be checked.
+    override suspend fun verifyTransferOtp(quoteId: String, otpRef: String, otp: String) {
+        delay(MOCK_OTP_DELAY_MS)
+        if (otp != MOCK_VALID_OTP) {
+            throw ApiException(
+                httpStatusCode = 400,
+                code = AuthErrorCode.INVALID_OTP.code,
+                message = AuthErrorCode.INVALID_OTP.defaultMessage
+            )
+        }
+    }
+
+    // TODO(transfer-otp-api): dummy mock until the API contract is ready
+    override suspend fun resendTransferOtp(quoteId: String, otpRef: String): OtpSession {
+        delay(MOCK_OTP_DELAY_MS)
+        return mockOtpSession(otpRef = "$MOCK_OTP_REF_PREFIX$quoteId-${Clock.System.now().toEpochMilliseconds()}")
+    }
+
+    private fun mockOtpSession(otpRef: String) = OtpSession(
+        otpRef = otpRef,
+        maskedPhone = MOCK_MASKED_PHONE,
+        expiresIn = MOCK_OTP_EXPIRES_IN_SECONDS,
+        resendIn = MOCK_OTP_RESEND_IN_SECONDS
+    )
+
     private companion object {
         const val RECENT_RECIPIENTS_LIMIT = 10
+
+        // TODO(transfer-otp-api): remove with the dummy mock above
+        val MOCK_OTP_DELAY_MS = 500L.milliseconds
+        const val MOCK_OTP_REF_PREFIX = "mock-transfer-otp-"
+        const val MOCK_VALID_OTP = "123456"
+        const val MOCK_MASKED_PHONE = "•••• 2331"
+        const val MOCK_OTP_EXPIRES_IN_SECONDS = 180
+        const val MOCK_OTP_RESEND_IN_SECONDS = 170
     }
 }

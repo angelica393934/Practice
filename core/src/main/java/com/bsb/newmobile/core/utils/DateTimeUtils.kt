@@ -17,7 +17,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.TextStyle
@@ -57,6 +59,19 @@ const val MRZ_DATE_PATTERN = "yyMMdd"
 const val INTERNET_CALL_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss.SSS"
 const val HOUR_MINUTE_FORMAT = "HH:mm"
 const val YEAR_MONTH_DATE_HOUR_MINUTE_SECOND_DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss"
+const val TRANSACTION_DATE_TIME_DISPLAY_PATTERN = "dd MMMM yyyy - HH:mm 'WIB'"
+
+val MONTH_NAMES_INDONESIA = listOf(
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+)
+
+val MONTH_SHORT_NAMES_INDONESIA = listOf(
+    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+    "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+)
+
+val DAY_OF_WEEK_LABELS_INDONESIA = listOf("Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab")
 
 const val ONE_HOUR_MILLIS = 3_600_000L
 const val ONE_MINUTE_MILLIS = 60_000L
@@ -100,7 +115,7 @@ fun getMonthDateBefore(n: Long, pattern: String = DATE_PATTERN): String {
     return monthBeforeDate.format(formatter)
 }
 
-fun String?.formatDatePattern(outputPatternFormat: String, locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country)): String {
+fun String?.formatDatePattern(outputPatternFormat: String, locale: Locale = Locale.forLanguageTag("id-ID")): String {
     if (this.isNullOrBlank()) return emptyString()
 
     val outputFormatter = DateTimeFormatter.ofPattern(outputPatternFormat, locale)
@@ -129,6 +144,29 @@ fun formatDateToString(date: LocalDate?, pattern: String = DATE_PATTERN): String
     }
 }
 
+/**
+ * Formats a transaction time as "08 Desember 2026 - 09:30 WIB". Accepts epoch seconds or an
+ * ISO-8601 time with an offset (e.g. 2026-12-08T02:30:12Z, shown in WIB); anything else is returned as is.
+ */
+fun formatTransactionDate(transactedAt: String): String {
+    if (transactedAt.isBlank()) return emptyString()
+    val indonesian = Locale.forLanguageTag("id-ID")
+    if (transactedAt.all { it.isDigit() }) {
+        val epochSeconds = transactedAt.toLongOrNull() ?: 0L
+        val sdf = SimpleDateFormat(TRANSACTION_DATE_TIME_DISPLAY_PATTERN, indonesian)
+        return sdf.format(Date(epochSeconds * 1000))
+    }
+    return try {
+        OffsetDateTime.parse(transactedAt)
+            .atZoneSameInstant(ZoneId.of(WIB_ZONE_ID))
+            .format(DateTimeFormatter.ofPattern(TRANSACTION_DATE_TIME_DISPLAY_PATTERN, indonesian))
+    } catch (_: DateTimeParseException) {
+        transactedAt
+    }
+}
+
+private const val WIB_ZONE_ID = "Asia/Jakarta"
+
 fun formatStringToDate(date: String, pattern: String = DATE_PATTERN): LocalDate? {
     val formatter = DateTimeFormatter.ofPattern(pattern)
     return try {
@@ -149,7 +187,7 @@ fun getExpiredDateString(
     endDate: String,
     stringResourceWrapper: StringResourceWrapper,
     currentLanguage: String = LanguageEnum.INDONESIAN.code,
-    locale: Locale = Locale(LanguageEnum.INDONESIAN.code, LanguageEnum.INDONESIAN.country),
+    locale: Locale = Locale.forLanguageTag("id-ID"),
     useMultilineDate: Boolean = false,
     datePattern: String = MM_DD_YYYY_SLASH_PATTERN,
     oneFormatEndDate: Boolean = false,
@@ -316,9 +354,9 @@ fun getMonthYear(monthYear: String, language: String): Pair<String, String> {
      * e.g., ("12", "2025")
      **/
     try {
-        val formatter = DateTimeFormatter.ofPattern(DAY_MONTH_YEAR_PATTERN, Locale(language))
+        val formatter = DateTimeFormatter.ofPattern(DAY_MONTH_YEAR_PATTERN, Locale.forLanguageTag(language))
         val date = LocalDate.parse("01 $monthYear", formatter)
-        val month = String.format(Locale(language), "%02d", date.monthValue)
+        val month = String.format(Locale.forLanguageTag(language), "%02d", date.monthValue)
         val year = date.year.toString()
         return Pair(month, year)
     } catch (e: DateTimeParseException) {
@@ -340,8 +378,8 @@ fun getDayNameFromIndex(indexDayStr: String, currentLanguage: String): String {
     if (indexDay == null || indexDay !in 1..7) return emptyString()
 
     val locale = when (currentLanguage.lowercase()) {
-        "id", "in" -> Locale("id", "ID")
-        else -> Locale("en", "US")
+        "id", "in" -> Locale.forLanguageTag("id-ID")
+        else -> Locale.forLanguageTag("en-US")
     }
 
     val symbols = DateFormatSymbols(locale)
@@ -395,4 +433,19 @@ fun formatToCustomUtc(millis: Long): String {
     val baseTime = formatter.format(instant)
 
     return baseTime
+}
+
+fun String.removeDayPrefix(): String {
+    val dayPrefixRegex = Regex("^(Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu),\\s*", RegexOption.IGNORE_CASE)
+    return this.replace(dayPrefixRegex, "")
+}
+
+fun String?.parseYearMonthIndonesian(): YearMonth? {
+    if (this.isNullOrBlank()) return null
+    val parts = this.trim().split(" ")
+    if (parts.size < 2) return null
+    val monthIndex = MONTH_NAMES_INDONESIA.indexOfFirst { it.equals(parts[0], ignoreCase = true) }
+    val year = parts[1].toIntOrNull()
+    if (monthIndex == -1 || year == null) return null
+    return YearMonth.of(year, monthIndex + 1)
 }

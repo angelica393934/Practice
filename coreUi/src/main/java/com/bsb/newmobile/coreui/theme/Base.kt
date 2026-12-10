@@ -1,38 +1,54 @@
 package com.bsb.newmobile.coreui.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.text.TextStyle
+import com.bsb.newmobile.coreui.theme.tokens.BgColors
+import com.bsb.newmobile.coreui.theme.tokens.BorderColors
+import com.bsb.newmobile.coreui.theme.tokens.BsbPrimitive
+import com.bsb.newmobile.coreui.theme.tokens.EtcColors
+import com.bsb.newmobile.coreui.theme.tokens.GradientButtonColors
+import com.bsb.newmobile.coreui.theme.tokens.IconsColors
+import com.bsb.newmobile.coreui.theme.tokens.InteractionColors
+import com.bsb.newmobile.coreui.theme.tokens.StateColors
+import com.bsb.newmobile.coreui.theme.tokens.TextColors
 
+/**
+ * Semantic color tokens from Figma (Light mode). Usage: `Bsb.Color.Text.Neutral950`, `Bsb.Color.Border.Brand500`.
+ * Prefer the semantic groups; fall back to [Primitive] only when no semantic token exists.
+ */
+@Suppress("PropertyName")
 abstract class BaseBsbColors {
-    abstract val baseColor: BsbColor
-    abstract val overlay: OverlayColor
-    abstract val gradient: GradientColor
+    abstract val BG: BgColors
+    abstract val Text: TextColors
+    abstract val Icons: IconsColors
+    abstract val Border: BorderColors
+    abstract val State: StateColors
+    abstract val Interaction: InteractionColors
+    abstract val GradientButton: GradientButtonColors
+    abstract val Etc: EtcColors
+    abstract val Overlay: OverlayColor
+    abstract val Gradient: GradientColor
+    val Primitive: BsbPrimitive get() = BsbPrimitive
 }
 
 val LocalBsbColors = staticCompositionLocalOf<BaseBsbColors> {
     BsbColorsLight()
-    BsbColorsDark()
 }
 
+@Suppress("PropertyName")
 abstract class BaseBsbTypography {
-    abstract val displayHero: TextStyle
-    abstract val heading1: TextStyle
-    abstract val heading2: TextStyle
-    abstract val heading3: TextStyle
-    abstract val text1: TextStyle
-    abstract val text2: TextStyle
-    abstract val text3: TextStyle
-    abstract val text4: TextStyle
-    abstract val text5: TextStyle
-    abstract val text6: TextStyle
-    abstract val text7: TextStyle
-    abstract val text8: TextStyle
-    abstract val caption1: TextStyle
-    abstract val caption2: TextStyle
-    abstract val caption3: TextStyle
-    abstract val button1: TextStyle
-    abstract val button2: TextStyle
-    abstract val button3: TextStyle
+    abstract val Heading1: BsbTextWeights
+    abstract val Heading2: BsbTextWeights
+    abstract val Heading3: BsbTextWeights
+    abstract val Heading4: BsbTextWeights
+    abstract val Heading5: BsbTextWeights
+    abstract val Heading6: BsbTextWeights
+    abstract val BodyXL: BsbTextWeights
+    abstract val BodyL: BsbTextWeights
+    abstract val BodyM: BsbTextWeights
+    abstract val BodyS: BsbTextWeights
+    abstract val BodyXS: BsbTextWeights
+    abstract val BodyXXS: BsbTextWeights
+    abstract val BodyXXXS: BsbTextWeights
 }
 
 abstract class BaseBsbIcon {
@@ -71,6 +87,12 @@ abstract class BaseBsbIllustration {
     abstract val TransferError: Int
     abstract val Watermark: Int
     abstract val AccessDenied: Int
+    abstract val OtpMailbox: Int
+    abstract val ScheduledTransferHeader: Int
+    abstract val ScheduledTransferEasyPlanning: Int
+    abstract val ScheduledTransferFullControl: Int
+    abstract val ScheduledTransferNotifications: Int
+    abstract val CategoryFailedLoad: Int
 
     abstract val Empty: EmptyState
 }
@@ -82,7 +104,8 @@ val LocalBsbIllustration = staticCompositionLocalOf<BaseBsbIllustration> {
 
 abstract class BaseBsbBackground {
     abstract val Onboarding: Int
-    abstract val Welcome:Int
+    abstract val Welcome: Int
+    abstract val ScheduledTransfer: Int
 }
 
 val LocalBsbBackground = staticCompositionLocalOf<BaseBsbBackground> {

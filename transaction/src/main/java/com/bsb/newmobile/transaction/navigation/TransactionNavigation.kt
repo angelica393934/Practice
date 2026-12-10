@@ -1,0 +1,87 @@
+package com.bsb.newmobile.transaction.navigation
+
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.result.LocalResultEventBus
+import com.bsb.newmobile.coreui.screen.ack.AckRoute
+import com.bsb.newmobile.navigation.back
+import com.bsb.newmobile.navigation.clearAndGoTo
+import com.bsb.newmobile.navigation.destination.AppNavKey
+import com.bsb.newmobile.navigation.destination.HomeDashboardDestination
+import com.bsb.newmobile.navigation.destination.VirtualAccountAckDestination
+import com.bsb.newmobile.navigation.destination.VirtualAccountCategoryDestination
+import com.bsb.newmobile.navigation.goTo
+import com.bsb.newmobile.transaction.presentation.virtualaccount.ack.VirtualAccountAckViewModel
+import com.bsb.newmobile.transaction.presentation.virtualaccount.category.VirtualAccountCategoryRoute
+import com.bsb.newmobile.transaction.presentation.virtualaccount.list.VirtualAccountListRoute
+import com.bsb.newmobile.transaction.presentation.virtualaccount.recent.VirtualAccountRecentTransactionsRoute
+
+fun EntryProviderScope<AppNavKey>.transactionNavigation(
+    backStack: MutableList<AppNavKey>
+) {
+    entry<VirtualAccountCategoryDestination> {
+        VirtualAccountCategoryRoute(
+            onNavigateBack = {
+                backStack.back()
+            },
+            onNavigateToRecentTransactions = {
+                backStack.goTo(VirtualAccountRecentTransactionsDestination)
+            },
+            // TODO(va-saved-list): navigate once the VA saved list screen exists
+            onNavigateToSavedList = {},
+            onNavigateToSearch = {
+                backStack.goTo(VirtualAccountListDestination())
+            },
+            onNavigateToCategory = { category ->
+                backStack.goTo(
+                    VirtualAccountListDestination(
+                        categoryId = category.id,
+                        categoryName = category.name,
+                    )
+                )
+            },
+        )
+    }
+
+    entry<VirtualAccountListDestination> { key ->
+        VirtualAccountListRoute(
+            categoryId = key.categoryId,
+            categoryName = key.categoryName,
+            onNavigateBack = {
+                backStack.back()
+            },
+            // TODO(va-input): navigate to the VA number input once that screen exists
+            onNavigateToService = {},
+        )
+    }
+
+    entry<VirtualAccountRecentTransactionsDestination> {
+        VirtualAccountRecentTransactionsRoute(
+            onNavigateBack = {
+                backStack.back()
+            },
+            onNavigateToNewPayment = {
+                backStack.goTo(VirtualAccountListDestination())
+            },
+            // TODO(va-input): open the VA number input prefilled with the transaction's VA number
+            onNavigateToPayAgain = {},
+        )
+    }
+
+    entry<VirtualAccountAckDestination> { key ->
+        val resultBus = LocalResultEventBus.current
+        val goHome = {
+            resultBus.sendResult(VirtualAccountAckDestination.RESULT_KEY, true)
+            backStack.clearAndGoTo(HomeDashboardDestination)
+        }
+        AckRoute(
+            id = key.transactionId,
+            viewModel = hiltViewModel<VirtualAccountAckViewModel>(),
+            isCloseButtonVisible = !key.isFromMpin,
+            onNavigateToHome = goHome,
+            onNavigateBack = {
+                if (key.isFromMpin) goHome() else backStack.back()
+            },
+        )
+    }
+}

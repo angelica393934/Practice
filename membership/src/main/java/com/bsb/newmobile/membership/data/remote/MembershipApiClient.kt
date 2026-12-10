@@ -13,7 +13,6 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
-import retrofit2.http.PUT
 
 interface MembershipApiClient {
     @POST("v1/auth/login")
@@ -30,7 +29,7 @@ interface MembershipApiClient {
         @Body request: CreateCredentialsRequest
     ): Response<ApiResponse<CreateCredentialsDataResponse>>
 
-    @PUT("v1/auth/login-pin")
+    @POST("v2/auth/login-pin")
     suspend fun setLoginPin(
         @Header(HeaderKeys.TIMESTAMP) timestamp: String,
         @Header(HeaderKeys.NONCE) nonce: String,

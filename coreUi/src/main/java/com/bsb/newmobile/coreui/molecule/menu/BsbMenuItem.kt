@@ -39,20 +39,19 @@ fun BsbMenuItem(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     description: String? = null,
-    iconTint: Color = Bsb.Color.baseColor.gray500,
-    iconBackground: Color = Bsb.Color.baseColor.gray50,
+    iconTint: Color = Bsb.Color.Primitive.Neutral500,
+    iconBackground: Color = Bsb.Color.BG.Light50,
     showChevron: Boolean = true,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    val colors = Bsb.Color.baseColor
     val shape = RoundedCornerShape(Dimension.SIZE_12)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(width = Dimension.SIZE_1, color = colors.gray100, shape = shape)
-            .background(colors.white)
+            .border(width = Dimension.SIZE_1, color = Bsb.Color.Border.Light100, shape = shape)
+            .background(Bsb.Color.BG.LightFff)
             .then(
                 if (onClick != null) {
                     Modifier.safeClickable(role = Role.Button, onClick = onClick)
@@ -85,8 +84,8 @@ fun BsbMenuItem(
         ) {
             Text(
                 text = title,
-                style = Bsb.Font.text5,
-                color = colors.eerieBlack,
+                style = Bsb.Font.BodyS.Medium,
+                color = Bsb.Color.Primitive.LegacyBlack1A,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -94,8 +93,8 @@ fun BsbMenuItem(
             description?.let {
                 Text(
                     text = it,
-                    style = Bsb.Font.text7,
-                    color = colors.gray400,
+                    style = Bsb.Font.BodyXXS.Medium,
+                    color = Bsb.Color.Text.Neutral400,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -107,7 +106,7 @@ fun BsbMenuItem(
             showChevron -> Icon(
                 painter = painterResource(id = R.drawable.ic_chevron_right_small),
                 contentDescription = null,
-                tint = colors.boldGrey,
+                tint = Bsb.Color.Primitive.LegacyGray666,
                 modifier = Modifier.size(Dimension.SIZE_20)
             )
         }

@@ -60,8 +60,8 @@ fun UserAccountsBottomSheet(
         if (!title.isNullOrBlank()) {
             Text(
                 text = title,
-                style = Bsb.Font.heading3,
-                color = Bsb.Color.baseColor.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = Dimension.SIZE_16),
@@ -112,8 +112,8 @@ fun UserAccountsBottomSheet(
                         ) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(Dimension.SIZE_32),
-                                color = Bsb.Color.baseColor.primary2,
-                                trackColor = Bsb.Color.baseColor.primary8,
+                                color = Bsb.Color.BG.Brand500,
+                                trackColor = Bsb.Color.BG.Brand50,
                             )
                         }
                     }
@@ -135,8 +135,8 @@ private fun UserAccountsBottomSheetPreview() {
         ) {
             Text(
                 text = "Pilih Tujuan Rekening Transfer",
-                style = Bsb.Font.heading3,
-                color = Bsb.Color.baseColor.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
             )
             BsbSavingInfoCard(
                 accountNumber = "1988877771",

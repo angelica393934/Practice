@@ -4,8 +4,12 @@ import com.bsb.newmobile.core.model.BaseResponse
 import com.bsb.newmobile.corenetwork.utils.safeApiCall
 import com.bsb.newmobile.transfer.data.model.request.DeleteBeneficiariesRequest
 import com.bsb.newmobile.transfer.data.model.request.ExecuteTransferRequest
+import com.bsb.newmobile.transfer.data.model.request.GetBeneficiariesRequest
+import com.bsb.newmobile.transfer.data.model.request.GetTransferStatusRequest
 import com.bsb.newmobile.transfer.data.model.request.RecipientInquiryRequest
 import com.bsb.newmobile.transfer.data.model.request.TransferQuoteRequest
+import com.bsb.newmobile.transfer.data.model.request.TransferServicesRequest
+import com.bsb.newmobile.transfer.data.model.response.TransferServicesDataResponse
 import com.bsb.newmobile.transfer.data.model.request.UpdateRecipientAliasRequest
 import com.bsb.newmobile.transfer.data.model.response.BeneficiariesDataResponse
 import com.bsb.newmobile.transfer.data.model.response.DeleteBeneficiariesDataResponse
@@ -28,7 +32,7 @@ class TransferRemoteDataSourceImpl @Inject constructor(
     }
 
     override suspend fun getBeneficiaries(query: String?): BaseResponse<BeneficiariesDataResponse> {
-        return safeApiCall { apiClient.getBeneficiaries(query) }
+        return safeApiCall { apiClient.getBeneficiaries(GetBeneficiariesRequest(q = query)) }
     }
 
     override suspend fun inquireRecipient(request: RecipientInquiryRequest): BaseResponse<RecipientInquiryResponse> {
@@ -57,18 +61,22 @@ class TransferRemoteDataSourceImpl @Inject constructor(
     }
 
     override suspend fun getTransferStatus(reference: String): BaseResponse<ExecuteTransferResponse> {
-        return safeApiCall { apiClient.getTransferStatus(reference) }
+        return safeApiCall { apiClient.getTransferStatus(GetTransferStatusRequest(reference = reference)) }
     }
 
     override suspend fun getBanks(): BaseResponse<GetBanksDataResponse> {
         return safeApiCall { apiClient.getBanks() }
     }
 
+    override suspend fun getTransferServices(request: TransferServicesRequest): BaseResponse<TransferServicesDataResponse> {
+        return safeApiCall { apiClient.getTransferServices(request) }
+    }
+
     override suspend fun updateBeneficiaryAlias(
         id: String,
         request: UpdateRecipientAliasRequest
     ): BaseResponse<UpdateRecipientAliasDataResponse> {
-        return safeApiCall { apiClient.updateBeneficiaryAlias(id, request) }
+        return safeApiCall { apiClient.updateBeneficiaryAlias(UpdateRecipientAliasRequest(id = id, alias = request.alias)) }
     }
 
     override suspend fun deleteBeneficiaries(request: DeleteBeneficiariesRequest): BaseResponse<DeleteBeneficiariesDataResponse> {

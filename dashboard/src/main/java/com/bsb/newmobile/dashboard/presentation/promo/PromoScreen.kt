@@ -38,7 +38,6 @@ fun PromoScreen(
     modifier: Modifier = Modifier,
     onPromoClick: (Promo) -> Unit = {},
 ) {
-    val colors = Bsb.Color.baseColor
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -49,7 +48,7 @@ fun PromoScreen(
                 onBackClick = onBackClick,
             )
         },
-        containerColor = colors.gray50,
+        containerColor = Bsb.Color.BG.Light50,
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -77,7 +76,6 @@ private fun PromoCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Surface(
         modifier = modifier
@@ -115,13 +113,13 @@ private fun PromoCard(
             ) {
                 Text(
                     text = promo.date,
-                    style = Bsb.Font.caption3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyXS.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
                 Text(
                     text = promo.title,
-                    style = Bsb.Font.text5,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyS.Medium,
+                    color = Bsb.Color.Text.Neutral950,
                 )
             }
         }

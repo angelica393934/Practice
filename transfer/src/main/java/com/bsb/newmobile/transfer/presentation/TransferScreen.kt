@@ -1,5 +1,6 @@
 package com.bsb.newmobile.transfer.presentation
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +48,7 @@ import com.bsb.newmobile.coreui.atom.button.BsbButton
 import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
 import com.bsb.newmobile.coreui.atom.input.BsbInputField
 import com.bsb.newmobile.coreui.atom.loading.BsbCircularLoadingIndicator
+import com.bsb.newmobile.coreui.atom.spacer.Spacer
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.BsbErrorBottomSheet
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.GeneralErrorBottomSheet
 import com.bsb.newmobile.coreui.molecule.dialog.BsbLoadingDialog
@@ -72,6 +74,8 @@ fun TransferRoute(
     onNavigateToTransferDetail: (TransferRecipient) -> Unit = {},
     onNavigateToNewTransfer: () -> Unit = {},
     onSkipToNewTransfer: () -> Unit = {},
+    onNavigateToScheduledTransferIntro: () -> Unit = {},
+    onNavigateToScheduledTransferList: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -98,6 +102,14 @@ fun TransferRoute(
 
                 TransferEffect.SkipToNewTransfer -> {
                     onSkipToNewTransfer()
+                }
+
+                TransferEffect.NavigateToScheduledTransferIntro -> {
+                    onNavigateToScheduledTransferIntro()
+                }
+
+                TransferEffect.NavigateToScheduledTransferList -> {
+                    onNavigateToScheduledTransferList()
                 }
             }
         }
@@ -126,7 +138,6 @@ fun TransferScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
-    val colors = Bsb.Color.baseColor
 
     val isPreview = androidx.compose.ui.platform.LocalInspectionMode.current
     val recentList = (state.recipientsState as? ScreenState.Success)?.data
@@ -176,15 +187,26 @@ fun TransferScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                TransferTabSwitcher(
-                    selectedTab = state.selectedTab,
-                    onTabSelected = { tab -> onIntent(TransferIntent.SelectTab(tab)) },
-                    modifier = Modifier.padding(
-                        start = Dimension.SIZE_16,
-                        end = Dimension.SIZE_16,
-                        top = Dimension.SIZE_20
+                    Spacer(Dimension.SIZE_25)
+                    ScheduledTransferCard(
+                        onClick = { onIntent(TransferIntent.ClickScheduledTransfer) },
+                        modifier = Modifier.padding(
+                            start = Dimension.SIZE_16,
+                            end = Dimension.SIZE_16,
+                            top = Dimension.SIZE_16
+                        ),
+                        activeScheduleCount = state.activeScheduleCount,
                     )
-                )
+                    Spacer(Dimension.SIZE_8)
+                    TransferTabSwitcher(
+                        selectedTab = state.selectedTab,
+                        onTabSelected = { tab -> onIntent(TransferIntent.SelectTab(tab)) },
+                        modifier = Modifier.padding(
+                            start = Dimension.SIZE_16,
+                            end = Dimension.SIZE_16,
+                            top = Dimension.SIZE_16
+                        )
+                    )
 
                 when (state.selectedTab) {
                     TransferTab.RECENT -> {
@@ -203,8 +225,8 @@ fun TransferScreen(
                                     ) {
                                         Text(
                                             text = message.ifEmpty { stringResource(R.string.error_failed_to_load_recipients) },
-                                            style = Bsb.Font.text2,
-                                            color = colors.gray700,
+                                            style = Bsb.Font.BodyM.Medium,
+                                            color = Bsb.Color.Primitive.Neutral700,
                                             textAlign = TextAlign.Center
                                         )
                                         Spacer(modifier = Modifier.height(Dimension.SIZE_16))
@@ -279,7 +301,7 @@ fun TransferScreen(
                                         Icon(
                                             painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_search),
                                             contentDescription = null,
-                                            tint = colors.gray400,
+                                            tint = Bsb.Color.Icons.Neutral400,
                                             modifier = Modifier.size(Dimension.SIZE_20)
                                         )
                                     },
@@ -320,13 +342,13 @@ fun TransferScreen(
                                             Icon(
                                                 painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_clear),
                                                 contentDescription = stringResource(R.string.cancel),
-                                                tint = colors.red500,
+                                                tint = Bsb.Color.Icons.Danger500,
                                                 modifier = Modifier.size(Dimension.SIZE_16)
                                             )
                                             Text(
                                                 text = stringResource(R.string.cancel),
-                                                style = Bsb.Font.button2,
-                                                color = colors.red500
+                                                style = Bsb.Font.BodyS.Bold,
+                                                color = Bsb.Color.Text.Danger500
                                             )
                                         }
                                     } else {
@@ -342,13 +364,13 @@ fun TransferScreen(
                                             Icon(
                                                 painter = painterResource(id = Bsb.Icon.sys.deleteList),
                                                 contentDescription = stringResource(R.string.delete_list),
-                                                tint = colors.primary2,
+                                                tint = Bsb.Color.Icons.Brand500,
                                                 modifier = Modifier.size(Dimension.SIZE_16)
                                             )
                                             Text(
                                                 text = stringResource(R.string.delete_list),
-                                                style = Bsb.Font.button2,
-                                                color = colors.primary2
+                                                style = Bsb.Font.BodyS.Bold,
+                                                color = Bsb.Color.Text.Brand500
                                             )
                                         }
                                     }
@@ -370,8 +392,8 @@ fun TransferScreen(
                                         ) {
                                             Text(
                                                 text = message.ifEmpty { stringResource(R.string.failed_load_saved_list) },
-                                                style = Bsb.Font.text2,
-                                                color = colors.gray700,
+                                                style = Bsb.Font.BodyM.Medium,
+                                                color = Bsb.Color.Primitive.Neutral700,
                                                 textAlign = TextAlign.Center
                                             )
                                             Spacer(modifier = Modifier.height(Dimension.SIZE_16))
@@ -494,12 +516,75 @@ fun TransferScreen(
 }
 
 @Composable
+fun ScheduledTransferCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    activeScheduleCount: Int = 0,
+) {
+    val cardShape = RoundedCornerShape(Dimension.SIZE_16)
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(color = Bsb.Color.BG.Brand50, shape = cardShape)
+            .border(width = Dimension.SIZE_1, color = Bsb.Color.Border.Brand500, shape = cardShape)
+            .safeClickable(onClick = onClick)
+            .padding(Dimension.SIZE_16),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_12)
+    ) {
+        Image(
+            painter = painterResource(id = Bsb.Icon.sys.scheduleTransfer),
+            contentDescription = null,
+            modifier = Modifier.size(Dimension.SIZE_44)
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_4)
+        ) {
+            Text(
+                text = stringResource(R.string.title_scheduled_transfer),
+                style = Bsb.Font.BodyS.Bold,
+                color = Bsb.Color.Text.Neutral950,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (activeScheduleCount > 0) {
+                Text(
+                    text = stringResource(R.string.label_active_schedules_count, activeScheduleCount),
+                    style = Bsb.Font.BodyXS.Bold,
+                    color = Bsb.Color.Text.Brand500,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.subtitle_scheduled_transfer),
+                    style = Bsb.Font.BodyXS.Regular,
+                    color = Bsb.Color.Text.Neutral400,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        Icon(
+            painter = painterResource(id = Bsb.Icon.sys.chevronRightSmall),
+            contentDescription = null,
+            tint = Bsb.Color.Icons.Brand500,
+            modifier = Modifier.size(Dimension.SIZE_20)
+        )
+    }
+}
+
+@Composable
 fun TransferTabSwitcher(
     selectedTab: TransferTab,
     onTabSelected: (TransferTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -511,15 +596,15 @@ fun TransferTabSwitcher(
             modifier = Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(Dimension.SIZE_12))
-                .background(if (isRecentSelected) colors.primary7 else Color.Transparent)
+                .background(if (isRecentSelected) Bsb.Color.BG.Brand100 else Color.Transparent)
                 .safeClickable { onTabSelected(TransferTab.RECENT) }
                 .padding(vertical = Dimension.SIZE_12),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(R.string.label_recent_transfer),
-                style = Bsb.Font.text3,
-                color = if (isRecentSelected) colors.primary1 else colors.gray400,
+                style = Bsb.Font.BodyM.Bold,
+                color = if (isRecentSelected) Bsb.Color.Primitive.LegacyPrimary1 else Bsb.Color.Text.Neutral400,
                 textAlign = TextAlign.Center
             )
         }
@@ -529,18 +614,18 @@ fun TransferTabSwitcher(
             modifier = Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(Dimension.SIZE_12))
-                .background(if (isSavedSelected) colors.primary7 else Color.Transparent)
+                .background(if (isSavedSelected) Bsb.Color.BG.Brand100 else Color.Transparent)
                 .safeClickable { onTabSelected(TransferTab.SAVED) }
                 .padding(vertical = Dimension.SIZE_12),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(R.string.label_saved_list),
-                style = Bsb.Font.text3.copy(
+                style = Bsb.Font.BodyM.Bold.copy(
                     fontWeight = FontWeight.W700,
                     fontSize = TextSize.SIZE_16
                 ),
-                color = if (isSavedSelected) colors.primary1 else colors.gray400,
+                color = if (isSavedSelected) Bsb.Color.Primitive.LegacyPrimary1 else Bsb.Color.Text.Neutral400,
                 textAlign = TextAlign.Center
             )
         }
@@ -553,7 +638,6 @@ fun TransferRecipientItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
     val cardShape = RoundedCornerShape(Dimension.SIZE_16)
 
     Row(
@@ -561,7 +645,7 @@ fun TransferRecipientItem(
             .fillMaxWidth()
             .clip(cardShape)
             .background(color = Color.White, shape = cardShape)
-            .border(width = Dimension.SIZE_1, color = colors.gray200, shape = cardShape)
+            .border(width = Dimension.SIZE_1, color = Bsb.Color.Border.Light200, shape = cardShape)
             .safeClickable(onClick = onClick)
             .padding(Dimension.SIZE_16),
         verticalAlignment = Alignment.CenterVertically,
@@ -570,13 +654,13 @@ fun TransferRecipientItem(
         Box(
             modifier = Modifier
                 .size(Dimension.SIZE_60)
-                .background(color = colors.primary8, shape = CircleShape),
+                .background(color = Bsb.Color.BG.Brand50, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = item.nameInitials,
-                style = Bsb.Font.heading1,
-                color = colors.primary2
+                style = Bsb.Font.Heading6.Bold,
+                color = Bsb.Color.Text.Brand500
             )
         }
 
@@ -586,33 +670,33 @@ fun TransferRecipientItem(
         ) {
             Text(
                 text = item.name,
-                style = Bsb.Font.text6,
-                color = colors.gray950,
+                style = Bsb.Font.BodyS.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(Dimension.SIZE_1))
             Text(
                 text = item.bankName.uppercase(),
-                style = Bsb.Font.caption1,
-                color = colors.gray400,
+                style = Bsb.Font.BodyXS.Regular,
+                color = Bsb.Color.Text.Neutral400,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(Dimension.SIZE_1))
             Text(
                 text = item.accountNumber,
-                style = Bsb.Font.caption2,
-                color = colors.gray400,
+                style = Bsb.Font.BodyXS.Medium,
+                color = Bsb.Color.Text.Neutral400,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
 
         Icon(
-            painter = painterResource(id = CoreUiR.drawable.ic_chevron_right_small),
+            painter = painterResource(id = Bsb.Icon.sys.chevronRightSmall),
             contentDescription = null,
-            tint = colors.primary2,
+            tint = Bsb.Color.Icons.Brand500,
             modifier = Modifier.size(Dimension.SIZE_20)
         )
     }
@@ -625,7 +709,6 @@ fun SavedRecipientItem(
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = Bsb.Color.baseColor
 
     Row(
         modifier = modifier
@@ -639,13 +722,13 @@ fun SavedRecipientItem(
         Box(
             modifier = Modifier
                 .size(Dimension.SIZE_60)
-                .background(color = colors.primary8, shape = CircleShape),
+                .background(color = Bsb.Color.BG.Brand50, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = item.displayInitials,
-                style = Bsb.Font.heading1,
-                color = colors.primary2
+                style = Bsb.Font.Heading6.Bold,
+                color = Bsb.Color.Text.Brand500
             )
         }
 
@@ -655,21 +738,21 @@ fun SavedRecipientItem(
         ) {
             Text(
                 text = item.alias,
-                style = Bsb.Font.text6,
-                color = colors.gray950,
+                style = Bsb.Font.BodyS.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = item.bankName,
-                style = Bsb.Font.text4,
-                color = colors.gray400,
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral400,
                 maxLines = 1
             )
             Text(
                 text = item.accountNumber,
-                style = Bsb.Font.text5,
-                color = colors.gray400,
+                style = Bsb.Font.BodyS.Medium,
+                color = Bsb.Color.Text.Neutral400,
                 maxLines = 1
             )
         }
@@ -685,7 +768,7 @@ fun SavedRecipientItem(
             Icon(
                 painter = painterResource(id = CoreUiR.drawable.ic_edit),
                 contentDescription = "Edit",
-                tint = colors.primary2,
+                tint = Bsb.Color.Icons.Brand500,
                 modifier = Modifier.size(Dimension.SIZE_20)
             )
         }
@@ -777,7 +860,7 @@ fun DeleteBottomBar(
             BsbButton(
                 text = stringResource(R.string.delete_account_list),
                 leadingIconRes = R.drawable.ic_trash,
-                iconTint = if (hasSelectedItems) Color.White else Bsb.Color.baseColor.gray400,
+                iconTint = if (hasSelectedItems) Color.White else Bsb.Color.Icons.Neutral400,
                 onClick = onDeleteClick,
                 enabled = hasSelectedItems,
                 variant = BsbButtonVariant.PRIMARY,

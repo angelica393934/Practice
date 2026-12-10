@@ -21,7 +21,6 @@ fun MessageCategorySection(
     onCategorySelected: (MessageCategory) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -42,7 +41,7 @@ fun MessageCategorySection(
 
         HorizontalDivider(
             thickness = Dimension.SIZE_1,
-            color = colors.gray100,
+            color = Bsb.Color.Border.Light100,
         )
     }
 }

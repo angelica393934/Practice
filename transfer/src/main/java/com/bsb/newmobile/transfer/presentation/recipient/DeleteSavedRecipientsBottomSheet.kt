@@ -27,7 +27,6 @@ fun DeleteSavedRecipientsBottomSheet(
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
 ) {
-    val colors = Bsb.Color.baseColor
 
     BsbLoadingDialog(isVisible = isLoading)
 
@@ -52,15 +51,15 @@ fun DeleteSavedRecipientsBottomSheet(
         ) {
             Text(
                 text = stringResource(R.string.title_delete_selected_account),
-                style = Bsb.Font.heading3,
-                color = colors.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 textAlign = TextAlign.Center
             )
 
             Text(
                 text = stringResource(R.string.desc_delete_selected_account),
-                style = Bsb.Font.text4,
-                color = colors.gray600,
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral600,
                 textAlign = TextAlign.Center
             )
         }

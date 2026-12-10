@@ -33,9 +33,9 @@ fun BsbSelectableItem(
     isSelected: Boolean,
     onClick: (item: SelectableItem) -> Unit,
 ) {
-    val backgroundColor = if (isSelected) Bsb.Color.baseColor.primary8 else Color.Transparent
-    val borderColor = if (isSelected) Bsb.Color.baseColor.primary1 else Bsb.Color.baseColor.gray200
-    val textColor = if (isSelected) Bsb.Color.baseColor.primary1 else Bsb.Color.baseColor.gray950
+    val backgroundColor = if (isSelected) Bsb.Color.BG.Brand50 else Color.Transparent
+    val borderColor = if (isSelected) Bsb.Color.Primitive.LegacyPrimary1 else Bsb.Color.Border.Light200
+    val textColor = if (isSelected) Bsb.Color.Primitive.LegacyPrimary1 else Bsb.Color.Text.Neutral950
 
     Box(
         modifier = modifier
@@ -55,7 +55,7 @@ fun BsbSelectableItem(
     ) {
         Text(
             text = item.text,
-            style = Bsb.Font.text6,
+            style = Bsb.Font.BodyS.Bold,
             color = textColor
         )
     }

@@ -1,9 +1,8 @@
 package com.bsb.newmobile.corenetwork.interceptor
 
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
+import com.bsb.newmobile.corenetwork.session.SessionStore
 import com.bsb.newmobile.corenetwork.session.TokenRefreshResult
 import com.bsb.newmobile.corenetwork.session.TokenRefresher
-import com.bsb.newmobile.corenetwork.utils.TokenKeys
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -13,7 +12,7 @@ import java.lang.reflect.Method
 import javax.inject.Inject
 
 class SessionInterceptor @Inject constructor(
-    private val securedPreferenceDataStore: SecuredPreferenceDataStore,
+    private val sessionStore: SessionStore,
     private val tokenRefresher: TokenRefresher,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -23,12 +22,14 @@ class SessionInterceptor @Inject constructor(
             return chain.proceed(originalRequest)
         }
 
-        val token = if (method?.isAnnotationPresent(ActivationAuth::class.java) == true) {
-            securedPreferenceDataStore.getEager(TokenKeys.ACTIVATION_TOKEN)
-        } else {
-            securedPreferenceDataStore.getEager(TokenKeys.AUTH_TOKEN)
-                .takeUnless { it.isNullOrEmpty() }
-                ?: restoreSession(method)
+        // Reads the stored tokens, not an in-memory copy, so a token saved just before is sent
+        val token = runBlocking {
+            if (method?.isAnnotationPresent(ActivationAuth::class.java) == true) {
+                sessionStore.activationToken()
+            } else {
+                sessionStore.accessToken().takeUnless { it.isNullOrEmpty() }
+                    ?: restoreSession(method)
+            }
         }
 
         val request = if (!token.isNullOrEmpty()) {
@@ -42,12 +43,12 @@ class SessionInterceptor @Inject constructor(
         return chain.proceed(request)
     }
 
-    private fun restoreSession(method: Method?): String? {
+    private suspend fun restoreSession(method: Method?): String? {
         if (method?.isAnnotationPresent(IgnoreSessionExpiry::class.java) == true) return null
 
-        return when (val result = runBlocking { tokenRefresher.restore() }) {
+        return when (val result = tokenRefresher.restore()) {
             is TokenRefreshResult.Refreshed -> result.accessToken
-            TokenRefreshResult.Expired -> null
+            TokenRefreshResult.Expired, TokenRefreshResult.Ended -> null
             TokenRefreshResult.Failed -> throw IOException("Failed to restore the session")
         }
     }

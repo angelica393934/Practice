@@ -47,7 +47,6 @@ fun MoveBalanceAmountBottomSheet(
     var amountErrorMessage by remember { mutableStateOf<String?>(null) }
     var isAmountError by remember { mutableStateOf(false) }
     var isSubmitting by remember { mutableStateOf(false) }
-    val colors = Bsb.Color.baseColor
 
     LaunchedEffect(isLoading) {
         if (!isLoading) {
@@ -74,8 +73,8 @@ fun MoveBalanceAmountBottomSheet(
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.title_destination_account),
-                style = Bsb.Font.heading3,
-                color = colors.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
             )
 
             Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -91,7 +90,7 @@ fun MoveBalanceAmountBottomSheet(
             HorizontalDivider(
                 modifier = Modifier.fillMaxWidth(),
                 thickness = Dimension.SIZE_1,
-                color = Bsb.Color.baseColor.gray200
+                color = Bsb.Color.Border.Light200
             )
 
             Spacer(modifier = Modifier.height(Dimension.SIZE_24))
@@ -120,8 +119,8 @@ fun MoveBalanceAmountBottomSheet(
             // TODO Temporary hide limit transfer quota
 //            Text(
 //                text = stringResource(R.string.label_remaining_transfer_quota),
-//                style = Bsb.Font.caption1,
-//                color = colors.gray400,
+//                style = Bsb.Font.BodyXS.Regular,
+//                color = Bsb.Color.Text.Neutral400,
 //            )
 //
 //            Spacer(modifier = Modifier.height(Dimension.SIZE_4))
@@ -133,21 +132,21 @@ fun MoveBalanceAmountBottomSheet(
 //            ) {
 //                Text(
 //                    text = stringResource(com.bsb.newmobile.transfer.R.string.label_remaining_limit_transfer),
-//                    style = Bsb.Font.caption2,
-//                    color = Bsb.Color.baseColor.gray300
+//                    style = Bsb.Font.BodyXS.Medium,
+//                    color = Bsb.Color.Text.Neutral300
 //                )
 //
 //                val annotatedLimitText = buildAnnotatedString {
 //                    withStyle(
 //                        SpanStyle(
-//                            color = Bsb.Color.baseColor.gray300,
+//                            color = Bsb.Color.Text.Neutral300,
 //                        )
 //                    ) {
 //                        append("Rp100,000,000")
 //                    }
 //                    withStyle(
 //                        SpanStyle(
-//                            color = Bsb.Color.baseColor.gray200,
+//                            color = Bsb.Color.Text.Others200,
 //                            fontSize = TextSize.SIZE_8,
 //                            baselineShift = BaselineShift(0.35f),
 //                        )
@@ -158,7 +157,7 @@ fun MoveBalanceAmountBottomSheet(
 //
 //                Text(
 //                    text = annotatedLimitText,
-//                    style = Bsb.Font.caption2,
+//                    style = Bsb.Font.BodyXS.Medium,
 //                )
 //            }
 

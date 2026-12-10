@@ -15,7 +15,7 @@ import com.bsb.newmobile.coreui.theme.primitives.Dimension
 @Composable
 fun DashedDivider(
     modifier: Modifier = Modifier,
-    color: Color = Bsb.Color.baseColor.gray300,
+    color: Color = Bsb.Color.Border.Light300,
     dashWidth: Dp = Dimension.SIZE_6,
     gapWidth: Dp = Dimension.SIZE_4,
     strokeWidth: Dp = Dimension.SIZE_1,

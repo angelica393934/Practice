@@ -113,5 +113,6 @@ data class OtherMenusState(
 sealed interface OtherMenusEffect {
     data object ShowComingSoon : OtherMenusEffect
     data object NavigateToTransfer : OtherMenusEffect
+    data object NavigateToVirtualAccount : OtherMenusEffect
     data object NavigateBack : OtherMenusEffect
 }

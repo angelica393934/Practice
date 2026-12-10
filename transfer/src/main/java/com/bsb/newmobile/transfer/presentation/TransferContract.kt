@@ -16,6 +16,7 @@ sealed interface TransferIntent {
     data class SelectRecipient(val recipient: TransferRecipient) : TransferIntent
     data class UpdateSearchQuery(val query: String) : TransferIntent
     data object ClickTransferNow : TransferIntent
+    data object ClickScheduledTransfer : TransferIntent
     data object ClickBack : TransferIntent
     data object ClickClearSavedList : TransferIntent
     data class ClickEditRecipient(val recipient: TransferRecipient) : TransferIntent
@@ -71,6 +72,7 @@ data class TransferState(
     val searchQuery: String = "",
     val selectedRecipient: TransferRecipient? = null,
     val isSelectingRecipient: Boolean = false,
+    val activeScheduleCount: Int = 0,
     val transferErrorBottomSheetMessage: String? = null,
     val isEditBottomSheetVisible: Boolean = false,
     val editingRecipient: TransferRecipient? = null,
@@ -99,4 +101,6 @@ sealed interface TransferEffect {
     data class NavigateToTransferDetail(val recipient: TransferRecipient) : TransferEffect
     data object NavigateToNewTransfer : TransferEffect
     data object SkipToNewTransfer : TransferEffect
+    data object NavigateToScheduledTransferIntro : TransferEffect
+    data object NavigateToScheduledTransferList : TransferEffect
 }

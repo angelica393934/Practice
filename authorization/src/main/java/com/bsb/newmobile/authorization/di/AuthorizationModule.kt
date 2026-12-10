@@ -18,6 +18,8 @@ import com.bsb.newmobile.authorization.domain.usecase.RequestActivationOtpUseCas
 import com.bsb.newmobile.authorization.domain.usecase.RequestActivationOtpUseCaseImpl
 import com.bsb.newmobile.authorization.domain.usecase.ResendOtpUseCase
 import com.bsb.newmobile.authorization.domain.usecase.ResendOtpUseCaseImpl
+import com.bsb.newmobile.authorization.domain.usecase.ResetCredentialsUseCase
+import com.bsb.newmobile.authorization.domain.usecase.ResetCredentialsUseCaseImpl
 import com.bsb.newmobile.authorization.domain.usecase.SyncBiometricEnrollmentUseCaseImpl
 import com.bsb.newmobile.authorization.domain.usecase.VerifyActivationOtpUseCase
 import com.bsb.newmobile.authorization.domain.usecase.VerifyActivationOtpUseCaseImpl
@@ -94,6 +96,11 @@ abstract class AuthorizationModule {
     abstract fun bindSyncBiometricEnrollmentUseCase(
         impl: SyncBiometricEnrollmentUseCaseImpl
     ): SyncBiometricEnrollmentUseCase
+
+    @Binds
+    abstract fun bindResetCredentialsUseCase(
+        impl: ResetCredentialsUseCaseImpl
+    ): ResetCredentialsUseCase
 
     companion object {
         @Provides

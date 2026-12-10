@@ -198,7 +198,6 @@ fun TransactionHistoryScreen(
     modifier: Modifier = Modifier,
     onRefreshAccount: () -> Unit = {},
 ) {
-    val colors = Bsb.Color.baseColor
     var isDateRangeExceed30Days by remember { mutableStateOf(false) }
     var isApplyingFilter by remember { mutableStateOf(false) }
 
@@ -290,7 +289,7 @@ fun TransactionHistoryScreen(
                                 copy = Bsb.Icon.sys.copySmall,
                                 visible = Bsb.Icon.sys.visibilityOn,
                                 hidden = Bsb.Icon.sys.visibilityOff,
-                                arrowRight = Bsb.Icon.sys.chevronRight,
+                                arrowRight = Bsb.Icon.sys.arrowRight,
                             ),
                             bottomContent = {
                                 // Button Move Balance
@@ -324,8 +323,8 @@ fun TransactionHistoryScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.title_this_month_transactions),
-                        style = Bsb.Font.text3,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyM.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                     )
 
                     Row(
@@ -345,13 +344,13 @@ fun TransactionHistoryScreen(
                         Icon(
                             painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_search),
                             contentDescription = stringResource(R.string.action_search_transactions),
-                            tint = colors.primary2,
+                            tint = Bsb.Color.Icons.Brand500,
                             modifier = Modifier.size(Dimension.SIZE_18),
                         )
                         Text(
                             text = stringResource(R.string.action_search_transactions),
-                            style = Bsb.Font.button1,
-                            color = colors.primary2,
+                            style = Bsb.Font.BodyXS.Bold,
+                            color = Bsb.Color.Text.Brand500,
                         )
                     }
                 }
@@ -496,8 +495,8 @@ fun TransactionHistoryScreen(
                                                 R.string.error_failed_to_load_more,
                                                 message
                                             ),
-                                            style = Bsb.Font.caption1,
-                                            color = colors.gray700,
+                                            style = Bsb.Font.BodyXS.Regular,
+                                            color = Bsb.Color.Primitive.Neutral700,
                                         )
                                         Spacer(modifier = Modifier.height(Dimension.SIZE_8))
                                         BsbButton(
@@ -558,7 +557,7 @@ fun TransactionHistoryScreen(
 
         BsbSnackbarHost(
             hostState = exceed30DaysSnackbarHostState,
-            containerColor = colors.orange500,
+            containerColor = Bsb.Color.Primitive.Secondary500,
             contentColor = Color.White,
             showIcon = false,
             durationMs = null,

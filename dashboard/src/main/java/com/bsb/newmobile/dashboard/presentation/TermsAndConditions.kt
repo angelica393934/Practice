@@ -286,7 +286,7 @@ fun TermsAndConditionsScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(Bsb.Color.baseColor.gray50),
+                .background(Bsb.Color.BG.Light50),
     ) {
         BsbImage(
             imageResId = Bsb.Background.Onboarding,
@@ -321,15 +321,15 @@ fun TermsAndConditionsScreen(
                 Icon(
                     painter = painterResource(id = Bsb.Icon.sys.bsbLogoLong),
                     contentDescription = "Bank Sumsel Babel Logo",
-                    tint = Bsb.Color.baseColor.primary1,
+                    tint = Bsb.Color.Primitive.LegacyPrimary1,
                     modifier = Modifier.height(Dimension.SIZE_40),
                 )
                 Spacer(modifier = Modifier.height(Dimension.SIZE_8))
 
                 Text(
                     text = title,
-                    style = Bsb.Font.heading2,
-                    color = Bsb.Color.baseColor.primary1,
+                    style = Bsb.Font.BodyXL.Bold,
+                    color = Bsb.Color.Primitive.LegacyPrimary1,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -338,8 +338,8 @@ fun TermsAndConditionsScreen(
 
                 Text(
                     text = subtitle,
-                    style = Bsb.Font.text5,
-                    color = Bsb.Color.baseColor.primary1,
+                    style = Bsb.Font.BodyS.Medium,
+                    color = Bsb.Color.Primitive.LegacyPrimary1,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -353,8 +353,8 @@ fun TermsAndConditionsScreen(
                     ) {
                         Text(
                             text = section.title,
-                            style = Bsb.Font.heading3,
-                            color = Bsb.Color.baseColor.gray950,
+                            style = Bsb.Font.BodyM.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                             )
 
                         section.items.forEachIndexed { index, item ->

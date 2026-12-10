@@ -25,6 +25,7 @@ class OtherMenusViewModel @Inject constructor() :
             is OtherMenusIntent.ToggleSection -> sendEvent(OtherMenusEvent.SectionToggled(intent.section))
             is OtherMenusIntent.ClickMenuItem -> when (intent.item) {
                 OtherMenuItem.TRANSFER -> sendEffect(OtherMenusEffect.NavigateToTransfer)
+                OtherMenuItem.VIRTUAL_ACCOUNT -> sendEffect(OtherMenusEffect.NavigateToVirtualAccount)
                 else -> sendEffect(OtherMenusEffect.ShowComingSoon)
             }
             OtherMenusIntent.Back -> sendEffect(OtherMenusEffect.NavigateBack)

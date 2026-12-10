@@ -40,7 +40,7 @@ class HeaderInterceptor @Inject constructor(
 
     private fun mapHeaders(original: Request): Request {
         val path = original.url.encodedPath
-        val shouldUseMock = BuildConfig.USE_MOCK && (path !in NON_MOCK_PATHS)
+        val shouldUseMock = BuildConfig.USE_MOCK && !(NON_MOCK_PATHS.any { path.endsWith(it) })
         val requestBuilder = original.newBuilder()
 
         if (deviceId.isNotEmpty()) {
@@ -51,15 +51,11 @@ class HeaderInterceptor @Inject constructor(
         }
         requestBuilder.header(HeaderKeys.MOCK, shouldUseMock.toString())
 
-        val method = original.method
-        val isPost = method.equals("POST", ignoreCase = true)
-        val isPut = method.equals("PUT", ignoreCase = true)
+        val requiresSecurityHeaders = path.contains("/transfers") ||
+                path.contains("/devices/push-token") ||
+                path.contains("/auth/token/refresh")
 
-        val requiresSecurityHeaders = (isPost && path.contains("/v1/transfers")) ||
-            (isPut && path.contains("/v1/devices/push-token")) ||
-            (isPost && path.contains("/v1/auth/token/refresh"))
-
-        val requiresIdempotencyKey = isPost && path.contains("/v1/transfers")
+        val requiresIdempotencyKey = path.contains("/transfers")
 
         if (requiresIdempotencyKey) {
             requestBuilder.header(HeaderKeys.IDEMPOTENCY_KEY, UUID.randomUUID().toString())
@@ -77,20 +73,22 @@ class HeaderInterceptor @Inject constructor(
 
     companion object {
         private val NON_MOCK_PATHS = setOf(
-            "/v1/auth/sessions/anonymous",
-            "/v1/auth/activation/otp",
-            "/v1/auth/activation/verify",
-            "/v1/auth/otp/resend",
-            "/v1/auth/activation/credentials",
-            "/v1/auth/activation/mpin",
-            "/v1/auth/login",
-            "/v1/auth/login-pin",
-            "/v1/auth/biometric",
-            "/v1/auth/logout",
-            "/v1/auth/token/refresh",
-            "/v1/profile",
-            "/v1/notifications",
-            "/v1/devices/push-token",
+            "/auth/sessions/anonymous",
+            "/auth/activation/otp",
+            "/auth/activation/verify",
+            "/auth/otp/resend",
+            "/auth/activation/credentials",
+            "/auth/activation/mpin",
+            "/auth/login",
+            "/auth/login-pin",
+            "/auth/biometric",
+            "/auth/biometric/disable",
+            "/auth/logout",
+            "/auth/token/refresh",
+            "/profile",
+            "/notifications",
+            "/notifications/list",
+            "/devices/push-token",
         )
     }
 }

@@ -12,6 +12,8 @@ android {
 
 dependencies {
     coreUiModuleDeps(project)
+    // The reusable ACK screen (screen/ack) has its own ViewModel
+    implementation(libs.bundles.lifecycle)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 }

@@ -1,7 +1,7 @@
 package com.bsb.newmobile.shared.domain.usecase
 
 import com.bsb.newmobile.shared.domain.model.UserAccount
-import com.bsb.newmobile.shared.domain.repository.AccountRepository
+import com.bsb.newmobile.shared.domain.repository.SharedRepository
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -12,7 +12,7 @@ import org.junit.Test
 
 class GetAccountsUseCaseTest {
 
-    private val repository: AccountRepository = mockk()
+    private val repository: SharedRepository = mockk()
     private lateinit var useCase: GetAccountsUseCase
 
     private val mockAccounts = listOf(

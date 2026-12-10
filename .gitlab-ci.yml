@@ -1,0 +1,68 @@
+######################################## Config/Rules #########################################
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - when: never
+
+stages:
+  - check
+  - distribute
+
+variables:
+  LC_ALL: "en_US.UTF-8"
+  LANG: "en_US.UTF-8"
+  GIT_STRATEGY: fetch
+  GIT_DEPTH: 50
+  DISTRIBUTION_TARGET:
+    value: ""
+    options:
+      - ""
+      - "firebase"
+    description: "Select 'firebase' to run Firebase distribution. Leave empty to skip."
+
+default:
+  tags:
+    - df-shell-runner
+
+.default:
+  before_script:
+    # macOS system Ruby (2.6) can't run bundler 2.5.x (needs Ruby >= 3.0). Prefer rbenv, then Homebrew ruby (keg-only, not on PATH by default).
+    - if command -v rbenv >/dev/null; then eval "$(rbenv init - bash)"; fi
+    - export PATH="/opt/homebrew/opt/ruby@3.3/bin:/usr/local/opt/ruby@3.3/bin:$PATH"
+    - |
+      if ! ruby -e 'exit(RUBY_VERSION >= "3.0")'; then
+        BREW="$(command -v brew || ls /opt/homebrew/bin/brew /usr/local/bin/brew 2>/dev/null | head -1)"
+        [ -n "$BREW" ] || { echo "❌ Ruby >= 3.0 missing and Homebrew not found on runner"; exit 1; }
+        # runner may run under Rosetta; ARM Homebrew (/opt/homebrew) refuses x86_64 installs
+        case "$BREW" in /opt/homebrew/*) BREW="arch -arm64 $BREW" ;; esac
+        HOMEBREW_NO_AUTO_UPDATE=1 $BREW install ruby@3.3
+      fi
+    - ruby -v
+    - export GEM_HOME="$HOME/.gem/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')" PATH="$HOME/.gem/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')/bin:$PATH"
+    - gem install bundler -v "$(tail -1 Gemfile.lock | tr -d ' ')" --conservative --no-document
+    - bundle config set --local path vendor/bundle
+    - bundle install
+    - export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+    - '[ -d "$ANDROID_HOME" ] || { echo "❌ Android SDK not found at $ANDROID_HOME — set ANDROID_HOME as a CI variable"; exit 1; }'
+    - chmod a+rx ./scripts/*.sh
+  # Shell runner keeps the workspace between jobs; don't leave secrets on disk.
+  after_script:
+    - rm -rf env.properties app/google-services.json app/src/*/google-services.json keystore
+
+build_check:
+  stage: check
+  extends: .default
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    # env.properties, .jks and google-services.json are gitignored; pulled from GitLab Secure Files.
+    - ./scripts/secure_file.sh env.properties env.properties
+    - ./scripts/secure_file.sh bsb-android-dev.jks keystore/bsb-android-dev.jks
+    - ./scripts/secure_file.sh google-services-dev.json app/src/dev/google-services.json
+    - ./gradlew assembleDevDebug --warning-mode none
+
+include:
+  - local: '.gitlab/distribute.yml'

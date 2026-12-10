@@ -26,9 +26,9 @@ fun BsbStateView(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     buttonText: String? = null,
+    buttonVariant: BsbButtonVariant = BsbButtonVariant.SECONDARY,
     onButtonClick: (() -> Unit)? = null,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Column(
         modifier = modifier
@@ -46,8 +46,8 @@ fun BsbStateView(
 
         Text(
             text = title,
-            style = Bsb.Font.heading3,
-            color = colors.gray950,
+            style = Bsb.Font.BodyM.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
         )
 
@@ -55,8 +55,8 @@ fun BsbStateView(
             Spacer(modifier = Modifier.height(Dimension.SIZE_4))
             Text(
                 text = subtitle,
-                style = Bsb.Font.text4,
-                color = colors.gray400,
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral400,
                 textAlign = TextAlign.Center,
             )
         }
@@ -66,7 +66,7 @@ fun BsbStateView(
             BsbButton(
                 text = buttonText,
                 onClick = onButtonClick,
-                variant = BsbButtonVariant.SECONDARY,
+                variant = buttonVariant,
             )
         }
     }

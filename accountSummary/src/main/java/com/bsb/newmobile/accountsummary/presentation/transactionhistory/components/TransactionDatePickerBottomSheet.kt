@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import com.bsb.newmobile.accountsummary.R
 import com.bsb.newmobile.core.extensions.isNull
+import com.bsb.newmobile.core.utils.DAY_OF_WEEK_LABELS_INDONESIA
+import com.bsb.newmobile.core.utils.MONTH_NAMES_INDONESIA
 import com.bsb.newmobile.core.utils.safeClickable
 import com.bsb.newmobile.coreui.molecule.bottomsheet.BsbBottomSheet
 import com.bsb.newmobile.coreui.theme.Bsb
@@ -42,12 +44,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-private val MONTH_NAMES_INDONESIA = arrayOf(
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-)
 
-private val DAY_OF_WEEK_LABELS = listOf("Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +57,6 @@ fun TransactionDatePickerBottomSheet(
     maxDate: LocalDate = LocalDate.now(),
     onExceed30DaysChanged: (Boolean) -> Unit = {},
 ) {
-    val colors = Bsb.Color.baseColor
 
     val parsedInitialStart = remember(initialStartDate, maxDate) {
         initialStartDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.let {
@@ -131,28 +127,28 @@ fun TransactionDatePickerBottomSheet(
                 Column {
                     Text(
                         text = stringResource(R.string.label_start),
-                        style = if (selectedStart.isNull()) Bsb.Font.text3 else Bsb.Font.caption1,
-                        color = if (selectedStart.isNull()) colors.gray950 else colors.gray400,
+                        style = if (selectedStart.isNull()) Bsb.Font.BodyM.Bold else Bsb.Font.BodyXS.Regular,
+                        color = if (selectedStart.isNull()) Bsb.Color.Text.Neutral950 else Bsb.Color.Text.Neutral400,
                     )
                     Spacer(modifier = Modifier.height(Dimension.SIZE_2))
                     Text(
                         text = selectedStart?.let { "${it.dayOfMonth} ${MONTH_NAMES_INDONESIA[it.monthValue - 1]}" } ?: "-",
-                        style = Bsb.Font.heading2,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyXL.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                     )
                 }
 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = stringResource(R.string.label_end),
-                        style = if (selectedEnd.isNull()) Bsb.Font.text3 else Bsb.Font.caption1,
-                        color = colors.gray400,
+                        style = if (selectedEnd.isNull()) Bsb.Font.BodyM.Bold else Bsb.Font.BodyXS.Regular,
+                        color = Bsb.Color.Text.Neutral400,
                     )
                     Spacer(modifier = Modifier.height(Dimension.SIZE_2))
                     Text(
                         text = selectedEnd?.let { "${it.dayOfMonth} ${MONTH_NAMES_INDONESIA[it.monthValue - 1]}" } ?: "-",
-                        style = Bsb.Font.heading2,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyXL.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                     )
                 }
             }
@@ -174,14 +170,14 @@ fun TransactionDatePickerBottomSheet(
                 ) {
                     Text(
                         text = "${MONTH_NAMES_INDONESIA[currentYearMonth.monthValue - 1]} ${currentYearMonth.year}",
-                        style = Bsb.Font.text5,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyS.Medium,
+                        color = Bsb.Color.Text.Neutral950,
                     )
                     Icon(
                         painter = painterResource(id = Bsb.Icon.sys.arrowDropdown),
                         contentDescription = null,
                         modifier = Modifier.size(Dimension.SIZE_24),
-                        tint = colors.gray950,
+                        tint = Bsb.Color.Primitive.Neutral950,
                     )
                 }
 
@@ -190,7 +186,7 @@ fun TransactionDatePickerBottomSheet(
                         modifier = Modifier
                             .size(Dimension.SIZE_36)
                             .clip(CircleShape)
-                            .border(Dimension.SIZE_1, colors.gray200, CircleShape)
+                            .border(Dimension.SIZE_1, Bsb.Color.Border.Light200, CircleShape)
                             .safeClickable(
                                 role = Role.Button,
                                 onClick = { currentYearMonth = currentYearMonth.minusMonths(1) },
@@ -201,7 +197,7 @@ fun TransactionDatePickerBottomSheet(
                             painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_chevron_left),
                             contentDescription = "Previous Month",
                             modifier = Modifier.size(Dimension.SIZE_18),
-                            tint = colors.gray700,
+                            tint = Bsb.Color.Primitive.Neutral700,
                         )
                     }
 
@@ -213,7 +209,7 @@ fun TransactionDatePickerBottomSheet(
                             .clip(CircleShape)
                             .border(
                                 Dimension.SIZE_1,
-                                if (isNextMonthEnabled) colors.gray200 else colors.gray100,
+                                if (isNextMonthEnabled) Bsb.Color.Border.Light200 else Bsb.Color.Border.Light100,
                                 CircleShape
                             )
                             .safeClickable(
@@ -227,7 +223,7 @@ fun TransactionDatePickerBottomSheet(
                             painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_chevron_right),
                             contentDescription = "Next Month",
                             modifier = Modifier.size(Dimension.SIZE_18),
-                            tint = if (isNextMonthEnabled) colors.gray700 else colors.gray300,
+                            tint = if (isNextMonthEnabled) Bsb.Color.Primitive.Neutral700 else Bsb.Color.Primitive.Neutral300,
                         )
                     }
                 }
@@ -238,11 +234,11 @@ fun TransactionDatePickerBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceAround,
             ) {
-                DAY_OF_WEEK_LABELS.forEachIndexed { index, dayLabel ->
+                DAY_OF_WEEK_LABELS_INDONESIA.forEachIndexed { index, dayLabel ->
                     Text(
                         text = dayLabel,
-                        style = Bsb.Font.text5,
-                        color = if (index == 0) colors.red500 else colors.gray700,
+                        style = Bsb.Font.BodyS.Medium,
+                        color = if (index == 0) Bsb.Color.Text.Danger500 else Bsb.Color.Primitive.Neutral700,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f),
                     )
@@ -306,7 +302,6 @@ private fun CalendarMonthGrid(
     maxDate: LocalDate,
     onDateClick: (LocalDate) -> Unit,
 ) {
-    val colors = Bsb.Color.baseColor
     val firstDayOfMonth = yearMonth.atDay(1)
     val daysInMonth = yearMonth.lengthOfMonth()
 
@@ -392,7 +387,6 @@ private fun DayCell(
     onDateClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Box(
         modifier = modifier
@@ -414,7 +408,7 @@ private fun DayCell(
                             .fillMaxWidth(0.5f)
                             .height(Dimension.SIZE_36)
                             .align(Alignment.CenterEnd)
-                            .background(colors.primary7),
+                            .background(Bsb.Color.BG.Brand100),
                     )
                 }
                 isEnd -> {
@@ -424,7 +418,7 @@ private fun DayCell(
                             .fillMaxWidth(0.5f)
                             .height(Dimension.SIZE_36)
                             .align(Alignment.CenterStart)
-                            .background(colors.primary7),
+                            .background(Bsb.Color.BG.Brand100),
                     )
                 }
                 isInRange -> {
@@ -433,7 +427,7 @@ private fun DayCell(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(Dimension.SIZE_36)
-                            .background(colors.primary7),
+                            .background(Bsb.Color.BG.Brand100),
                     )
                 }
             }
@@ -444,22 +438,22 @@ private fun DayCell(
             Box(
                 modifier = Modifier
                     .size(Dimension.SIZE_36)
-                    .background(colors.primary2, CircleShape),
+                    .background(Bsb.Color.BG.Brand500, CircleShape),
             )
         }
 
         // Text
         val textColor = when {
             isStart || isEnd -> Color.White
-            isInRange -> colors.primary2
-            !day.isCurrentMonth || !isEnabled -> colors.gray300
-            isSunday -> colors.red500
-            else -> colors.gray950
+            isInRange -> Bsb.Color.Text.Brand500
+            !day.isCurrentMonth || !isEnabled -> Bsb.Color.Text.Neutral300
+            isSunday -> Bsb.Color.Text.Danger500
+            else -> Bsb.Color.Text.Neutral950
         }
 
         Text(
             text = day.date.dayOfMonth.toString(),
-            style = Bsb.Font.text6,
+            style = Bsb.Font.BodyS.Bold,
             color = textColor,
             textAlign = TextAlign.Center,
         )

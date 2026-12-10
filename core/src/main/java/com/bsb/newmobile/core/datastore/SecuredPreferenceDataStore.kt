@@ -13,4 +13,16 @@ interface SecuredPreferenceDataStore{
     suspend fun <T> save(key: EncryptedKey<T>, value: T)
     suspend fun remove(vararg keys: EncryptedKey<*>)
     suspend fun clear()
+
+    /**
+     * Reads and changes several keys as one write. No other write can land in between, so a
+     * value read in [block] still holds when the changes are saved.
+     */
+    suspend fun edit(block: SecuredEditor.() -> Unit)
+}
+
+interface SecuredEditor {
+    operator fun <T> get(key: EncryptedKey<T>): T?
+    operator fun <T> set(key: EncryptedKey<T>, value: T)
+    fun remove(vararg keys: EncryptedKey<*>)
 }

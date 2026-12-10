@@ -1,5 +1,6 @@
 package com.bsb.newmobile.authorization.domain.repository
 
+import com.bsb.newmobile.authorization.data.model.request.ResetCredentialsRequest
 import com.bsb.newmobile.authorization.domain.model.BiometricData
 import com.bsb.newmobile.authorization.domain.model.MpinData
 import com.bsb.newmobile.authorization.domain.model.OtpData
@@ -18,4 +19,5 @@ interface AuthorizationRepository : BaseRepository {
     ): BiometricData
 
     suspend fun disableBiometric(): BiometricData
+    suspend fun resetCredentials(request: ResetCredentialsRequest): Result<Unit>
 }

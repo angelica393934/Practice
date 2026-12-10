@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.nbs.feature.firebase)
     alias(libs.plugins.nbs.feature.serialization)
     alias(libs.plugins.nbs.feature.navigation)
+    alias(libs.plugins.nbs.feature.network)
     alias(libs.plugins.nbs.feature.unit.test)
     alias(libs.plugins.nbs.feature.android.test)
 }

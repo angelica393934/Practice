@@ -14,15 +14,14 @@ fun MessageDateHeader(
     dateLabel: String,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Text(
         text = dateLabel,
-        style = Bsb.Font.text6,
-        color = colors.gray300,
+        style = Bsb.Font.BodyS.Bold,
+        color = Bsb.Color.Text.Neutral300,
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.primary8)
+            .background(Bsb.Color.BG.Brand50)
             .padding(horizontal = Dimension.SIZE_24, vertical = Dimension.SIZE_15)
     )
 }

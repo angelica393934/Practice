@@ -122,6 +122,10 @@ class HomeDashboardViewModel internal constructor(
                         sendEffect(HomeDashboardEffect.NavigateToTransfer)
                     }
 
+                    HomeDashboardMenuItem.VIRTUAL_ACCOUNT -> {
+                        sendEffect(HomeDashboardEffect.NavigateToVirtualAccount)
+                    }
+
                     HomeDashboardMenuItem.LAINNYA -> {
                         sendEffect(HomeDashboardEffect.NavigateToOtherMenus)
                     }

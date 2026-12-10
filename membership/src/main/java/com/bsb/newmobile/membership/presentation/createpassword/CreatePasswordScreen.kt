@@ -126,19 +126,19 @@ fun CreatePasswordScreen(
         ) {
             Text(
                 text = stringResource(R.string.title_create_new_password),
-                style = Bsb.Font.heading3.copy(
+                style = Bsb.Font.BodyM.Bold.copy(
                     fontWeight = FontWeight.W800,
                     fontSize = TextSize.SIZE_16,
                 ),
-                color = Bsb.Color.baseColor.gray950,
+                color = Bsb.Color.Text.Neutral950,
             )
 
             Spacer(height = Dimension.SIZE_8)
 
             Text(
                 text = stringResource(R.string.message_create_password_subtitle),
-                style = Bsb.Font.text5,
-                color = Bsb.Color.baseColor.gray500,
+                style = Bsb.Font.BodyS.Medium,
+                color = Bsb.Color.Text.Others500,
             )
 
             Spacer(height = Dimension.SIZE_24)

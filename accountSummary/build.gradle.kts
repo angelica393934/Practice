@@ -21,7 +21,6 @@ dependencies {
     implementation(project(":coreNetwork"))
     implementation(project(":shared"))
     implementation(project(":transfer"))
-    implementation(libs.bundles.paging)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 }

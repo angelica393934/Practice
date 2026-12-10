@@ -1,6 +1,7 @@
 package com.bsb.newmobile.transfer.presentation.detail
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.bsb.newmobile.core.utils.parseYearMonthIndonesian
 import com.bsb.newmobile.coreui.atom.button.BsbButton
+import java.time.temporal.ChronoUnit
 import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
 import com.bsb.newmobile.coreui.atom.image.BsbInitialAvatar
 import com.bsb.newmobile.coreui.atom.loading.BsbCircularLoadingIndicator
@@ -40,14 +43,16 @@ import com.bsb.newmobile.coreui.theme.primitives.TextSize
 import com.bsb.newmobile.transfer.R
 import com.bsb.newmobile.transfer.domain.model.TransferAccountParty
 import com.bsb.newmobile.transfer.domain.model.TransferQuote
+import com.bsb.newmobile.transfer.presentation.detail.component.FormattedCurrencyText
 import com.bsb.newmobile.transfer.util.CurrencyFormatter
-import com.bsb.newmobile.coreui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransferConfirmationBottomSheet(
     quote: TransferQuote?,
-    isLoading: Boolean,
+    isScheduledTransfer: Boolean = false,
+    scheduledDate: ScheduledDate? = null,
+    isLoading: Boolean = false,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -65,6 +70,8 @@ fun TransferConfirmationBottomSheet(
     ) {
         TransferConfirmationContent(
             quote = quote,
+            isScheduledTransfer = isScheduledTransfer,
+            scheduledDate = scheduledDate,
             isLoading = isLoading,
             onConfirm = onConfirm,
         )
@@ -74,10 +81,11 @@ fun TransferConfirmationBottomSheet(
 @Composable
 private fun TransferConfirmationContent(
     quote: TransferQuote,
+    isScheduledTransfer: Boolean,
+    scheduledDate: ScheduledDate?,
     isLoading: Boolean,
     onConfirm: () -> Unit,
 ) {
-    val colors = Bsb.Color.baseColor
     val scrollState = rememberScrollState()
 
     Column(
@@ -85,23 +93,42 @@ private fun TransferConfirmationContent(
             .fillMaxWidth()
             .verticalScroll(scrollState, overscrollEffect = null)
     ) {
-        // Header Title
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(R.string.title_check_transaction_again),
-            style = Bsb.Font.heading2,
-            color = colors.gray950,
-            textAlign = TextAlign.Center,
-        )
+        if (isScheduledTransfer) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.title_check_scheduled_transfer),
+                style = Bsb.Font.BodyXL.Bold,
+                color = Bsb.Color.Text.Neutral950,
+                textAlign = TextAlign.Center,
+            )
 
-        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+            Spacer(modifier = Modifier.height(Dimension.SIZE_8))
 
-        // Card 1: Recipient Card
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.subtitle_check_scheduled_transfer),
+                style = Bsb.Font.BodyS.Regular,
+                color = Bsb.Color.Text.Neutral600,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.title_check_transaction_again),
+                style = Bsb.Font.BodyXL.Bold,
+                color = Bsb.Color.Text.Neutral950,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+
+        // Card 1: Penerima
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(Dimension.SIZE_16),
-            color = Color.White,
-            border = BorderStroke(Dimension.SIZE_1, colors.strokeGray),
+            color = Bsb.Color.Text.NeutralFff,
+            border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
         ) {
             Column(
                 modifier = Modifier
@@ -110,8 +137,8 @@ private fun TransferConfirmationContent(
             ) {
                 Text(
                     text = stringResource(R.string.label_recipient),
-                    style = Bsb.Font.text6,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyS.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -123,7 +150,7 @@ private fun TransferConfirmationContent(
                     BsbInitialAvatar(
                         name = quote.destination.name,
                         size = Dimension.SIZE_54,
-                        backgroundColor = colors.primary8,
+                        backgroundColor = Bsb.Color.BG.Brand50,
                     )
 
                     Spacer(modifier = Modifier.width(Dimension.SIZE_14))
@@ -131,20 +158,20 @@ private fun TransferConfirmationContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = quote.destination.name,
-                            style = Bsb.Font.text6,
-                            color = colors.gray950,
+                            style = Bsb.Font.BodyS.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                         )
                         Spacer(modifier = Modifier.height(Dimension.SIZE_1))
                         Text(
                             text = quote.destination.bankName.uppercase(),
-                            style = Bsb.Font.caption2,
-                            color = colors.gray400,
+                            style = Bsb.Font.BodyXS.Medium,
+                            color = Bsb.Color.Text.Neutral400,
                         )
                         Spacer(modifier = Modifier.height(Dimension.SIZE_1))
                         Text(
                             text = quote.destination.accountNumber,
-                            style = Bsb.Font.caption2,
-                            color = colors.gray400,
+                            style = Bsb.Font.BodyXS.Medium,
+                            color = Bsb.Color.Text.Neutral400,
                         )
                     }
                 }
@@ -166,9 +193,123 @@ private fun TransferConfirmationContent(
 
                     Text(
                         text = stringResource(R.string.message_ensure_recipient_correct),
-                        style = Bsb.Font.caption2,
-                        color = colors.orange500,
+                        style = Bsb.Font.BodyXS.Medium,
+                        color = Bsb.Color.Primitive.Secondary500,
                     )
+                }
+            }
+        }
+
+        // Card 2: Jadwal Transfer (if scheduled)
+        if (isScheduledTransfer) {
+            Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+
+            val isMonthly = scheduledDate?.frequency == ScheduledFrequency.MONTHLY
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(Dimension.SIZE_16),
+                color = Bsb.Color.Text.NeutralFff,
+                border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Dimension.SIZE_16)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_8),
+                    ) {
+                        Icon(
+                            painter = painterResource(id = Bsb.Icon.sys.date),
+                            contentDescription = null,
+                            tint = Bsb.Color.Icons.Brand500,
+                            modifier = Modifier.size(Dimension.SIZE_20),
+                        )
+
+                        Text(
+                            text = stringResource(R.string.label_transfer_schedule),
+                            style = Bsb.Font.BodyS.Bold,
+                            color = Bsb.Color.Text.Neutral950,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+
+                    DetailRow(
+                        label = stringResource(R.string.label_frequent),
+                        value = if (isMonthly) stringResource(R.string.label_every_month) else stringResource(R.string.label_once),
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+
+                    DetailRow(
+                        label = stringResource(R.string.label_transfer_date),
+                        value = if (isMonthly) {
+                            stringResource(R.string.format_scheduled_day_of_month, scheduledDate?.dayOfMonth ?: 1)
+                        } else {
+                            scheduledDate?.dateText.orEmpty().ifBlank { "-" }
+                        },
+                    )
+
+                    if (isMonthly) {
+                        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+
+                        val startTxt = scheduledDate?.startMonthText.orEmpty()
+                        val endTxt = scheduledDate?.endMonthText.orEmpty()
+
+                        DetailRow(
+                            label = stringResource(R.string.label_periode),
+                            value = if (startTxt.isNotBlank() && endTxt.isNotBlank()) "$startTxt–$endTxt" else "-",
+                        )
+
+                        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+
+                        val countText = scheduledDate?.rangeText?.substringAfter("(")?.substringBefore(")")?.ifBlank { null }
+                            ?: stringResource(R.string.format_transfer_times, 6)
+
+                        DetailRow(
+                            label = stringResource(R.string.label_number_of_transfers),
+                            value = countText,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+
+                    DetailRow(
+                        label = stringResource(R.string.label_process_time),
+                        value = stringResource(R.string.value_process_time),
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(Dimension.SIZE_12),
+                        color = Bsb.Color.State.Warning50,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Dimension.SIZE_12),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_8),
+                        ) {
+                            Icon(
+                                painter = painterResource(id = Bsb.Icon.sys.info),
+                                contentDescription = null,
+                                tint = Bsb.Color.Icons.Warning500,
+                                modifier = Modifier.size(Dimension.SIZE_18),
+                            )
+
+                            Text(
+                                text = stringResource(R.string.desc_balance_deducted_notice),
+                                style = Bsb.Font.BodyXS.Regular,
+                                color = Bsb.Color.Text.Neutral800,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -176,11 +317,13 @@ private fun TransferConfirmationContent(
         Spacer(modifier = Modifier.height(Dimension.SIZE_12))
 
         // Card 2: Transaction Detail Card
+        val isMonthly = isScheduledTransfer && scheduledDate?.frequency == ScheduledFrequency.MONTHLY
+
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(Dimension.SIZE_16),
-            color = Color.White,
-            border = BorderStroke(Dimension.SIZE_1, colors.strokeGray),
+            color = Bsb.Color.Text.NeutralFff,
+            border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
         ) {
             Column(
                 modifier = Modifier
@@ -189,8 +332,8 @@ private fun TransferConfirmationContent(
             ) {
                 Text(
                     text = stringResource(R.string.label_transaction_detail),
-                    style = Bsb.Font.text6,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyS.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_16))
@@ -202,19 +345,19 @@ private fun TransferConfirmationContent(
                 ) {
                     Text(
                         text = stringResource(R.string.label_transfer_service),
-                        style = Bsb.Font.text4,
-                        color = colors.gray400,
+                        style = Bsb.Font.BodyS.Regular,
+                        color = Bsb.Color.Text.Neutral600,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = quote.serviceLabel.ifBlank { stringResource(R.string.title_transfer_same_bank) },
-                        style = Bsb.Font.text5,
-                        color = colors.gray400,
+                        style = Bsb.Font.BodyS.Medium,
+                        color = Bsb.Color.Text.Neutral950,
                         textAlign = TextAlign.End,
                     )
                 }
 
-                Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+                Spacer(modifier = Modifier.height(Dimension.SIZE_12))
 
                 // Transfer Nominal
                 Row(
@@ -223,14 +366,14 @@ private fun TransferConfirmationContent(
                 ) {
                     Text(
                         text = stringResource(R.string.label_transfer_amount),
-                        style = Bsb.Font.text4,
-                        color = colors.gray400,
+                        style = Bsb.Font.BodyS.Regular,
+                        color = Bsb.Color.Text.Neutral600,
                         modifier = Modifier.weight(1f),
                     )
-                    FormattedCurrencyText(amount = quote.amount, color = colors.gray400)
+                    FormattedCurrencyText(amount = quote.amount, color = Bsb.Color.Text.Neutral950)
                 }
 
-                Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+                Spacer(modifier = Modifier.height(Dimension.SIZE_12))
 
                 // Transfer Fee
                 Row(
@@ -239,24 +382,24 @@ private fun TransferConfirmationContent(
                 ) {
                     Text(
                         text = stringResource(R.string.label_transfer_fee),
-                        style = Bsb.Font.text4,
-                        color = colors.gray400,
+                        style = Bsb.Font.BodyS.Regular,
+                        color = Bsb.Color.Text.Neutral600,
                         modifier = Modifier.weight(1f),
                     )
                     if (quote.fee > 0L) {
-                        FormattedCurrencyText(amount = quote.fee, color = colors.gray400)
+                        FormattedCurrencyText(amount = quote.fee, color = Bsb.Color.Text.Neutral950)
                     } else {
                         Text(
                             text = stringResource(R.string.label_free),
-                            style = Bsb.Font.text6,
-                            color = colors.gray400,
+                            style = Bsb.Font.BodyS.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                             textAlign = TextAlign.End,
                         )
                     }
                 }
 
                 HorizontalDivider(
-                    color = colors.gray100,
+                    color = Bsb.Color.Border.Light100,
                     thickness = Dimension.SIZE_1,
                     modifier = Modifier.padding(vertical = Dimension.SIZE_16)
                 )
@@ -268,57 +411,83 @@ private fun TransferConfirmationContent(
                 ) {
                     Text(
                         text = stringResource(R.string.label_total_transaction),
-                        style = Bsb.Font.heading3,
-                        color = colors.green700,
+                        style = Bsb.Font.BodyM.Bold,
+                        color = Bsb.Color.Primitive.Green700,
                         modifier = Modifier.weight(1f),
                     )
                     FormattedCurrencyText(
                         amount = quote.total,
                         isBold = true,
-                        color = colors.green700,
+                        color = Bsb.Color.Primitive.Green700,
                     )
+                }
+
+                if (isMonthly) {
+                    Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+
+                    val count = if (scheduledDate?.startMonthText != null && scheduledDate.endMonthText != null) {
+                        val startYM = scheduledDate.startMonthText.parseYearMonthIndonesian()
+                        val endYM = scheduledDate.endMonthText.parseYearMonthIndonesian()
+                        if (startYM != null && endYM != null) {
+                            (ChronoUnit.MONTHS.between(startYM, endYM) + 1).toInt()
+                        } else 1
+                    } else 1
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_total_during_period),
+                            style = Bsb.Font.BodyS.Regular,
+                            color = Bsb.Color.Text.Neutral600,
+                            modifier = Modifier.weight(1f),
+                        )
+                        FormattedCurrencyText(
+                            amount = quote.total * count,
+                            color = Bsb.Color.Text.Neutral600,
+                        )
+                    }
                 }
             }
         }
 
-        // Card 3: Info Card (if note is present)
-        if (quote.note.isNotBlank()) {
-            Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
 
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(Dimension.SIZE_16),
-                color = Color.White,
-                border = BorderStroke(Dimension.SIZE_1, colors.strokeGray),
+        // Card 4: Keterangan
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(Dimension.SIZE_16),
+            color = Bsb.Color.Text.NeutralFff,
+            border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Dimension.SIZE_16)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(Dimension.SIZE_16)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(id = CoreUiR.drawable.ic_document),
-                            contentDescription = null,
-                            tint = colors.gray950,
-                            modifier = Modifier.size(Dimension.SIZE_20),
-                        )
-                        Spacer(modifier = Modifier.width(Dimension.SIZE_8))
-                        Text(
-                            text = stringResource(R.string.label_notes),
-                            style = Bsb.Font.text6,
-                            color = colors.gray950,
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(Dimension.SIZE_8))
-
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(id = Bsb.Icon.sys.document),
+                        contentDescription = null,
+                        tint = Bsb.Color.Primitive.Neutral950,
+                        modifier = Modifier.size(Dimension.SIZE_20),
+                    )
+                    Spacer(modifier = Modifier.width(Dimension.SIZE_8))
                     Text(
-                        text = quote.note,
-                        style = Bsb.Font.text5,
-                        color = colors.gray900,
+                        text = stringResource(R.string.label_notes),
+                        style = Bsb.Font.BodyS.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                     )
                 }
+
+                Spacer(modifier = Modifier.height(Dimension.SIZE_8))
+
+                Text(
+                    text = quote.note.ifBlank { "-" },
+                    style = Bsb.Font.BodyS.Medium,
+                    color = Bsb.Color.Text.Neutral900,
+                )
             }
         }
 
@@ -328,8 +497,8 @@ private fun TransferConfirmationContent(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(Dimension.SIZE_16),
-            color = Color.White,
-            border = BorderStroke(Dimension.SIZE_1, colors.strokeGray),
+            color = Bsb.Color.Text.NeutralFff,
+            border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
         ) {
             Column(
                 modifier = Modifier
@@ -338,16 +507,16 @@ private fun TransferConfirmationContent(
             ) {
                 Text(
                     text = stringResource(R.string.label_source_account),
-                    style = Bsb.Font.text5,
-                    color = colors.gray400,
+                    style = Bsb.Font.BodyS.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_8))
 
                 Text(
                     text = quote.source.ownerName.uppercase(),
-                    style = Bsb.Font.text3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_4))
@@ -358,13 +527,13 @@ private fun TransferConfirmationContent(
                         quote.source.bankName.ifBlank { stringResource(R.string.bank_name_full) }.uppercase(),
                         quote.source.accountNumber
                     ),
-                    style = Bsb.Font.text4,
-                    color = colors.gray400,
+                    style = Bsb.Font.BodyS.Regular,
+                    color = Bsb.Color.Text.Neutral600,
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+        Spacer(modifier = Modifier.height(Dimension.SIZE_16))
 
         // Action Button
         if (isLoading) {
@@ -377,12 +546,12 @@ private fun TransferConfirmationContent(
                 BsbCircularLoadingIndicator()
             }
         } else {
+            val buttonText = if (isScheduledTransfer) stringResource(R.string.action_create_schedule) else stringResource(R.string.action_transfer)
             BsbButton(
-                text = stringResource(R.string.action_transfer),
+                text = buttonText,
                 variant = BsbButtonVariant.PRIMARY,
-                trailingIconRes = CoreUiR.drawable.ic_arrow_forward,
+                containerBrush = Bsb.Color.GradientButton.Primary,
                 onClick = onConfirm,
-                iconTint = Bsb.Color.baseColor.white,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimension.SIZE_50),
@@ -392,11 +561,36 @@ private fun TransferConfirmationContent(
 }
 
 @Composable
+private fun DetailRow(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = Bsb.Font.BodyS.Regular,
+            color = Bsb.Color.Text.Neutral600,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = Bsb.Font.BodyS.Bold,
+            color = Bsb.Color.Text.Neutral950,
+            textAlign = TextAlign.End,
+        )
+    }
+}
+
+@Composable
 private fun FormattedCurrencyText(
     amount: Long,
     modifier: Modifier = Modifier,
     isBold: Boolean = false,
-    color: Color = Bsb.Color.baseColor.gray700,
+    color: Color = Bsb.Color.Primitive.Neutral700,
 ) {
     val amountStr = "Rp${CurrencyFormatter.formatNumber(amount)}"
     Row(
@@ -405,12 +599,12 @@ private fun FormattedCurrencyText(
     ) {
         Text(
             text = amountStr,
-            style = if (isBold) Bsb.Font.heading3 else Bsb.Font.text5,
+            style = if (isBold) Bsb.Font.BodyM.Bold else Bsb.Font.BodyS.Medium,
             color = color,
         )
         Text(
             text = "00",
-            style = Bsb.Font.caption1.copy(
+            style = Bsb.Font.BodyXS.Regular.copy(
                 fontSize = TextSize.SIZE_8,
                 fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
             ),
@@ -426,7 +620,7 @@ private fun TransferConfirmationBottomSheetPreview() {
     val sampleQuote = TransferQuote(
         quoteId = "123",
         transferType = "BSB",
-        serviceLabel = "Transfer Sesama",
+        serviceLabel = "Transfer Online",
         executionLabel = "Segera",
         source = TransferAccountParty(
             accountNumber = "1987212345",
@@ -434,13 +628,13 @@ private fun TransferConfirmationBottomSheetPreview() {
             bankName = "BANK SUMSELBABEL",
         ),
         destination = TransferAccountParty(
-            name = "MUHAMMAD YAHYA",
-            bankName = "BANK SUMSELBABEL",
-            accountNumber = "1988877771",
+            name = "Muhammad Yahya",
+            bankName = "Bank BCA",
+            accountNumber = "7061234567",
         ),
         amount = 1_000_000L,
-        fee = 0L,
-        total = 1_000_000L,
+        fee = 6_500L,
+        total = 1_006_500L,
         note = "Patungan futsal malam minggu ini",
         expiresIn = 300,
     )
@@ -448,6 +642,12 @@ private fun TransferConfirmationBottomSheetPreview() {
         Column(modifier = Modifier.padding(Dimension.SIZE_24)) {
             TransferConfirmationContent(
                 quote = sampleQuote,
+                isScheduledTransfer = true,
+                scheduledDate = ScheduledDate(
+                    frequency = ScheduledFrequency.ONCE,
+                    dayOfMonth = 25,
+                    dateText = "Jumat, 25 Desember 2026",
+                ),
                 isLoading = false,
                 onConfirm = {},
             )

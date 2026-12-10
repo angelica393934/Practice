@@ -2,12 +2,11 @@ package com.bsb.newmobile.membership.data.repository
 
 import com.bsb.newmobile.authorization.storage.BiometricStorage
 import com.bsb.newmobile.authorization.storage.LoginPinStorage
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
 import com.bsb.newmobile.core.exceptions.ApiException
 import com.bsb.newmobile.corenetwork.model.ApiResponse
 import com.bsb.newmobile.corenetwork.model.isBiometricNotActivated
 import com.bsb.newmobile.corenetwork.model.isLoginPinNotActivated
-import com.bsb.newmobile.corenetwork.utils.TokenKeys
+import com.bsb.newmobile.corenetwork.session.SessionStore
 import com.bsb.newmobile.membership.data.mapper.toDomain
 import com.bsb.newmobile.membership.data.model.request.LoginRequest
 import com.bsb.newmobile.membership.data.model.response.LoginDataResponse
@@ -22,7 +21,7 @@ import javax.inject.Inject
 
 class MembershipRepositoryImpl @Inject constructor(
     override val remoteDataSource: MembershipRemoteDataSource,
-    private val securedPreferenceDataStore: SecuredPreferenceDataStore,
+    private val sessionStore: SessionStore,
     private val biometricStorage: BiometricStorage,
     private val loginPinStorage: LoginPinStorage,
     private val syncPushFcmTokenUseCase: SyncPushFcmTokenUseCase? = null,
@@ -33,7 +32,7 @@ class MembershipRepositoryImpl @Inject constructor(
             LoginRequest(method = "PASSWORD", userId = userId, password = password)
         )
         val loginData = response.data.toDomain()
-        saveTokens(loginData.accessToken, loginData.refreshToken)
+        sessionStore.saveLogin(loginData.accessToken, loginData.refreshToken)
         clearDisabledLoginSecurity(response.data)
         registerPushFcmToken()
         return loginData
@@ -44,7 +43,7 @@ class MembershipRepositoryImpl @Inject constructor(
             LoginRequest(method = "PIN", pin = pin)
         )
         val loginData = response.data.toDomain()
-        saveTokens(loginData.accessToken, loginData.refreshToken)
+        sessionStore.saveLogin(loginData.accessToken, loginData.refreshToken)
         clearDisabledLoginSecurity(response.data)
         registerPushFcmToken()
         return loginData
@@ -64,7 +63,7 @@ class MembershipRepositoryImpl @Inject constructor(
             )
         )
         val loginData = response.data.toDomain()
-        saveTokens(loginData.accessToken, loginData.refreshToken)
+        sessionStore.saveLogin(loginData.accessToken, loginData.refreshToken)
         clearDisabledLoginSecurity(response.data)
         registerPushFcmToken()
         return loginData
@@ -104,14 +103,5 @@ class MembershipRepositoryImpl @Inject constructor(
     private suspend fun clearDisabledLoginSecurity(response: LoginDataResponse?) {
         if (response?.biometricEnabled == false) biometricStorage.setBiometricActive(false)
         if (response?.loginPinEnabled == false) loginPinStorage.setLoginPinActive(false)
-    }
-
-    private suspend fun saveTokens(accessToken: String, refreshToken: String) {
-        if (accessToken.isNotEmpty()) {
-            securedPreferenceDataStore.save(TokenKeys.AUTH_TOKEN, accessToken)
-        }
-        if (refreshToken.isNotEmpty()) {
-            securedPreferenceDataStore.save(TokenKeys.REFRESH_TOKEN, refreshToken)
-        }
     }
 }

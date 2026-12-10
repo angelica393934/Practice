@@ -74,7 +74,7 @@ fun BsbAccordion(
     val surfaceModifier = modifier.fillMaxWidth()
     val shape = RoundedCornerShape(Dimension.SIZE_10)
     val border = if (variant == BsbAccordionVariant.Outlined) {
-        BorderStroke(Dimension.SIZE_1, Bsb.Color.baseColor.gray200)
+        BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light200)
     } else {
         null
     }
@@ -100,14 +100,14 @@ fun BsbAccordion(
             ) {
                 Text(
                     text = title,
-                    style = Bsb.Font.text6,
-                    color = Bsb.Color.baseColor.gray950,
+                    style = Bsb.Font.BodyS.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
                     painter = painterResource(id = R.drawable.ic_chevron_down),
                     contentDescription = if (isExpanded) "Collapse" else "Expand",
-                    tint = Bsb.Color.baseColor.gray950,
+                    tint = Bsb.Color.Primitive.Neutral950,
                     modifier = Modifier.rotate(rotationState)
                 )
             }
@@ -121,7 +121,7 @@ fun BsbAccordion(
                     if (variant == BsbAccordionVariant.Outlined) {
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = Dimension.SIZE_16),
-                            color = Bsb.Color.baseColor.gray200,
+                            color = Bsb.Color.Border.Light200,
                             thickness = Dimension.SIZE_1
                         )
                     }
@@ -155,8 +155,8 @@ fun BsbAccordionOutlinedPreview() {
             ) {
                 Text(
                     text = "Bank SumselBabel Mobile Merupakan Layanan Mobile Banking Dari PT Bank Pembangunan Daerah Sumatera Selatan Dan Bangka Belitung...",
-                    style = Bsb.Font.text4,
-                    color = Bsb.Color.baseColor.gray600
+                    style = Bsb.Font.BodyS.Regular,
+                    color = Bsb.Color.Text.Neutral600
                 )
             }
             Spacer(Modifier.padding(Dimension.SIZE_8))
@@ -167,8 +167,8 @@ fun BsbAccordionOutlinedPreview() {
             ) {
                 Text(
                     text = "Bank SumselBabel Mobile Merupakan Layanan Mobile Banking Dari PT Bank Pembangunan Daerah Sumatera Selatan Dan Bangka Belitung...",
-                    style = Bsb.Font.text4,
-                    color = Bsb.Color.baseColor.gray600
+                    style = Bsb.Font.BodyS.Regular,
+                    color = Bsb.Color.Text.Neutral600
                 )
             }
         }

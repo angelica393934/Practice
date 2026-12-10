@@ -1,7 +1,7 @@
 package com.bsb.newmobile.shared.domain.usecase
 
 import com.bsb.newmobile.shared.domain.model.SetPrimaryAccountResult
-import com.bsb.newmobile.shared.domain.repository.AccountRepository
+import com.bsb.newmobile.shared.domain.repository.SharedRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -14,7 +14,7 @@ import org.junit.Test
 
 class SetPrimaryAccountUseCaseTest {
 
-    private val repository: AccountRepository = mockk()
+    private val repository: SharedRepository = mockk()
     private lateinit var useCase: SetPrimaryAccountUseCase
 
     @Before
@@ -25,19 +25,19 @@ class SetPrimaryAccountUseCaseTest {
     @Test
     fun `when invoke called with accountNumber then delegates to repository and returns its result`() =
         runTest {
-        val targetAccountNumber = "1988877165"
+            val targetAccountNumber = "1988877165"
             val expected =
                 SetPrimaryAccountResult(accountNumber = targetAccountNumber, isPrimary = true)
             coEvery { repository.setPrimaryAccount(targetAccountNumber) } returns Result.success(
                 expected
             )
 
-        val result = useCase(targetAccountNumber)
+            val result = useCase(targetAccountNumber)
 
-        assertTrue(result.isSuccess)
+            assertTrue(result.isSuccess)
             assertEquals(expected, result.getOrNull())
             coVerify(exactly = 1) { repository.setPrimaryAccount(targetAccountNumber) }
-    }
+        }
 
     @Test
     fun `when repository fails then returns failure`() = runTest {

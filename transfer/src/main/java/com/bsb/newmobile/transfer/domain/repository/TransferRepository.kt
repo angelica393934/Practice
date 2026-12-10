@@ -1,9 +1,11 @@
 package com.bsb.newmobile.transfer.domain.repository
 
 import com.bsb.newmobile.core.base.BaseRepository
+import com.bsb.newmobile.shared.domain.strategy.OtpSession
 import com.bsb.newmobile.transfer.domain.model.Bank
 import com.bsb.newmobile.transfer.domain.model.RecipientInquiry
 import com.bsb.newmobile.transfer.domain.model.TempRecipient
+import com.bsb.newmobile.transfer.domain.model.TransferService
 import com.bsb.newmobile.transfer.domain.model.TransferQuote
 import com.bsb.newmobile.transfer.domain.model.TransferReceipt
 import com.bsb.newmobile.transfer.domain.model.TransferRecipient
@@ -22,6 +24,8 @@ interface TransferRepository : BaseRepository {
     suspend fun inquireRecipient(bankCode: String, accountNumber: String): RecipientInquiry
 
     suspend fun getBanks(): List<Bank>
+
+    suspend fun getTransferServices(transferType: String, bankCode: String): Result<List<TransferService>>
 
     suspend fun quoteTransfer(
         transferType: String,
@@ -46,4 +50,10 @@ interface TransferRepository : BaseRepository {
     suspend fun getTempRecipient(): TempRecipient?
 
     suspend fun clearTempRecipient()
+
+    suspend fun requestTransferOtp(quoteId: String): OtpSession
+
+    suspend fun verifyTransferOtp(quoteId: String, otpRef: String, otp: String)
+
+    suspend fun resendTransferOtp(quoteId: String, otpRef: String): OtpSession
 }

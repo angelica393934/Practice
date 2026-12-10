@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.bsb.newmobile.coreui.theme.tokens.BsbRadius
 
 @Composable
 fun BsbTheme(
@@ -47,4 +48,8 @@ object Bsb {
     val Background: BaseBsbBackground
         @Composable
         get() = LocalBsbBackground.current
+
+    /** Corner radius tokens from Figma, e.g. `RoundedCornerShape(Bsb.Radius.Medium)`. */
+    val Radius: BsbRadius
+        get() = BsbRadius
 }

@@ -2,7 +2,7 @@ package com.bsb.newmobile.shared.domain.usecase
 
 import com.bsb.newmobile.shared.data.model.request.PushFcmTokenRequest
 import com.bsb.newmobile.shared.domain.model.PushFcmToken
-import com.bsb.newmobile.shared.domain.repository.DeviceRepository
+import com.bsb.newmobile.shared.domain.repository.SharedRepository
 import javax.inject.Inject
 
 interface UpdatePushFcmTokenUseCase {
@@ -15,7 +15,7 @@ interface UpdatePushFcmTokenUseCase {
 }
 
 class UpdatePushFcmTokenUseCaseImpl @Inject constructor(
-    private val repository: DeviceRepository,
+    private val repository: SharedRepository,
 ) : UpdatePushFcmTokenUseCase {
 
     override suspend fun invoke(request: PushFcmTokenRequest): Result<PushFcmToken> =
@@ -31,4 +31,3 @@ class UpdatePushFcmTokenUseCaseImpl @Inject constructor(
 
 typealias PushFcmTokenUseCase = UpdatePushFcmTokenUseCase
 typealias PushFcmTokenUseCaseImpl = UpdatePushFcmTokenUseCaseImpl
-

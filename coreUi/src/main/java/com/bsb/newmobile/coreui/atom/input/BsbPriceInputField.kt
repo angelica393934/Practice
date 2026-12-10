@@ -95,7 +95,7 @@ fun BsbPriceInputField(
     emphasizeLabel: Boolean = false,
     allowEmoji: Boolean = false,
     maxDigits: Int = 15,
-    underlineColor: Color = Bsb.Color.baseColor.gray200,
+    underlineColor: Color = Bsb.Color.Border.Light200,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     minimumErrorMessage: String = stringResource(R.string.minimum_transfer) + " " +
             stringResource(
@@ -108,7 +108,6 @@ fun BsbPriceInputField(
                 formatRupiahNumber((maximumAmount ?: 50_000_000L).toString())
             )
 ) {
-    val colors = Bsb.Color.baseColor
     val digits = (if (allowEmoji) value else value.removeEmoji()).filter { it in '0'..'9' }
     val amount = digits.toLongOrNull()
     val minimumError = validateMinimum && digits.isNotEmpty() &&
@@ -130,8 +129,8 @@ fun BsbPriceInputField(
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = label,
-            style = if (emphasizeLabel) Bsb.Font.text6 else Bsb.Font.text1,
-            color = if (enabled) colors.gray950 else colors.gray300
+            style = if (emphasizeLabel) Bsb.Font.BodyS.Bold else Bsb.Font.BodyM.Regular,
+            color = if (enabled) Bsb.Color.Text.Neutral950 else Bsb.Color.Text.Neutral300
         )
 
         Row(
@@ -155,17 +154,18 @@ fun BsbPriceInputField(
                 modifier = Modifier.weight(1f),
                 enabled = enabled,
                 singleLine = true,
-                textStyle = Bsb.Font.heading1.copy(
-                    color = if (enabled) colors.gray950 else colors.gray300
+                textStyle = Bsb.Font.Heading6.Bold.copy(
+                    color = if (enabled) Bsb.Color.Text.Neutral950 else Bsb.Color.Text.Neutral300
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 keyboardActions = keyboardActions,
                 visualTransformation = rupiahTransformation,
-                cursorBrush = SolidColor(colors.primary2),
+                cursorBrush = SolidColor(Bsb.Color.Text.Brand500),
                 decorationBox = { innerTextField ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (digits.isEmpty()) {
-                            val placeholderText = remember(enabled, colors, rupiahPrefix) {
+                            val placeholderColor = Bsb.Color.Text.Neutral300
+                            val placeholderText = remember(enabled, placeholderColor, rupiahPrefix) {
                                 buildAnnotatedString {
                                     withStyle(
                                         SpanStyle(
@@ -174,14 +174,14 @@ fun BsbPriceInputField(
                                     ) {
                                         append(rupiahPrefix)
                                     }
-                                    withStyle(SpanStyle(color = colors.gray300)) {
+                                    withStyle(SpanStyle(color = placeholderColor)) {
                                         append("0")
                                     }
                                 }
                             }
                             Text(
                                 text = placeholderText,
-                                style = Bsb.Font.heading1,
+                                style = Bsb.Font.Heading6.Bold,
                             )
                         }
                         innerTextField()
@@ -200,7 +200,7 @@ fun BsbPriceInputField(
                         painter = painterResource(id = R.drawable.ic_clear),
                         contentDescription = "Hapus nominal transfer",
                         modifier = Modifier.size(Dimension.SIZE_20),
-                        tint = if (enabled) Color.Unspecified else colors.gray300
+                        tint = if (enabled) Color.Unspecified else Bsb.Color.Primitive.Neutral300
                     )
                 }
             }
@@ -210,14 +210,14 @@ fun BsbPriceInputField(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(Dimension.SIZE_2)
-                .background(if (showError) colors.red500 else underlineColor)
+                .background(if (showError) Bsb.Color.Icons.Danger500 else underlineColor)
         )
 
         if (showError && !supportingText.isNullOrEmpty()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(colors.red50)
+                    .background(Bsb.Color.State.Danger50)
                     .padding(horizontal = Dimension.SIZE_12, vertical = Dimension.SIZE_8),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_8)
@@ -226,12 +226,12 @@ fun BsbPriceInputField(
                     painter = painterResource(R.drawable.ic_info),
                     contentDescription = null,
                     modifier = Modifier.size(Dimension.SIZE_16),
-                    tint = colors.red500
+                    tint = Bsb.Color.Icons.Danger500
                 )
                 Text(
                     text = supportingText,
-                    style = Bsb.Font.caption1,
-                    color = colors.red500
+                    style = Bsb.Font.BodyXS.Regular,
+                    color = Bsb.Color.Text.Danger500
                 )
             }
         }

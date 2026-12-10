@@ -52,7 +52,6 @@ fun RecipientDetailBottomSheet(
     aliasErrorMessage: String? = null,
 ) {
     if (inquiry == null) return
-    val colors = Bsb.Color.baseColor
     var isBlankAliasError by remember { mutableStateOf(false) }
 
     val effectiveErrorMessage = when {
@@ -86,8 +85,8 @@ fun RecipientDetailBottomSheet(
     ) {
         Text(
             text = stringResource(R.string.title_account_detail),
-            style = Bsb.Font.heading2,
-            color = colors.gray950,
+            style = Bsb.Font.BodyXL.Bold,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -98,7 +97,7 @@ fun RecipientDetailBottomSheet(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(Dimension.SIZE_16),
             color = Color.White,
-            border = BorderStroke(Dimension.SIZE_1, colors.gray200),
+            border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light200),
         ) {
             Column(
                 modifier = Modifier
@@ -107,8 +106,8 @@ fun RecipientDetailBottomSheet(
             ) {
                 Text(
                     text = stringResource(R.string.label_recipient),
-                    style = Bsb.Font.text6,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyS.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -120,7 +119,7 @@ fun RecipientDetailBottomSheet(
                     BsbInitialAvatar(
                         name = inquiry.name,
                         size = Dimension.SIZE_54,
-                        backgroundColor = colors.primary8,
+                        backgroundColor = Bsb.Color.BG.Brand50,
                     )
 
                     Spacer(modifier = Modifier.width(Dimension.SIZE_12))
@@ -128,20 +127,20 @@ fun RecipientDetailBottomSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = inquiry.name,
-                            style = Bsb.Font.text6,
-                            color = colors.gray950,
+                            style = Bsb.Font.BodyS.Bold,
+                            color = Bsb.Color.Text.Neutral950,
                         )
                         Spacer(modifier = Modifier.height(Dimension.SIZE_1))
                         Text(
                             text = inquiry.bankName.uppercase(),
-                            style = Bsb.Font.caption2,
-                            color = colors.gray400,
+                            style = Bsb.Font.BodyXS.Medium,
+                            color = Bsb.Color.Text.Neutral400,
                         )
                         Spacer(modifier = Modifier.height(Dimension.SIZE_1))
                         Text(
                             text = inquiry.accountNumber,
-                            style = Bsb.Font.caption2,
-                            color = colors.gray400,
+                            style = Bsb.Font.BodyXS.Medium,
+                            color = Bsb.Color.Text.Neutral400,
                         )
                     }
                 }
@@ -163,8 +162,8 @@ fun RecipientDetailBottomSheet(
 
                     Text(
                         text = stringResource(R.string.message_ensure_recipient_correct),
-                        style = Bsb.Font.caption2,
-                        color = colors.orange500,
+                        style = Bsb.Font.BodyXS.Medium,
+                        color = Bsb.Color.Primitive.Secondary500,
                     )
                 }
             }
@@ -179,14 +178,14 @@ fun RecipientDetailBottomSheet(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.label_save_recipient),
-                    style = Bsb.Font.text3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
                 if (inquiry.isSaved) {
                     Text(
                         text = stringResource(R.string.label_saved_account_exist),
-                        style = Bsb.Font.caption1,
-                        color = colors.orange400,
+                        style = Bsb.Font.BodyXS.Regular,
+                        color = Bsb.Color.Primitive.Secondary400,
                     )
                 }
             }
@@ -209,8 +208,8 @@ fun RecipientDetailBottomSheet(
 
             Text(
                 text = stringResource(R.string.label_alias_name),
-                style = Bsb.Font.text3,
-                color = colors.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
             )
 
             Spacer(modifier = Modifier.height(Dimension.SIZE_8))
@@ -238,7 +237,7 @@ fun RecipientDetailBottomSheet(
                     Icon(
                         painter = painterResource(id = CoreUiR.drawable.ic_person),
                         contentDescription = null,
-                        tint = if (isAliasError) colors.red500 else colors.gray300,
+                        tint = if (isAliasError) Bsb.Color.Icons.Danger500 else Bsb.Color.Primitive.Neutral300,
                         modifier = Modifier.size(Dimension.SIZE_20),
                     )
                 },

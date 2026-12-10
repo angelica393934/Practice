@@ -27,7 +27,7 @@ fun TransactionDateHeaderShimmer(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(Bsb.Color.baseColor.primary8)
+            .background(Bsb.Color.BG.Brand50)
             .padding(horizontal = Dimension.SIZE_24, vertical = Dimension.SIZE_12),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -57,7 +57,7 @@ fun TransactionItemShimmer(
         HorizontalDivider(
             modifier = Modifier.padding(horizontal = Dimension.SIZE_24),
             thickness = Dimension.SIZE_1,
-            color = Bsb.Color.baseColor.gray100,
+            color = Bsb.Color.Border.Light100,
         )
     }
 }

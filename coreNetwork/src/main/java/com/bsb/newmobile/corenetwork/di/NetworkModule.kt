@@ -1,7 +1,6 @@
 package com.bsb.newmobile.corenetwork.di
 
 import android.content.Context
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
 import com.bsb.newmobile.core.utils.ContextProvider
 import com.bsb.newmobile.corenetwork.BuildConfig
 import com.bsb.newmobile.corenetwork.core.OkHttpClientFactory
@@ -14,13 +13,14 @@ import com.bsb.newmobile.corenetwork.interceptor.ConnectivityInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.DynamicPinningInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.HeaderInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.NonJsonResponseInterceptor
-import com.bsb.newmobile.corenetwork.interceptor.ResponseInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.SessionInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.TokenRefreshInterceptor
 import com.bsb.newmobile.corenetwork.session.AnonymousTokenApiClient
 import com.bsb.newmobile.corenetwork.session.AnonymousTokenGenerator
 import com.bsb.newmobile.corenetwork.session.AnonymousTokenGeneratorImpl
 import com.bsb.newmobile.corenetwork.session.RefreshTokenApiClient
+import com.bsb.newmobile.corenetwork.session.SessionStore
+import com.bsb.newmobile.corenetwork.session.SessionStoreImpl
 import com.bsb.newmobile.corenetwork.session.TokenRefresher
 import com.bsb.newmobile.corenetwork.session.TokenRefresherImpl
 import com.chuckerteam.chucker.api.ChuckerCollector
@@ -50,7 +50,6 @@ object NetworkModule {
         nonJsonResponseInterceptor: NonJsonResponseInterceptor,
         headerInterceptor: HeaderInterceptor,
         sessionInterceptor: SessionInterceptor,
-        responseInterceptor: ResponseInterceptor,
         tokenRefreshInterceptor: TokenRefreshInterceptor,
         chuckerInterceptor: ChuckerInterceptor,
         dynamicPinningInterceptor: DynamicPinningInterceptor,
@@ -61,7 +60,6 @@ object NetworkModule {
             add(nonJsonResponseInterceptor)
             add(headerInterceptor)
             add(sessionInterceptor)
-            add(responseInterceptor)
             add(tokenRefreshInterceptor)
             if (BuildConfig.DEBUG) {
                 add(chuckerInterceptor)
@@ -148,9 +146,12 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideSessionInterceptor(
-        securedPreferenceDataStore: SecuredPreferenceDataStore,
+        sessionStore: SessionStore,
         tokenRefresher: TokenRefresher,
-    ): SessionInterceptor = SessionInterceptor(securedPreferenceDataStore, tokenRefresher)
+    ): SessionInterceptor = SessionInterceptor(sessionStore, tokenRefresher)
+
+    @Provides
+    fun provideSessionStore(implementation: SessionStoreImpl): SessionStore = implementation
 
     @Provides
     fun providesChuckerInterceptor(@ApplicationContext context: Context): ChuckerInterceptor =

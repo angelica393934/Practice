@@ -134,8 +134,8 @@ fun BankItemRow(
 
         Text(
             text = bank.bankName,
-            style = Bsb.Font.text2,
-            color = if (bank.enabled) Bsb.Color.baseColor.gray950 else Bsb.Color.baseColor.gray400,
+            style = Bsb.Font.BodyM.Medium,
+            color = if (bank.enabled) Bsb.Color.Text.Neutral950 else Bsb.Color.Text.Neutral400,
             modifier = Modifier.weight(1f),
         )
     }
@@ -167,7 +167,7 @@ private fun ChooseBankBottomSheetContent(
                 modifier = Modifier
                     .size(width = Dimension.SIZE_48, height = Dimension.SIZE_4)
                     .clip(RoundedCornerShape(Dimension.SIZE_100))
-                    .background(Bsb.Color.baseColor.gray400),
+                    .background(Bsb.Color.Border.Light400),
             )
 
             Box(
@@ -205,7 +205,7 @@ private fun ChooseBankBottomSheetContent(
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
                     contentDescription = stringResource(R.string.hint_search),
-                    tint = Bsb.Color.baseColor.gray400,
+                    tint = Bsb.Color.Icons.Neutral400,
                     modifier = Modifier.size(Dimension.SIZE_20),
                 )
             },
@@ -242,8 +242,8 @@ private fun ChooseBankBottomSheetContent(
                         item {
                             Text(
                                 text = stringResource(R.string.label_same_bank),
-                                style = Bsb.Font.text3,
-                                color = Bsb.Color.baseColor.gray950,
+                                style = Bsb.Font.BodyM.Bold,
+                                color = Bsb.Color.Text.Neutral950,
                                 modifier = Modifier.padding(bottom = Dimension.SIZE_12),
                             )
                         }
@@ -262,8 +262,8 @@ private fun ChooseBankBottomSheetContent(
                         item {
                             Text(
                                 text = stringResource(R.string.section_other_banks),
-                                style = Bsb.Font.text3,
-                                color = Bsb.Color.baseColor.gray950,
+                                style = Bsb.Font.BodyM.Bold,
+                                color = Bsb.Color.Text.Neutral950,
                                 modifier = Modifier.padding(bottom = Dimension.SIZE_12),
                             )
                         }

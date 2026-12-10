@@ -80,7 +80,6 @@ fun ChooseBankScreen(
     onIntent: (ChooseBankIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     CommonUtils.TransparentStatusBarEffect()
 
@@ -107,7 +106,7 @@ fun ChooseBankScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(Dimension.SIZE_20),
                 color = Color.White,
-                border = BorderStroke(Dimension.SIZE_1, colors.strokeGray),
+                border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
             ) {
                 Column(
                     modifier = Modifier
@@ -116,8 +115,8 @@ fun ChooseBankScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.label_same_bank),
-                        style = Bsb.Font.text6,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyS.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                     )
 
                     Spacer(modifier = Modifier.height(Dimension.SIZE_16))
@@ -150,7 +149,6 @@ private fun ChooseBankItemRow(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     Row(
         modifier = modifier
@@ -162,7 +160,7 @@ private fun ChooseBankItemRow(
         Box(
             modifier = Modifier
                 .size(Dimension.SIZE_50)
-                .background(colors.gray50, CircleShape),
+                .background(Bsb.Color.BG.Light50, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Image(
@@ -177,21 +175,21 @@ private fun ChooseBankItemRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = bank.bankName,
-                style = Bsb.Font.text5,
-                color = colors.gray950,
+                style = Bsb.Font.BodyS.Medium,
+                color = Bsb.Color.Text.Neutral950,
             )
             Spacer(modifier = Modifier.height(Dimension.SIZE_4))
             Text(
                 text = stringResource(R.string.label_free_transfer_fee),
-                style = Bsb.Font.text7,
-                color = colors.green600,
+                style = Bsb.Font.BodyXXS.Medium,
+                color = Bsb.Color.Text.Success600,
             )
         }
 
         Icon(
             painter = painterResource(id = CoreUiR.drawable.ic_chevron_right_small),
             contentDescription = null,
-            tint = colors.primary2,
+            tint = Bsb.Color.Icons.Brand500,
             modifier = Modifier.size(Dimension.SIZE_20),
         )
     }

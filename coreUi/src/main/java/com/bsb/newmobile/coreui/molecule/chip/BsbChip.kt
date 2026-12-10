@@ -26,18 +26,17 @@ fun BsbChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
     val shape = RoundedCornerShape(Dimension.SIZE_100)
 
     Box(
         modifier = modifier
             .clip(shape)
-            .background(if (selected) colors.primary2 else colors.white)
+            .background(if (selected) Bsb.Color.BG.Brand500 else Bsb.Color.BG.LightFff)
             .then(
                 if (selected) {
                     Modifier
                 } else {
-                    Modifier.border(Dimension.SIZE_1, colors.sparklingSilver, shape)
+                    Modifier.border(Dimension.SIZE_1, Bsb.Color.Primitive.LegacySparklingSilver, shape)
                 },
             )
             .safeClickable(
@@ -49,8 +48,8 @@ fun BsbChip(
     ) {
         Text(
             text = text,
-            style = Bsb.Font.button1,
-            color = if (selected) colors.white else colors.neutralDarkGray,
+            style = Bsb.Font.BodyXS.Bold,
+            color = if (selected) Bsb.Color.Text.NeutralFff else Bsb.Color.Primitive.LegacyGray4D,
         )
     }
 }

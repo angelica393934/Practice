@@ -41,11 +41,10 @@ fun BsbCheckbox(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     text: String? = null,
-    textStyle: TextStyle = Bsb.Font.button1,
+    textStyle: TextStyle = Bsb.Font.BodyXS.Bold,
     enabled: Boolean = true,
     verticalAlignment: Alignment.Vertical = Alignment.Top,
 ) {
-    val colors = Bsb.Color.baseColor
     val shape = RoundedCornerShape(Dimension.SIZE_6)
 
     Row(
@@ -65,10 +64,10 @@ fun BsbCheckbox(
             modifier = Modifier
                 .size(Dimension.SIZE_20)
                 .clip(shape)
-                .background(if (checked) colors.orange300 else Color.Transparent)
+                .background(if (checked) Bsb.Color.Primitive.Secondary300 else Color.Transparent)
                 .border(
                     width = 1.5.dp,
-                    color = if (checked) colors.orange500 else colors.gray400,
+                    color = if (checked) Bsb.Color.Border.Secondary500 else Bsb.Color.Border.Light400,
                     shape = shape
                 ),
             contentAlignment = Alignment.Center
@@ -78,7 +77,7 @@ fun BsbCheckbox(
                     painter = painterResource(id = R.drawable.ic_check),
                     contentDescription = null,
                     modifier = Modifier.size(Dimension.SIZE_14),
-                    tint = colors.white
+                    tint = Bsb.Color.Icons.NeutralFff
                 )
             }
         }
@@ -89,7 +88,7 @@ fun BsbCheckbox(
             Text(
                 text = text,
                 style = textStyle,
-                color = if (checked) colors.gray900 else colors.gray400,
+                color = if (checked) Bsb.Color.Text.Neutral900 else Bsb.Color.Text.Neutral400,
                 modifier = Modifier.weight(1f, fill = false)
             )
         }

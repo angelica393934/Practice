@@ -1,6 +1,7 @@
 package com.bsb.newmobile.core.datastore
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -33,7 +34,9 @@ class SecuredPreferenceDataStoreImpl @Inject constructor(
 
     // ─── Synchronous reads ────────────────────────────────────────────────
     // Use when the latest in-memory value is needed immediately.
-    // Does not wait for DataStore to emit its first value.
+    // Does not wait for DataStore to emit its first value, so it reads null on a cold start
+    // until the first load, and it may briefly miss a write that just returned.
+    // Use get() for anything that decides on the stored value.
 
     /**
      * Retrieves and decrypts the latest value currently available in memory.
@@ -72,7 +75,8 @@ class SecuredPreferenceDataStoreImpl @Inject constructor(
     override fun <T> getEager(key: EncryptedKey<T>, default: T): T = getEager(key) ?: default
 
     // ─── One-shot reads ───────────────────────────────────────────────────
-    // Use inside a coroutine when the current persisted value is needed once.
+    // Use inside a coroutine when the current persisted value is needed once. Waits for the
+    // first load from disk and always sees a write that has returned.
 
     /**
      * Retrieves and decrypts the current value as a one-shot read.
@@ -89,11 +93,11 @@ class SecuredPreferenceDataStoreImpl @Inject constructor(
      * `"Bearer token_xyz"` when stored, or `null` when not set.
      */
     override suspend fun <T> get(key: EncryptedKey<T>): T? =
-        preferencesState.map { prefs ->
-            prefs[key.preferenceKey]?.let {
-                encryptor.decrypt(it, key.serializer)
-            }
-        }.first()
+        // Reads DataStore itself, not the in-memory copy: that copy is empty until the first load
+        // on a cold start and updates only after a write returns
+        dataStore.data.catchDataStoreExceptions().first()[key.preferenceKey]?.let {
+            encryptor.decrypt(it, key.serializer)
+        }
 
     /**
      * Retrieves and decrypts the current value as a one-shot read.
@@ -223,6 +227,35 @@ class SecuredPreferenceDataStoreImpl @Inject constructor(
     override suspend fun clear() {
         safeDataStoreWrite {
             dataStore.edit { it.clear() }
+        }
+    }
+
+    /**
+     * Reads and changes several keys in one DataStore transaction.
+     *
+     * Example:
+     * ```kotlin
+     * securedPreferenceDataStore.edit {
+     *     if (this[SecuredKeys.REFRESH_TOKEN] == expected) this[SecuredKeys.AUTH_TOKEN] = token
+     * }
+     * ```
+     */
+    override suspend fun edit(block: SecuredEditor.() -> Unit) {
+        safeDataStoreWrite {
+            dataStore.edit { prefs -> Editor(prefs).block() }
+        }
+    }
+
+    private inner class Editor(private val prefs: MutablePreferences) : SecuredEditor {
+        override fun <T> get(key: EncryptedKey<T>): T? =
+            prefs[key.preferenceKey]?.let { encryptor.decrypt(it, key.serializer) }
+
+        override fun <T> set(key: EncryptedKey<T>, value: T) {
+            prefs[key.preferenceKey] = encryptor.encrypt(value, key.serializer)
+        }
+
+        override fun remove(vararg keys: EncryptedKey<*>) {
+            keys.forEach { prefs.remove(it.preferenceKey) }
         }
     }
 }

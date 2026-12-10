@@ -65,8 +65,8 @@ fun MoveBalanceAccountsBottomSheet(
     ) {
         Text(
             text = stringResource(R.string.title_select_transfer_destination_account),
-            style = Bsb.Font.heading3,
-            color = Bsb.Color.baseColor.gray950,
+            style = Bsb.Font.BodyM.Bold,
+            color = Bsb.Color.Text.Neutral950,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = Dimension.SIZE_16),
@@ -83,8 +83,8 @@ fun MoveBalanceAccountsBottomSheet(
             ) {
                 Text(
                     text = stringResource(R.string.desc_empty_destination_account),
-                    style = Bsb.Font.text4,
-                    color = Bsb.Color.baseColor.gray400,
+                    style = Bsb.Font.BodyS.Regular,
+                    color = Bsb.Color.Text.Neutral400,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -127,8 +127,8 @@ private fun MoveBalanceAccountsBottomSheetPreview() {
         ) {
             Text(
                 text = "Pilih Tujuan Rekening Transfer",
-                style = Bsb.Font.heading3,
-                color = Bsb.Color.baseColor.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
             )
             BsbSavingInfoCard(
                 accountNumber = "1988877165",
@@ -161,8 +161,8 @@ private fun MoveBalanceAccountsBottomSheetEmptyPreview() {
         ) {
             Text(
                 text = "Pilih Tujuan Rekening Transfer",
-                style = Bsb.Font.heading3,
-                color = Bsb.Color.baseColor.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 modifier = Modifier.padding(bottom = Dimension.SIZE_16),
             )
             Box(
@@ -173,8 +173,8 @@ private fun MoveBalanceAccountsBottomSheetEmptyPreview() {
             ) {
                 Text(
                     text = "Tidak ada rekening lain untuk tujuan transfer.",
-                    style = Bsb.Font.text4,
-                    color = Bsb.Color.baseColor.gray400,
+                    style = Bsb.Font.BodyS.Regular,
+                    color = Bsb.Color.Text.Neutral400,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )

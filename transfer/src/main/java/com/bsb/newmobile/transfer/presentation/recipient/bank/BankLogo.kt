@@ -30,12 +30,12 @@ fun BankLogo(
                 modifier = modifier
                     .size(Dimension.SIZE_40)
                     .clip(CircleShape)
-                    .background(Bsb.Color.baseColor.primary2),
+                    .background(Bsb.Color.BG.Brand500),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "BANK\nSUMSELBABEL",
-                    color = Bsb.Color.baseColor.gray50,
+                    color = Bsb.Color.Primitive.Neutral50,
                     fontSize = 6.sp,
                     fontWeight = FontWeight.Bold,
                     lineHeight = 7.sp,
@@ -67,7 +67,7 @@ fun BankLogo(
                     .size(Dimension.SIZE_40)
                     .clip(CircleShape)
                     .background(Color.White)
-                    .border(Dimension.SIZE_1, Bsb.Color.baseColor.gray200, CircleShape),
+                    .border(Dimension.SIZE_1, Bsb.Color.Border.Light200, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -86,7 +86,7 @@ fun BankLogo(
                     .size(Dimension.SIZE_40)
                     .clip(CircleShape)
                     .background(Color.White)
-                    .border(Dimension.SIZE_1, Bsb.Color.baseColor.gray200, CircleShape),
+                    .border(Dimension.SIZE_1, Bsb.Color.Border.Light200, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -121,7 +121,7 @@ fun BankLogo(
                     .size(Dimension.SIZE_40)
                     .clip(CircleShape)
                     .background(Color.White)
-                    .border(Dimension.SIZE_1, Bsb.Color.baseColor.gray200, CircleShape),
+                    .border(Dimension.SIZE_1, Bsb.Color.Border.Light200, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -139,7 +139,7 @@ fun BankLogo(
                     .size(Dimension.SIZE_40)
                     .clip(CircleShape)
                     .background(Color.White)
-                    .border(Dimension.SIZE_1, Bsb.Color.baseColor.gray200, CircleShape),
+                    .border(Dimension.SIZE_1, Bsb.Color.Border.Light200, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -191,7 +191,7 @@ fun BankLogo(
                     .size(Dimension.SIZE_40)
                     .clip(CircleShape)
                     .background(Color.White)
-                    .border(Dimension.SIZE_1, Bsb.Color.baseColor.gray200, CircleShape),
+                    .border(Dimension.SIZE_1, Bsb.Color.Border.Light200, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -209,7 +209,7 @@ fun BankLogo(
                     .size(Dimension.SIZE_40)
                     .clip(CircleShape)
                     .background(Color.White)
-                    .border(Dimension.SIZE_1, Bsb.Color.baseColor.gray200, CircleShape),
+                    .border(Dimension.SIZE_1, Bsb.Color.Border.Light200, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -226,13 +226,13 @@ fun BankLogo(
                 modifier = modifier
                     .size(Dimension.SIZE_40)
                     .clip(CircleShape)
-                    .background(Bsb.Color.baseColor.primary8),
+                    .background(Bsb.Color.BG.Brand50),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = code.take(3),
-                    style = Bsb.Font.text8,
-                    color = Bsb.Color.baseColor.primary2,
+                    style = Bsb.Font.BodyXXS.Bold,
+                    color = Bsb.Color.Text.Brand500,
                 )
             }
         }

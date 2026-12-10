@@ -103,7 +103,6 @@ fun InputRecipientScreen(
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
-    val colors = Bsb.Color.baseColor
     val keyboardController = LocalSoftwareKeyboardController.current
 
     CommonUtils.TransparentStatusBarEffect()
@@ -161,7 +160,7 @@ fun InputRecipientScreen(
                         enabled = isEnable,
                         trailingIconRes = CoreUiR.drawable.ic_arrow_forward,
                         onClick = { onIntent(InputRecipientIntent.CheckAccount) },
-                        iconTint = if (isEnable) colors.white else colors.gray400,
+                        iconTint = if (isEnable) Bsb.Color.Icons.NeutralFff else Bsb.Color.Icons.Neutral400,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(Dimension.SIZE_50),
@@ -181,7 +180,7 @@ fun InputRecipientScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(Dimension.SIZE_20),
                 color = Color.White,
-                border = BorderStroke(Dimension.SIZE_1, colors.strokeGray),
+                border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
             ) {
                 Column(
                     modifier = Modifier
@@ -191,8 +190,8 @@ fun InputRecipientScreen(
                     // Bank Section
                     Text(
                         text = stringResource(R.string.label_destination_bank),
-                        style = Bsb.Font.text6,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyS.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                     )
 
                     Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -204,7 +203,7 @@ fun InputRecipientScreen(
                         Box(
                             modifier = Modifier
                                 .size(Dimension.SIZE_50)
-                                .background(colors.gray50, CircleShape),
+                                .background(Bsb.Color.BG.Light50, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Image(
@@ -219,21 +218,21 @@ fun InputRecipientScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = state.selectedBank?.bankName.orEmpty(),
-                                style = Bsb.Font.text5,
-                                color = colors.gray950,
+                                style = Bsb.Font.BodyS.Medium,
+                                color = Bsb.Color.Text.Neutral950,
                             )
                             Spacer(modifier = Modifier.height(Dimension.SIZE_2))
                             Text(
                                 text = stringResource(R.string.label_free_transfer_fee),
-                                style = Bsb.Font.text7,
-                                color = colors.green600,
+                                style = Bsb.Font.BodyXXS.Medium,
+                                color = Bsb.Color.Text.Success600,
                             )
                         }
 
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(Dimension.SIZE_100))
-                                .background(colors.primary7)
+                                .background(Bsb.Color.BG.Brand100)
                                 .safeClickable { onNavigateToChooseBank() }
                                 .padding(
                                     horizontal = Dimension.SIZE_20,
@@ -243,8 +242,8 @@ fun InputRecipientScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.action_change),
-                                style = Bsb.Font.button1,
-                                color = colors.primary3,
+                                style = Bsb.Font.BodyXS.Bold,
+                                color = Bsb.Color.Primitive.LegacyPrimary3,
                             )
                         }
                     }
@@ -252,7 +251,7 @@ fun InputRecipientScreen(
                     Spacer(modifier = Modifier.height(Dimension.SIZE_16))
 
                     HorizontalDivider(
-                        color = colors.strokeGray,
+                        color = Bsb.Color.Border.Light100,
                         thickness = Dimension.SIZE_1,
                     )
 
@@ -261,8 +260,8 @@ fun InputRecipientScreen(
                     // Account Number Section
                     Text(
                         text = stringResource(R.string.label_account_number),
-                        style = Bsb.Font.text6,
-                        color = colors.gray950,
+                        style = Bsb.Font.BodyS.Bold,
+                        color = Bsb.Color.Text.Neutral950,
                     )
 
                     Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -280,7 +279,7 @@ fun InputRecipientScreen(
                             horizontal = Dimension.SIZE_20,
                             vertical = Dimension.SIZE_14
                         ),
-                        textStyle = Bsb.Font.text3.copy(color = colors.gray950),
+                        textStyle = Bsb.Font.BodyM.Bold.copy(color = Bsb.Color.Text.Neutral950),
                         focusRequester = focusRequester,
                         modifier = Modifier.fillMaxWidth(),
                     )

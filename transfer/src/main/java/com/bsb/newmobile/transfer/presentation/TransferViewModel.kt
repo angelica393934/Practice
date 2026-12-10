@@ -42,6 +42,13 @@ class TransferViewModel @Inject constructor(
             is TransferIntent.SelectRecipient -> selectRecipient(intent.recipient)
             is TransferIntent.UpdateSearchQuery -> sendEvent(TransferEvent.SearchQueryUpdated(intent.query))
             TransferIntent.ClickTransferNow -> sendEffect(TransferEffect.NavigateToNewTransfer)
+            TransferIntent.ClickScheduledTransfer -> {
+                if (state.value.activeScheduleCount > 0) {
+                    sendEffect(TransferEffect.NavigateToScheduledTransferList)
+                } else {
+                    sendEffect(TransferEffect.NavigateToScheduledTransferIntro)
+                }
+            }
             TransferIntent.ClickBack -> sendEffect(TransferEffect.NavigateBack)
             TransferIntent.ClickClearSavedList -> {
                 sendEvent(TransferEvent.SavedRecipientsLoaded(emptyList()))

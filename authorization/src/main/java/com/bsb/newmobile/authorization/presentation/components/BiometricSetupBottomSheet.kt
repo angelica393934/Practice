@@ -65,8 +65,8 @@ fun BiometricSetupBottomSheet(
             
             Text(
                 text = "Atur Keamanan Akses Masuk",
-                style = Bsb.Font.heading3,
-                color = Bsb.Color.baseColor.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 textAlign = TextAlign.Center
             )
             
@@ -74,8 +74,8 @@ fun BiometricSetupBottomSheet(
             
             Text(
                 text = "Gunakan sidik jari atau pengenalan wajah yang tersedia\ndi perangkat Anda untuk masuk ke New BSB Mobile\ndengan mudah dan aman.\n\nAnda juga bisa memilih untuk buat PIN khusus akses\nmasuk jika diperlukan.",
-                style = Bsb.Font.caption1,
-                color = Bsb.Color.baseColor.gray500,
+                style = Bsb.Font.BodyXS.Regular,
+                color = Bsb.Color.Text.Others500,
                 textAlign = TextAlign.Center
             )
             

@@ -41,13 +41,17 @@ import com.bsb.newmobile.navigation.utils.rememberAppNavBackStack
 import com.bsb.newmobile.navigation.utils.slideInFromLeft
 import com.bsb.newmobile.navigation.utils.slideOutToRight
 import com.bsb.newmobile.onboarding.navigation.onboardingNavigation
+import com.bsb.newmobile.security.screen.SecureScreenConfig
+import com.bsb.newmobile.security.screen.SecureScreenPolicy
 import com.bsb.newmobile.splash.navigation.splashNavigation
+import com.bsb.newmobile.transaction.navigation.transactionNavigation
 import com.bsb.newmobile.transfer.navigation.transferNavigation
 import com.bsb.newmobile.utils.deeplink.appDeepLinkPolicy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.serializer
 
 @Composable
@@ -62,6 +66,8 @@ fun App(
     onConnectionRetry: () -> Unit = {},
     onLoggedInChanged: (Boolean) -> Unit = {},
     onScreenChanged: (String) -> Unit = {},
+    secureScreenPolicy: SecureScreenPolicy = SecureScreenConfig.policy,
+    onSecureScreenChanged: (Boolean) -> Unit = {},
 ) {
     val backStack = rememberAppNavBackStack(SplashDestination)
     val context = LocalContext.current
@@ -96,6 +102,15 @@ fun App(
             .filterNotNull()
             .distinctUntilChanged()
             .collect { onScreenChanged(it.screenName()) }
+    }
+
+    // FLAG_SECURE follows the screen on top of the back stack
+    LaunchedEffect(backStack, secureScreenPolicy) {
+        snapshotFlow { backStack.lastOrNull() }
+            .filterNotNull()
+            .map(secureScreenPolicy::isSecure)
+            .distinctUntilChanged()
+            .collect(onSecureScreenChanged)
     }
 
     LaunchedEffect(backStack) {
@@ -166,6 +181,7 @@ fun App(
                 onMessagesTabOpened = { openMessagesTab = false },
             )
             transferNavigation(backStack)
+            transactionNavigation(backStack)
         },
 
         transitionSpec = {

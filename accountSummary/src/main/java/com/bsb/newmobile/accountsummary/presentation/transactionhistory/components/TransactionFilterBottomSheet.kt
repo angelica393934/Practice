@@ -52,7 +52,6 @@ fun TransactionFilterBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
     var tempFilter by remember(currentFilter) { mutableStateOf(currentFilter) }
 
@@ -83,8 +82,8 @@ fun TransactionFilterBottomSheet(
             Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_8)) {
                 Text(
                     text = stringResource(R.string.label_date),
-                    style = Bsb.Font.heading3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 val displayRange = tempFilter.formattedDisplayRange()
@@ -96,7 +95,7 @@ fun TransactionFilterBottomSheet(
                         .clip(RoundedCornerShape(Dimension.SIZE_100))
                         .border(
                             Dimension.SIZE_1,
-                            if (isDateSelected) colors.gray300 else colors.gray200,
+                            if (isDateSelected) Bsb.Color.Border.Light300 else Bsb.Color.Border.Light200,
                             RoundedCornerShape(Dimension.SIZE_100),
                         )
                         .background(Color.White)
@@ -115,13 +114,13 @@ fun TransactionFilterBottomSheet(
                             painter = painterResource(id = com.bsb.newmobile.coreui.R.drawable.ic_calendar),
                             contentDescription = null,
                             modifier = Modifier.size(Dimension.SIZE_20),
-                            tint = if (isDateSelected) colors.gray700 else colors.gray300,
+                            tint = if (isDateSelected) Bsb.Color.Primitive.Neutral700 else Bsb.Color.Primitive.Neutral300,
                         )
 
                         Text(
                             text = displayRange ?: stringResource(R.string.hint_select_date_range),
-                            style = if (isDateSelected) Bsb.Font.button1 else Bsb.Font.text4,
-                            color = if (isDateSelected) colors.gray950 else colors.gray300,
+                            style = if (isDateSelected) Bsb.Font.BodyXS.Bold else Bsb.Font.BodyS.Regular,
+                            color = if (isDateSelected) Bsb.Color.Text.Neutral950 else Bsb.Color.Text.Neutral300,
                         )
                     }
                 }
@@ -131,8 +130,8 @@ fun TransactionFilterBottomSheet(
             Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_8)) {
                 Text(
                     text = stringResource(R.string.label_quick_selection),
-                    style = Bsb.Font.heading3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 Row(
@@ -179,8 +178,8 @@ fun TransactionFilterBottomSheet(
             Column(verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_8)) {
                 Text(
                     text = stringResource(R.string.label_transaction_category),
-                    style = Bsb.Font.heading3,
-                    color = colors.gray950,
+                    style = Bsb.Font.BodyM.Bold,
+                    color = Bsb.Color.Text.Neutral950,
                 )
 
                 FlowRow(
@@ -210,10 +209,9 @@ fun FilterChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Bsb.Color.baseColor
 
-    val backgroundColor = if (isSelected) colors.primary2 else colors.gray50
-    val textColor = if (isSelected) Color.White else colors.gray700
+    val backgroundColor = if (isSelected) Bsb.Color.BG.Brand500 else Bsb.Color.BG.Light50
+    val textColor = if (isSelected) Color.White else Bsb.Color.Primitive.Neutral700
 
     Box(
         modifier = modifier
@@ -228,7 +226,7 @@ fun FilterChip(
     ) {
         Text(
             text = label,
-            style = Bsb.Font.button1,
+            style = Bsb.Font.BodyXS.Bold,
             color = textColor,
         )
     }

@@ -27,6 +27,8 @@ import com.bsb.newmobile.navigation.destination.PromoDetailDestination
 import com.bsb.newmobile.navigation.destination.TermAndConditionsDestination
 import com.bsb.newmobile.navigation.destination.TransferAckDestination
 import com.bsb.newmobile.navigation.destination.TransferDestination
+import com.bsb.newmobile.navigation.destination.VirtualAccountAckDestination
+import com.bsb.newmobile.navigation.destination.VirtualAccountCategoryDestination
 import com.bsb.newmobile.navigation.destination.WelcomeDestination
 import com.bsb.newmobile.navigation.goTo
 import com.bsb.newmobile.navigation.utils.enums.MpinPurpose
@@ -67,6 +69,12 @@ fun EntryProviderScope<AppNavKey>.homeDashboardNavigation(
             }
         }
 
+        ResultEffect<Boolean>(resultKey = VirtualAccountAckDestination.RESULT_KEY) { success ->
+            if (success) {
+                refreshSignal++
+            }
+        }
+
         HomeDashboardRoute(
             onNavigateAfterLogout = {
                 resultBus.sendResult(resultKey = LOGOUT_SUCCESS_RESULT_KEY, result = true)
@@ -75,6 +83,11 @@ fun EntryProviderScope<AppNavKey>.homeDashboardNavigation(
             onNavigateToTransfer = {
                 backStack.goTo(TransferDestination())
             },
+            onNavigateToVirtualAccount = {
+                backStack.goTo(VirtualAccountCategoryDestination)
+            },
+            // TODO(transfer-otp): repeat transfer from history also needs the OTP step once the
+            //  configurable limit is reached, like Transfer Detail (see IsTransferOtpRequiredUseCase)
             onNavigateToTransferMpin = { quoteId ->
                 backStack.goTo(MpinDestination(purpose = MpinPurpose.TRANSFER, quoteId = quoteId))
             },
@@ -126,6 +139,7 @@ fun EntryProviderScope<AppNavKey>.homeDashboardNavigation(
         OtherMenusRoute(
             onBack = { backStack.back() },
             onNavigateToTransfer = { backStack.add(TransferDestination()) },
+            onNavigateToVirtualAccount = { backStack.add(VirtualAccountCategoryDestination) },
         )
     }
 

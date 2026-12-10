@@ -60,8 +60,8 @@ fun LoginPinSuccessBottomSheet(
 
             Text(
                 text = stringResource(R.string.title_login_pin_success),
-                style = Bsb.Font.heading2,
-                color = Bsb.Color.baseColor.gray950,
+                style = Bsb.Font.BodyXL.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 textAlign = TextAlign.Center
             )
 
@@ -69,8 +69,8 @@ fun LoginPinSuccessBottomSheet(
 
             Text(
                 text = stringResource(R.string.message_login_pin_success),
-                style = Bsb.Font.caption1,
-                color = Bsb.Color.baseColor.gray500,
+                style = Bsb.Font.BodyXS.Regular,
+                color = Bsb.Color.Text.Others500,
                 textAlign = TextAlign.Center
             )
 

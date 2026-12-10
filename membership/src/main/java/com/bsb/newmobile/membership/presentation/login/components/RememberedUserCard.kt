@@ -39,14 +39,13 @@ fun RememberedUserCard(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val colors = Bsb.Color.baseColor
     val shape = RoundedCornerShape(Dimension.SIZE_16)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.primary7, shape)
-            .border(1.dp, colors.primary2, shape)
+            .background(Bsb.Color.BG.Brand100, shape)
+            .border(1.dp, Bsb.Color.Border.Brand500, shape)
             .padding(start = Dimension.SIZE_12, end = Dimension.SIZE_4)
             .padding(vertical = Dimension.SIZE_8),
         horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_12),
@@ -54,19 +53,19 @@ fun RememberedUserCard(
     ) {
         BsbInitialAvatar(
             name = name.ifBlank { userId },
-            backgroundColor = colors.primary8,
+            backgroundColor = Bsb.Color.BG.Brand50,
         )
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(id = R.string.login_greeting),
-                style = Bsb.Font.caption2,
-                color = colors.gray500,
+                style = Bsb.Font.BodyXS.Medium,
+                color = Bsb.Color.Text.Others500,
             )
             Text(
                 text = userId,
-                style = Bsb.Font.text3,
-                color = colors.gray950,
+                style = Bsb.Font.BodyM.Bold,
+                color = Bsb.Color.Text.Neutral950,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -80,7 +79,7 @@ fun RememberedUserCard(
             Icon(
                 painter = painterResource(id = CoreUiR.drawable.ic_clear),
                 contentDescription = stringResource(id = R.string.login_remembered_user_clear),
-                tint = colors.gray600,
+                tint = Bsb.Color.Icons.Neutral600,
                 modifier = Modifier.size(Dimension.SIZE_24),
             )
         }

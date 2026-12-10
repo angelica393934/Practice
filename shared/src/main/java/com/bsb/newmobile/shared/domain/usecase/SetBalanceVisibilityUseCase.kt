@@ -1,6 +1,6 @@
 package com.bsb.newmobile.shared.domain.usecase
 
-import com.bsb.newmobile.shared.domain.repository.AccountRepository
+import com.bsb.newmobile.shared.domain.repository.SharedRepository
 import javax.inject.Inject
 
 interface SetBalanceVisibilityUseCase {
@@ -8,7 +8,7 @@ interface SetBalanceVisibilityUseCase {
 }
 
 class SetBalanceVisibilityUseCaseImpl @Inject constructor(
-    private val accountRepository: AccountRepository,
+    private val accountRepository: SharedRepository,
 ) : SetBalanceVisibilityUseCase {
     override fun invoke(isVisible: Boolean) = accountRepository.setBalanceVisible(isVisible)
 }

@@ -30,7 +30,7 @@ fun BsbBulletPoint(
     textAlign: TextAlign = TextAlign.Start,
 ) {
     val lineHeightDp = with(LocalDensity.current) {
-        Bsb.Font.text5.lineHeight.toDp()
+        Bsb.Font.BodyS.Medium.lineHeight.toDp()
     }
     Row(
         modifier = modifier
@@ -51,8 +51,8 @@ fun BsbBulletPoint(
         Spacer(modifier = Modifier.width(Dimension.SIZE_8))
         Text(
             text = text,
-            style = Bsb.Font.text5,
-            color = Bsb.Color.baseColor.gray950,
+            style = Bsb.Font.BodyS.Medium,
+            color = Bsb.Color.Text.Neutral950,
             textAlign = textAlign,
             modifier = Modifier.weight(1f),
         )

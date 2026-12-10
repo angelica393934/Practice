@@ -43,6 +43,7 @@ import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.BsbTheme
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 enum class BsbSnackbarVariant {
     SUCCESS,
@@ -179,7 +180,7 @@ fun BsbSnackbarHost(
     // durationMs == null means the snackbar does not dismiss automatically.
     LaunchedEffect(data, durationMs) {
         if (data != null && durationMs != null) {
-            delay(durationMs)
+            delay(durationMs.milliseconds)
             data.dismiss()
         }
     }
@@ -210,16 +211,15 @@ fun BsbStatusSnackbar(
     contentColor: Color? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    val colors = Bsb.Color.baseColor
     val backgroundColor = containerColor ?: when (variant) {
-        BsbSnackbarVariant.SUCCESS -> colors.green50
-        BsbSnackbarVariant.ERROR -> colors.red50
-        BsbSnackbarVariant.INFO -> colors.primary8
+        BsbSnackbarVariant.SUCCESS -> Bsb.Color.State.Success50
+        BsbSnackbarVariant.ERROR -> Bsb.Color.State.Danger50
+        BsbSnackbarVariant.INFO -> Bsb.Color.BG.Brand50
     }
     val foregroundColor = contentColor ?: when (variant) {
-        BsbSnackbarVariant.SUCCESS -> colors.green700
-        BsbSnackbarVariant.ERROR -> colors.red700
-        BsbSnackbarVariant.INFO -> colors.primary1
+        BsbSnackbarVariant.SUCCESS -> Bsb.Color.Primitive.Green700
+        BsbSnackbarVariant.ERROR -> Bsb.Color.Primitive.Red700
+        BsbSnackbarVariant.INFO -> Bsb.Color.Primitive.LegacyPrimary1
     }
 
     Row(
@@ -232,16 +232,16 @@ fun BsbStatusSnackbar(
     ) {
         if (showIcon) {
             Icon(
-                painter = painterResource(id = Bsb.Icon.sys.checkCircle),
+                painter = painterResource(id = Bsb.Icon.sys.checkCircleSnackbar),
                 contentDescription = null,
                 modifier = Modifier.size(Dimension.SIZE_24),
-                tint = colors.green700,
+                tint = Bsb.Color.Primitive.Green700,
             )
         }
 
         Text(
             text = message,
-            style = Bsb.Font.caption3,
+            style = Bsb.Font.BodyXS.Bold,
             color = foregroundColor,
             modifier = Modifier.weight(1f),
         )

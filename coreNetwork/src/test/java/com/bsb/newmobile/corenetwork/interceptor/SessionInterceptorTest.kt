@@ -1,9 +1,8 @@
 package com.bsb.newmobile.corenetwork.interceptor
 
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
+import com.bsb.newmobile.corenetwork.session.SessionStore
 import com.bsb.newmobile.corenetwork.session.TokenRefreshResult
 import com.bsb.newmobile.corenetwork.session.TokenRefresher
-import com.bsb.newmobile.corenetwork.utils.TokenKeys
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -35,15 +34,15 @@ class SessionInterceptorTest {
         fun createMpin()
     }
 
-    private val dataStore: SecuredPreferenceDataStore = mockk()
+    private val sessionStore: SessionStore = mockk()
     private val tokenRefresher: TokenRefresher = mockk()
-    private val interceptor = SessionInterceptor(dataStore, tokenRefresher)
+    private val interceptor = SessionInterceptor(sessionStore, tokenRefresher)
     private val sentRequest = slot<Request>()
 
     @Before
     fun setUp() {
-        every { dataStore.getEager(TokenKeys.AUTH_TOKEN) } returns null
-        every { dataStore.getEager(TokenKeys.ACTIVATION_TOKEN) } returns null
+        coEvery { sessionStore.accessToken() } returns null
+        coEvery { sessionStore.activationToken() } returns null
     }
 
     private fun chain(apiMethod: String? = null): Interceptor.Chain {
@@ -70,7 +69,7 @@ class SessionInterceptorTest {
 
     @Test
     fun `given stored token when intercept then sends it without restoring`() {
-        every { dataStore.getEager(TokenKeys.AUTH_TOKEN) } returns TOKEN
+        coEvery { sessionStore.accessToken() } returns TOKEN
 
         interceptor.intercept(chain())
 
@@ -89,7 +88,7 @@ class SessionInterceptorTest {
 
     @Test
     fun `given empty stored token when intercept then restores`() {
-        every { dataStore.getEager(TokenKeys.AUTH_TOKEN) } returns ""
+        coEvery { sessionStore.accessToken() } returns ""
         coEvery { tokenRefresher.restore() } returns TokenRefreshResult.Refreshed(TOKEN)
 
         interceptor.intercept(chain())
@@ -127,6 +126,15 @@ class SessionInterceptorTest {
         interceptor.intercept(chain(apiMethod = "logout"))
 
         coVerify(exactly = 0) { tokenRefresher.restore() }
+    }
+
+    @Test
+    fun `given activation endpoint when intercept then sends activation token`() {
+        coEvery { sessionStore.activationToken() } returns "activation"
+
+        interceptor.intercept(chain(apiMethod = "createMpin"))
+
+        assertEquals("Bearer activation", sentRequest.captured.header("Authorization"))
     }
 
     @Test

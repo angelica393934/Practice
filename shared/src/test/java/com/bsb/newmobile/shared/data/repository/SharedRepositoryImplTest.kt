@@ -1,27 +1,34 @@
 package com.bsb.newmobile.shared.data.repository
 
-import com.bsb.newmobile.core.datastore.SecuredPreferenceDataStore
 import com.bsb.newmobile.core.exceptions.ApiException
+import com.bsb.newmobile.core.model.BaseResponse
 import com.bsb.newmobile.corenetwork.model.ApiResponse
 import com.bsb.newmobile.corenetwork.model.response.AnonymousSessionDataResponse
 import com.bsb.newmobile.corenetwork.session.AnonymousTokenGenerator
-import com.bsb.newmobile.corenetwork.utils.TokenKeys
+import com.bsb.newmobile.corenetwork.session.SessionStore
+import com.bsb.newmobile.shared.data.model.request.PushFcmTokenRequest
 import com.bsb.newmobile.shared.data.model.response.ProfileResponse
-import com.bsb.newmobile.shared.data.remote.SharedApiClient
+import com.bsb.newmobile.shared.data.model.response.PushFcmTokenResponse
+import com.bsb.newmobile.shared.data.model.response.SetPrimaryAccountResponse
+import com.bsb.newmobile.shared.data.model.response.UserAccountItemResponse
+import com.bsb.newmobile.shared.data.model.response.UserAccountListResponse
+import com.bsb.newmobile.shared.data.remote.SharedRemoteDataSource
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
-import retrofit2.Response
 
 class SharedRepositoryImplTest {
 
-    private val apiClient: SharedApiClient = mockk()
+    private val remoteDataSource: SharedRemoteDataSource = mockk()
     private val anonymousTokenGenerator: AnonymousTokenGenerator = mockk()
     private val securedPreferenceDataStore: SecuredPreferenceDataStore = mockk(relaxed = true)
     private lateinit var repository: SharedRepositoryImpl
@@ -29,7 +36,7 @@ class SharedRepositoryImplTest {
     @Before
     fun setUp() {
         repository =
-            SharedRepositoryImpl(apiClient, anonymousTokenGenerator, securedPreferenceDataStore)
+            SharedRepositoryImpl(remoteDataSource, anonymousTokenGenerator, sessionStore)
     }
 
     @Test
@@ -51,26 +58,20 @@ class SharedRepositoryImplTest {
         }
 
     @Test
-    fun `when logout called then calls api and clears tokens`() = runTest {
+    fun `when logout called then calls remoteDataSource and clears tokens`() = runTest {
         // Given
-        coEvery { apiClient.logout() } returns Response.success(
-            ApiResponse(
-                success = true,
-                code = "OK"
-            )
+        coEvery { remoteDataSource.logout() } returns ApiResponse(
+            success = true,
+            code = "OK"
         )
 
         // When
         repository.logout()
 
         // Then
-        coVerify(exactly = 1) { apiClient.logout() }
+        coVerify(exactly = 1) { remoteDataSource.logout() }
         coVerify(exactly = 1) {
-            securedPreferenceDataStore.remove(
-                TokenKeys.AUTH_TOKEN,
-                TokenKeys.REFRESH_TOKEN,
-                TokenKeys.ACTIVATION_TOKEN
-            )
+            sessionStore.clear()
         }
     }
 
@@ -78,7 +79,7 @@ class SharedRepositoryImplTest {
     fun `given logout api fails when logout called then still clears tokens and rethrows`() =
         runTest {
             // Given
-            coEvery { apiClient.logout() } throws ApiException(
+            coEvery { remoteDataSource.logout() } throws ApiException(
                 httpStatusCode = 500,
                 message = "Server error"
             )
@@ -90,11 +91,7 @@ class SharedRepositoryImplTest {
             } catch (e: ApiException) {
                 // Then
                 coVerify(exactly = 1) {
-                    securedPreferenceDataStore.remove(
-                        TokenKeys.AUTH_TOKEN,
-                        TokenKeys.REFRESH_TOKEN,
-                        TokenKeys.ACTIVATION_TOKEN
-                    )
+                    sessionStore.clear()
                 }
             }
         }
@@ -113,7 +110,7 @@ class SharedRepositoryImplTest {
                 loginPinEnabled = null
             )
         )
-        coEvery { apiClient.getProfile() } returns Response.success(apiResponse)
+        coEvery { remoteDataSource.getProfile() } returns apiResponse
 
         // When
         val result = repository.getProfile()
@@ -124,6 +121,127 @@ class SharedRepositoryImplTest {
         assertEquals("https://cdn.example.com/avatar.png", result.photoUrl)
         assertTrue(result.biometricEnabled)
         assertEquals(false, result.loginPinEnabled)
-        coVerify(exactly = 1) { apiClient.getProfile() }
+        coVerify(exactly = 1) { remoteDataSource.getProfile() }
     }
+
+    @Test
+    fun `when getAccounts succeeds then returns domain accounts`() = runTest {
+        val mockResponse = BaseResponse(
+            data = UserAccountListResponse(
+                items = listOf(
+                    UserAccountItemResponse(
+                        accountNumber = "1988877771",
+                        ownerName = "ROBET DAVIS CHANIAGO",
+                        accountType = "SAVINGS",
+                        productName = "Simpeda",
+                        currency = "IDR",
+                        balance = "1245000.00",
+                        isPrimary = true,
+                    )
+                )
+            )
+        )
+        coEvery { remoteDataSource.getAccounts() } returns mockResponse
+
+        val result = repository.getAccounts()
+
+        assertTrue(result.isSuccess)
+        val accounts = result.getOrNull()
+        assertEquals(1, accounts?.size)
+        assertEquals("1988877771", accounts?.first()?.accountNumber)
+        assertTrue(accounts?.first()?.isPrimary == true)
+    }
+
+    @Test
+    fun `when setPrimaryAccount succeeds then returns domain result`() = runTest {
+        val mockResponse = BaseResponse(
+            data = SetPrimaryAccountResponse(
+                accountNumber = "1988877165",
+                isPrimary = true,
+            )
+        )
+        coEvery { remoteDataSource.setPrimaryAccount("1988877165") } returns mockResponse
+
+        val result = repository.setPrimaryAccount("1988877165")
+
+        assertTrue(result.isSuccess)
+        val data = result.getOrNull()
+        assertEquals("1988877165", data?.accountNumber)
+        assertTrue(data?.isPrimary == true)
+    }
+
+    @Test
+    fun `isBalanceVisible defaults to false and setBalanceVisible updates state`() = runTest {
+        assertFalse(repository.isBalanceVisible.value)
+
+        repository.setBalanceVisible(true)
+        assertTrue(repository.isBalanceVisible.value)
+
+        repository.setBalanceVisible(false)
+        assertFalse(repository.isBalanceVisible.value)
+    }
+
+    @Test
+    fun `given remoteDataSource returns success when updatePushToken with request then returns success Result`() =
+        runTest {
+            val request = PushFcmTokenRequest(
+                pushToken = "sample_fcm_token_123",
+                platform = "ANDROID",
+                permissionGranted = true,
+            )
+            val apiResponse = ApiResponse(
+                success = true,
+                code = "OK",
+                message = "Success",
+                data = PushFcmTokenResponse(registered = true),
+            )
+            coEvery { remoteDataSource.updatePushToken(request) } returns apiResponse
+
+            val result = repository.updatePushToken(request)
+
+            assertTrue(result.isSuccess)
+            val domain = result.getOrNull()
+            assertEquals(true, domain?.registered)
+            coVerify(exactly = 1) { remoteDataSource.updatePushToken(request) }
+        }
+
+    @Test
+    fun `given remoteDataSource throws ApiException when updatePushToken called then returns failure Result`() =
+        runTest {
+            val request = PushFcmTokenRequest(
+                pushToken = "sample_fcm_token_123",
+                platform = "ANDROID",
+                permissionGranted = true,
+            )
+            coEvery { remoteDataSource.updatePushToken(request) } throws ApiException(
+                code = "E400",
+                message = "Invalid token",
+                httpStatusCode = 400,
+            )
+
+            val result = repository.updatePushToken(request)
+
+            assertFalse(result.isSuccess)
+            assertTrue(result.isFailure)
+            assertTrue(result.exceptionOrNull() is ApiException)
+            coVerify(exactly = 1) { remoteDataSource.updatePushToken(request) }
+        }
+
+    @Test
+    fun `given remoteDataSource throws CancellationException when updatePushToken called then rethrows exception`() =
+        runTest {
+            val request = PushFcmTokenRequest(
+                pushToken = "sample_fcm_token_123",
+                platform = "ANDROID",
+                permissionGranted = true,
+            )
+            coEvery { remoteDataSource.updatePushToken(request) } throws CancellationException("Job was cancelled")
+
+            assertThrows(CancellationException::class.java) {
+                kotlinx.coroutines.runBlocking {
+                    repository.updatePushToken(request)
+                }
+            }
+            coVerify(exactly = 1) { remoteDataSource.updatePushToken(request) }
+        }
 }

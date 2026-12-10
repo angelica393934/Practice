@@ -105,8 +105,8 @@ fun SplashScreenContent(
         ) {
             Text(
                 text = stringResource(R.string.splash_disclaimer),
-                color = Bsb.Color.baseColor.gray900,
-                style = Bsb.Font.caption1,
+                color = Bsb.Color.Text.Neutral900,
+                style = Bsb.Font.BodyXS.Regular,
                 textAlign = TextAlign.Center,
             )
 
@@ -114,8 +114,8 @@ fun SplashScreenContent(
 
             Text(
                 text = stringResource(R.string.splash_app_title),
-                color = Bsb.Color.baseColor.gray900,
-                style = Bsb.Font.caption3,
+                color = Bsb.Color.Text.Neutral900,
+                style = Bsb.Font.BodyXS.Bold,
                 textAlign = TextAlign.Center,
             )
 
@@ -123,8 +123,8 @@ fun SplashScreenContent(
 
             Text(
                 text = stringResource(R.string.splash_app_version, versionName),
-                color = Bsb.Color.baseColor.gray900,
-                style = Bsb.Font.caption3,
+                color = Bsb.Color.Text.Neutral900,
+                style = Bsb.Font.BodyXS.Bold,
                 textAlign = TextAlign.Center,
             )
         }

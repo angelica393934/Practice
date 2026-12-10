@@ -26,10 +26,10 @@ fun BsbPinDotsIndicator(
     modifier: Modifier = Modifier,
     dotSize: Dp = Dimension.SIZE_14,
     spacing: Dp = Dimension.SIZE_18,
-    activeColor: Color = Bsb.Color.baseColor.primary2,
-    inactiveColor: Color = Bsb.Color.baseColor.gray300,
+    activeColor: Color = Bsb.Color.BG.Brand500,
+    inactiveColor: Color = Bsb.Color.BG.Light300,
     isError: Boolean = false,
-    errorColor: Color = Bsb.Color.baseColor.red600
+    errorColor: Color = Bsb.Color.Primitive.Red600
 ) {
     Row(
         modifier = modifier,

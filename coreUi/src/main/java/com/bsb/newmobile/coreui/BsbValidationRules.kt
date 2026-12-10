@@ -60,8 +60,8 @@ fun BsbValidationRules(
         if (title.isNotEmpty()) {
             Text(
                 text = title,
-                style = Bsb.Font.caption3,
-                color = Bsb.Color.baseColor.gray950
+                style = Bsb.Font.BodyXS.Bold,
+                color = Bsb.Color.Text.Neutral950
             )
             Spacer(modifier = Modifier.height(Dimension.SIZE_10))
         }
@@ -100,15 +100,15 @@ private fun BsbValidationRuleItem(
     val (iconRes, textColor) = when (state) {
         BsbValidationRuleState.DEFAULT -> Pair(
             R.drawable.ic_rules_default,
-            Bsb.Color.baseColor.gray400
+            Bsb.Color.Text.Neutral400
         )
         BsbValidationRuleState.PASSED -> Pair(
             R.drawable.ic_rules_passed,
-            Bsb.Color.baseColor.green700
+            Bsb.Color.Primitive.Green700
         )
         BsbValidationRuleState.FAILED -> Pair(
             R.drawable.ic_rules_failed,
-            Bsb.Color.baseColor.red500
+            Bsb.Color.Text.Danger500
         )
     }
 
@@ -127,7 +127,7 @@ private fun BsbValidationRuleItem(
         Spacer(modifier = Modifier.width(Dimension.SIZE_4))
         Text(
             text = text,
-            style = Bsb.Font.caption2,
+            style = Bsb.Font.BodyXS.Medium,
             color = textColor
         )
     }
