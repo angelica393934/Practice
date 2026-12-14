@@ -42,6 +42,17 @@
     <string name="title_va_cannot_be_processed">Nomor Virtual Account Tidak Ditemukan</string>
     <string name="Ok">Ok</string>
 
+    <!-- VA Payment -->
+    <string name="label_va_amount">Nominal</string>
+    <string name="label_va_source_account">Rekening Sumber</string>
+    <string name="label_va_main_account">Rekening Utama</string>
+    <string name="title_va_select_source_account">Pilih Rekening Sumber</string>
+    <string name="action_va_check_payment">Periksa Pembayaran</string>
+    <string name="error_va_amount_required">Masukkan nominal pembayaran lebih dari Rp0.</string>
+    <string name="error_va_amount_below_minimum">Nominal pembayaran minimal Rp%1$s.</string>
+    <string name="error_va_amount_above_maximum">Nominal pembayaran maksimal Rp%1$s.</string>
+    <string name="error_va_insufficient_balance">Saldo tidak cukup.</string>
+
     <!-- VA ACK -->
     <string name="title_va_payment_success">Pembayaran Berhasil</string>
     <string name="title_va_payment_failed">Pembayaran Gagal</string>

@@ -15,6 +15,7 @@ data class VirtualAccountListDestination(
 @Serializable
 data object VirtualAccountRecentTransactionsDestination : LaunchableDestination
 
+
 @Serializable
 data class VirtualAccountInputDestination(
     val serviceCode: String,
@@ -24,4 +25,19 @@ data class VirtualAccountInputDestination(
     val subscriberNumberMinLength: Int? = null,
     val subscriberNumberMaxLength: Int? = null,
     val subscriberNumber: String = "",
+) : LaunchableDestination
+@Serializable
+data class VirtualAccountPaymentDetailDestination(
+    val inquiryId: String,
+    val serviceCode: String,
+    val serviceName: String,
+    val logoUrl: String = "",
+    val customerName: String = "",
+    val fullVaNumber: String,
+    val billingType: String = "",
+    val billAmount: Long = 0L,
+    val adminFee: Long = 0L,
+    val minAmount: Long? = null,
+    val maxAmount: Long? = null,
+    val alias: String? = null,
 ) : LaunchableDestination

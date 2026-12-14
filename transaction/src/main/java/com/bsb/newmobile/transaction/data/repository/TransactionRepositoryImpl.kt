@@ -437,7 +437,7 @@ class TransactionRepositoryImpl @Inject constructor(
                 billerReference = "BILL-BLT-202612-8821",
             ),
             billing = VirtualAccountInquiryBillingResponse(
-                billingType = "FIXED",
+                billingType = "FIXED", // bisa ubah selain fixed untuk memasukan nominal
                 currency = "IDR",
                 billAmount = 350_000,
                 adminFee = 2_500,

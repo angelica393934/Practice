@@ -12,12 +12,14 @@ import com.bsb.newmobile.navigation.destination.VirtualAccountAckDestination
 import com.bsb.newmobile.navigation.destination.VirtualAccountCategoryDestination
 import com.bsb.newmobile.navigation.goTo
 import com.bsb.newmobile.navigation.replaceLast
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountInquiry
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountService
 import com.bsb.newmobile.transaction.presentation.virtualaccount.ack.VirtualAccountAckViewModel
 import com.bsb.newmobile.transaction.presentation.virtualaccount.category.VirtualAccountCategoryRoute
 import com.bsb.newmobile.transaction.presentation.virtualaccount.input.VirtualAccountInputRoute
 import com.bsb.newmobile.transaction.presentation.virtualaccount.input.VirtualAccountInputService
 import com.bsb.newmobile.transaction.presentation.virtualaccount.list.VirtualAccountListRoute
+import com.bsb.newmobile.transaction.presentation.virtualaccount.payment.VirtualAccountPaymentDetailRoute
 import com.bsb.newmobile.transaction.presentation.virtualaccount.recent.VirtualAccountRecentTransactionsRoute
 
 fun EntryProviderScope<AppNavKey>.transactionNavigation(
@@ -69,12 +71,35 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
                 subscriberNumberMaxLength = key.subscriberNumberMaxLength,
             ),
             initialSubscriberNumber = key.subscriberNumber,
-            onNavigateBack = { backStack.back() },
-            onChangeService = { number -> backStack.backWithVaDraft(number) },
-            // TODO(va-payment-confirmation): buka halaman konfirmasi/nominal setelah screen itu ada
-            onNavigateToPaymentConfirmation = { _, _ -> },
+            onNavigateBack = {
+                backStack.back()
+            },
+            onChangeService = { number ->
+                backStack.backWithVaDraft(number)
+            },
+            onNavigateToPaymentConfirmation = { inquiry, alias ->
+                backStack.goTo(
+                    inquiry.toPaymentDetailDestination(
+                        logoUrl = key.logoUrl,
+                        alias = alias,
+                    )
+                )
+            },
         )
     }
+
+
+    entry<VirtualAccountPaymentDetailDestination> { key ->
+        VirtualAccountPaymentDetailRoute(
+            destination = key,
+            onNavigateBack = {
+                backStack.back()
+            },
+            // TODO(va-payment-confirmation): buka konfirmasi / OTP / MPIN setelah screen-nya ada
+            onNavigateToPaymentConfirmation = { },
+        )
+    }
+
 
     entry<VirtualAccountRecentTransactionsDestination> {
         VirtualAccountRecentTransactionsRoute(
@@ -137,3 +162,21 @@ private fun MutableList<AppNavKey>.goToVirtualAccountInput(service: VirtualAccou
         )
     )
 }
+
+private fun VirtualAccountInquiry.toPaymentDetailDestination(
+    logoUrl: String,
+    alias: String?,
+) = VirtualAccountPaymentDetailDestination(
+    inquiryId = inquiryId,
+    serviceCode = serviceCode,
+    serviceName = serviceName,
+    logoUrl = logoUrl,
+    customerName = customerName,
+    fullVaNumber = fullVaNumber,
+    billingType = billingType,
+    billAmount = billAmount,
+    adminFee = adminFee,
+    minAmount = minAmount,
+    maxAmount = maxAmount,
+    alias = alias,
+)
