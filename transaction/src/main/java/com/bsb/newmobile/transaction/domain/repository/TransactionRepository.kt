@@ -3,6 +3,7 @@ package com.bsb.newmobile.transaction.domain.repository
 import androidx.paging.PagingData
 import com.bsb.newmobile.core.base.BaseRepository
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountCategory
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountInquiry
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountService
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransaction
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransactionDetail
@@ -19,4 +20,7 @@ interface TransactionRepository : BaseRepository {
 
     /** The receipt of one VA payment, for the VA ACK. */
     suspend fun getVirtualAccountTransactionDetail(transactionId: String): VirtualAccountTransactionDetail
+
+    /** Cek tagihan satu nomor VA, dipanggil saat "Lanjutkan" di halaman Masukkan Nomor VA. */
+    suspend fun inquireVirtualAccount(serviceCode: String, prefixCode: String, subscriberNumber: String, ): VirtualAccountInquiry
 }

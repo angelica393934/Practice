@@ -5,7 +5,9 @@ import com.bsb.newmobile.corenetwork.utils.safeApiCall
 import com.bsb.newmobile.transaction.data.model.request.GetVirtualAccountRecentTransactionsRequest
 import com.bsb.newmobile.transaction.data.model.request.GetVirtualAccountTransactionDetailRequest
 import com.bsb.newmobile.transaction.data.model.request.GetVirtualAccountsRequest
+import com.bsb.newmobile.transaction.data.model.request.VirtualAccountInquiryRequest
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountCategoriesResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountInquiryResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountListResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountRecentTransactionsResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountTransactionDetailResponse
@@ -33,5 +35,11 @@ class TransactionRemoteDataSourceImpl @Inject constructor(
         request: GetVirtualAccountTransactionDetailRequest,
     ): BaseResponse<VirtualAccountTransactionDetailResponse> {
         return safeApiCall { apiClient.getVirtualAccountTransactionDetail(request) }
+    }
+
+    override suspend fun getVirtualAccountInquiry(
+        request: VirtualAccountInquiryRequest,
+    ): BaseResponse<VirtualAccountInquiryResponse> {
+        return safeApiCall { apiClient.getVirtualAccountInquiry(request) }
     }
 }

@@ -12,23 +12,32 @@ import com.bsb.newmobile.transaction.data.mapper.toVirtualAccountServices
 import com.bsb.newmobile.transaction.data.model.request.GetVirtualAccountRecentTransactionsRequest
 import com.bsb.newmobile.transaction.data.model.request.GetVirtualAccountTransactionDetailRequest
 import com.bsb.newmobile.transaction.data.model.request.GetVirtualAccountsRequest
+import com.bsb.newmobile.transaction.data.model.request.VirtualAccountInquiryRequest
+import com.bsb.newmobile.transaction.data.model.request.VirtualAccountInquirySourceContextRequest
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountAdditionalInfoResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountAmountComparisonResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountAmountsResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountCategoriesResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountCategoryResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountDailyLimitInfoResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountFormatResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountListMetadataResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountListResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountRecentTransactionsResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountFailureResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountInquiryBillingResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountInquiryRecipientResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountInquiryResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountRecipientResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountSaveRecipientResultResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountSavedRecipientStateResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountSourceAccountResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountTransactionDetailResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountTransactionResponse
 import com.bsb.newmobile.transaction.data.remote.TransactionRemoteDataSource
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountCategory
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountInquiry
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountService
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransaction
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransactionDetail
@@ -106,7 +115,9 @@ class TransactionRepositoryImpl @Inject constructor(
             VirtualAccountCategoryResponse(
                 categoryId = id,
                 name = name,
-                iconUrl = "$MOCK_ICON_BASE_URL${id.removePrefix("CAT_").lowercase().replace('_', '-')}.png",
+                iconUrl = "$MOCK_ICON_BASE_URL${
+                    id.removePrefix("CAT_").lowercase().replace('_', '-')
+                }.png",
                 displayOrder = index + 1,
                 isActive = true,
             )
@@ -119,7 +130,8 @@ class TransactionRepositoryImpl @Inject constructor(
     private suspend fun mockVirtualAccounts(request: GetVirtualAccountsRequest): VirtualAccountListResponse {
         delay(MOCK_DELAY)
         val keyword = request.keyword.trim()
-        val isVaNumber = keyword.firstOrNull()?.isDigit() == true && keyword.none { it.isWhitespace() }
+        val isVaNumber =
+            keyword.firstOrNull()?.isDigit() == true && keyword.none { it.isWhitespace() }
         if (isVaNumber && !keyword.all { it.isDigit() }) {
             throw ApiException(
                 httpStatusCode = 400,
@@ -242,14 +254,42 @@ class TransactionRepositoryImpl @Inject constructor(
 
         // Grouped by category, like the API is expected to sort them, so search headers stay together
         val MOCK_SERVICES: List<VirtualAccountResponse> = buildList {
-            add(mockService("VA_PAJAK_BELITUNG", "Pajak Daerah Belitung", "CAT_PAJAK_DAERAH", "90532"))
+            add(
+                mockService(
+                    "VA_PAJAK_BELITUNG",
+                    "Pajak Daerah Belitung",
+                    "CAT_PAJAK_DAERAH",
+                    "90532"
+                )
+            )
             add(mockService("VA_PBB_PALEMBANG", "PBB-Palembang", "CAT_PAJAK_DAERAH", "90458"))
             add(mockService("VA_BPHTB_PALEMBANG", "BPHTB-Palembang", "CAT_PAJAK_DAERAH", "90040"))
             add(mockService("VA_PBB_LUBUKLINGGAU", "PBB-Lubuklinggau", "CAT_PAJAK_DAERAH", "90119"))
             add(mockService("VA_PBB_OGAN_ILIR", "PBB-OGAN ILIR", "CAT_PAJAK_DAERAH", "90100"))
-            add(mockService("VA_PBB_BANDARLAMPUNG", "PBB-Bandarlampung", "CAT_PAJAK_DAERAH", "90060"))
-            add(mockService("VA_DLH_BELITUNG", "Dinas Lingkungan Hidup Kab. Belitung", "CAT_PAJAK_DAERAH", "90047"))
-            add(mockService("VA_DLH_PALEMBANG", "Dinas Lingkungan Hidup Kota Palembang", "CAT_PAJAK_DAERAH", "90533"))
+            add(
+                mockService(
+                    "VA_PBB_BANDARLAMPUNG",
+                    "PBB-Bandarlampung",
+                    "CAT_PAJAK_DAERAH",
+                    "90060"
+                )
+            )
+            add(
+                mockService(
+                    "VA_DLH_BELITUNG",
+                    "Dinas Lingkungan Hidup Kab. Belitung",
+                    "CAT_PAJAK_DAERAH",
+                    "90047"
+                )
+            )
+            add(
+                mockService(
+                    "VA_DLH_PALEMBANG",
+                    "Dinas Lingkungan Hidup Kota Palembang",
+                    "CAT_PAJAK_DAERAH",
+                    "90533"
+                )
+            )
             // Extra rows so Pajak Daerah spans more than one page
             repeat(MOCK_EXTRA_PAJAK_DAERAH_COUNT) { index ->
                 val number = index + 1
@@ -262,8 +302,22 @@ class TransactionRepositoryImpl @Inject constructor(
                     )
                 )
             }
-            add(mockService("VA_UNIV_PALEMBANG", "Universitas Contoh Palembang", "CAT_PENDIDIKAN", "92001"))
-            add(mockService("VA_UNIV_BANGKA", "Universitas Contoh Bangka", "CAT_PENDIDIKAN", "92002"))
+            add(
+                mockService(
+                    "VA_UNIV_PALEMBANG",
+                    "Universitas Contoh Palembang",
+                    "CAT_PENDIDIKAN",
+                    "92001"
+                )
+            )
+            add(
+                mockService(
+                    "VA_UNIV_BANGKA",
+                    "Universitas Contoh Bangka",
+                    "CAT_PENDIDIKAN",
+                    "92002"
+                )
+            )
             add(mockService("VA_PDAM_PALEMBANG", "PDAM Tirta Musi Palembang", "CAT_PDAM", "93001"))
             add(mockService("VA_BPJS_KESEHATAN", "BPJS Kesehatan", "CAT_BPJS", "94001"))
         }
@@ -338,6 +392,77 @@ class TransactionRepositoryImpl @Inject constructor(
                 inputHint = "Masukkan 10 digit nomor pelanggan",
             ),
             billingModeHint = "FIXED",
+        )
+    }
+
+
+    override suspend fun inquireVirtualAccount(
+        serviceCode: String,
+        prefixCode: String,
+        subscriberNumber: String,
+    ): VirtualAccountInquiry {
+        val ENTRY_POINT_MANUAL = "MANUAL"
+
+        val request = VirtualAccountInquiryRequest(
+            serviceCode = serviceCode,
+            prefixCode = prefixCode,
+            subscriberNumber = subscriberNumber,
+            fullVaNumber = prefixCode + subscriberNumber,
+            entryPoint = ENTRY_POINT_MANUAL,
+            sourceContext = VirtualAccountInquirySourceContextRequest(),
+        )
+        // TODO(va-inquiry-api): dummy mock sampai API siap. Ganti tiga baris di bawah dengan
+        //  return remoteDataSource.getVirtualAccountInquiry(request).result
+        //      ?.toDomain() ?: error("Empty VA inquiry")
+        delay(MOCK_DELAY)
+        return mockInquiry(request).toDomain() ?: error("Empty VA inquiry")
+    }
+
+    // TODO(va-inquiry-api): hapus bersama delay(MOCK_DELAY) di inquireVirtualAccount
+    private fun mockInquiry(request: VirtualAccountInquiryRequest): VirtualAccountInquiryResponse {
+        val service = MOCK_SERVICES.firstOrNull { it.serviceCode == request.serviceCode }
+        return VirtualAccountInquiryResponse(
+            inquiryId = "INQ-20261208-00981234",
+            inquiryExpiresAt = "2026-12-08T02:40:00Z",
+            billStatus = "ACTIVE",
+            recipient = VirtualAccountInquiryRecipientResponse(
+                serviceCode = request.serviceCode,
+                serviceName = service?.name,
+                categoryId = service?.categoryId,
+                categoryName = service?.categoryName,
+                fullVaNumber = request.fullVaNumber,
+                prefixCode = request.prefixCode,
+                subscriberNumber = request.subscriberNumber,
+                customerName = "BUDI SANTOSO",
+                billerReference = "BILL-BLT-202612-8821",
+            ),
+            billing = VirtualAccountInquiryBillingResponse(
+                billingType = "FIXED",
+                currency = "IDR",
+                billAmount = 350_000,
+                adminFee = 2_500,
+                totalAmount = 352_500,
+                billExpiresAt = "2026-12-10T16:59:59Z",
+            ),
+            amountComparison = VirtualAccountAmountComparisonResponse(
+                hasAmountChanged = false,
+                currentBillAmount = 350_000,
+            ),
+            additionalInfo = listOf(
+                VirtualAccountAdditionalInfoResponse(label = "Jenis Pajak", value = "PBB-P2"),
+                VirtualAccountAdditionalInfoResponse(label = "Masa Pajak", value = "2026"),
+            ),
+            savedRecipientState = VirtualAccountSavedRecipientStateResponse(
+                isAlreadySaved = false,
+                currentSavedCount = 14,
+                maxSavedLimit = 20,
+                canSaveMore = true,
+            ),
+            dailyLimitInfo = VirtualAccountDailyLimitInfoResponse(
+                dailyLimit = 50_000_000,
+                usedToday = 1_200_000,
+                remainingDailyLimit = 48_800_000,
+            ),
         )
     }
 }

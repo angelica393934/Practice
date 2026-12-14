@@ -6,13 +6,17 @@ import androidx.paging.map
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountCategoriesResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountCategoryResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountFormatResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountInquiryResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountRecentTransactionsResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountTransactionDetailResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountTransactionResponse
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountAdditionalInfo
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountCategory
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountDailyLimit
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountFormat
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountInquiry
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountSavedRecipientState
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountService
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransaction
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransactionDetail
@@ -99,6 +103,57 @@ fun VirtualAccountTransactionResponse.toDomain(): VirtualAccountTransaction? {
 // The spec sends "VA 905328000123456"; keep only the number so the UI decides how to label it
 private fun String?.toVaDigits(): String =
     orEmpty().trim().removePrefix(VA_NUMBER_LABEL).filterNot { it.isWhitespace() }
+
+// Inquiry tanpa id atau tanpa nomor VA tidak bisa dibayar, jadi dibuang
+fun VirtualAccountInquiryResponse.toDomain(): VirtualAccountInquiry? {
+    val inquiryId = inquiryId?.takeIf { it.isNotBlank() } ?: return null
+    val recipient = recipient ?: return null
+    val fullVaNumber = recipient.fullVaNumber.toVaDigits().takeIf { it.isNotEmpty() } ?: return null
+    val saved = savedRecipientState
+    return VirtualAccountInquiry(
+        inquiryId = inquiryId,
+        inquiryExpiresAt = inquiryExpiresAt.orEmpty(),
+        billStatus = billStatus.orEmpty(),
+        serviceCode = recipient.serviceCode.orEmpty(),
+        serviceName = recipient.serviceName.orEmpty(),
+        categoryId = recipient.categoryId.orEmpty(),
+        categoryName = recipient.categoryName.orEmpty(),
+        fullVaNumber = fullVaNumber,
+        prefixCode = recipient.prefixCode.orEmpty(),
+        subscriberNumber = recipient.subscriberNumber.orEmpty(),
+        customerName = recipient.customerName.orEmpty(),
+        billerReference = recipient.billerReference.orEmpty(),
+        billingType = billing?.billingType.orEmpty(),
+        currency = billing?.currency.orEmpty(),
+        billAmount = billing?.billAmount ?: 0L,
+        adminFee = billing?.adminFee ?: 0L,
+        totalAmount = billing?.totalAmount ?: 0L,
+        minAmount = billing?.minAmount,
+        maxAmount = billing?.maxAmount,
+        billExpiresAt = billing?.billExpiresAt.orEmpty(),
+        hasAmountChanged = amountComparison?.hasAmountChanged ?: false,
+        previousBillAmount = amountComparison?.previousBillAmount,
+        additionalInfo = additionalInfo.orEmpty().mapNotNull { info ->
+            val label = info.label?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            VirtualAccountAdditionalInfo(label = label, value = info.value.orEmpty())
+        },
+        savedRecipient = VirtualAccountSavedRecipientState(
+            isAlreadySaved = saved?.isAlreadySaved ?: false,
+            savedRecipientId = saved?.savedRecipientId,
+            savedAlias = saved?.savedAlias,
+            currentSavedCount = saved?.currentSavedCount ?: 0,
+            maxSavedLimit = saved?.maxSavedLimit ?: 0,
+            canSaveMore = saved?.canSaveMore ?: true,
+        ),
+        dailyLimit = dailyLimitInfo?.let {
+            VirtualAccountDailyLimit(
+                dailyLimit = it.dailyLimit ?: 0L,
+                usedToday = it.usedToday ?: 0L,
+                remainingDailyLimit = it.remainingDailyLimit ?: 0L,
+            )
+        },
+    )
+}
 
 // TODO(unconfirmed): the detail API is a proposal. A missing id falls back to the one that was
 //  requested, so "Perbarui Status" can still reload it

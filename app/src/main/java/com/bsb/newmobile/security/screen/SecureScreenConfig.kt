@@ -18,6 +18,7 @@ import com.bsb.newmobile.navigation.destination.TermAndConditionsDestination
 import com.bsb.newmobile.navigation.destination.TransferAckDestination
 import com.bsb.newmobile.navigation.destination.VirtualAccountAckDestination
 import com.bsb.newmobile.navigation.destination.VirtualAccountCategoryDestination
+import com.bsb.newmobile.transaction.navigation.VirtualAccountInputDestination
 import com.bsb.newmobile.transaction.navigation.VirtualAccountListDestination
 import com.bsb.newmobile.transaction.navigation.VirtualAccountRecentTransactionsDestination
 
@@ -61,6 +62,7 @@ object SecureScreenConfig {
             VirtualAccountCategoryDestination::class,
             VirtualAccountListDestination::class,
             VirtualAccountRecentTransactionsDestination::class,
+            VirtualAccountInputDestination::class ,
         ),
     )
 

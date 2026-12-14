@@ -11,8 +11,12 @@ import com.bsb.newmobile.navigation.destination.HomeDashboardDestination
 import com.bsb.newmobile.navigation.destination.VirtualAccountAckDestination
 import com.bsb.newmobile.navigation.destination.VirtualAccountCategoryDestination
 import com.bsb.newmobile.navigation.goTo
+import com.bsb.newmobile.navigation.replaceLast
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountService
 import com.bsb.newmobile.transaction.presentation.virtualaccount.ack.VirtualAccountAckViewModel
 import com.bsb.newmobile.transaction.presentation.virtualaccount.category.VirtualAccountCategoryRoute
+import com.bsb.newmobile.transaction.presentation.virtualaccount.input.VirtualAccountInputRoute
+import com.bsb.newmobile.transaction.presentation.virtualaccount.input.VirtualAccountInputService
 import com.bsb.newmobile.transaction.presentation.virtualaccount.list.VirtualAccountListRoute
 import com.bsb.newmobile.transaction.presentation.virtualaccount.recent.VirtualAccountRecentTransactionsRoute
 
@@ -43,15 +47,32 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
         )
     }
 
-    entry<VirtualAccountListDestination> { key ->
+    entry<VirtualAccountListDestination>(
+        clazzContentKey = { key -> "VirtualAccountList-${key.categoryId}" }
+    ) { key ->
         VirtualAccountListRoute(
             categoryId = key.categoryId,
             categoryName = key.categoryName,
-            onNavigateBack = {
-                backStack.back()
-            },
-            // TODO(va-input): navigate to the VA number input once that screen exists
-            onNavigateToService = {},
+            onNavigateBack = { backStack.back() },
+            onNavigateToService = { service -> backStack.goToVirtualAccountInput(service) },
+        )
+    }
+
+    entry<VirtualAccountInputDestination> { key ->
+        VirtualAccountInputRoute(
+            service = VirtualAccountInputService(
+                serviceCode = key.serviceCode,
+                serviceName = key.serviceName,
+                logoUrl = key.logoUrl,
+                prefixCode = key.prefixCode,
+                subscriberNumberMinLength = key.subscriberNumberMinLength,
+                subscriberNumberMaxLength = key.subscriberNumberMaxLength,
+            ),
+            initialSubscriberNumber = key.subscriberNumber,
+            onNavigateBack = { backStack.back() },
+            onChangeService = { number -> backStack.backWithVaDraft(number) },
+            // TODO(va-payment-confirmation): buka halaman konfirmasi/nominal setelah screen itu ada
+            onNavigateToPaymentConfirmation = { _, _ -> },
         )
     }
 
@@ -84,4 +105,35 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
             },
         )
     }
+}
+// Kembali ke daftar layanan sambil menitipkan nomor yang sudah diketik
+private fun MutableList<AppNavKey>.backWithVaDraft(subscriberNumber: String) {
+    val draft = subscriberNumber.ifEmpty { null }
+    back()
+    when (val current = lastOrNull()) {
+        is VirtualAccountListDestination -> replaceLast(current.copy(draftSubscriberNumber = draft))
+        // Halaman input dibuka tanpa daftar di bawahnya (mis. "Bayar Lagi"), buka daftar pencarian
+        else -> goTo(VirtualAccountListDestination(draftSubscriberNumber = draft))
+    }
+}
+
+// Draft dipakai sekali: dibawa ke halaman input baru lalu dihapus dari daftar
+private fun MutableList<AppNavKey>.goToVirtualAccountInput(service: VirtualAccountService) {
+    val listIndex = indexOfLast { it is VirtualAccountListDestination }
+    val list = getOrNull(listIndex) as? VirtualAccountListDestination
+    val draft = list?.draftSubscriberNumber.orEmpty()
+    if (list != null && draft.isNotEmpty()) {
+        this[listIndex] = list.copy(draftSubscriberNumber = null)
+    }
+    goTo(
+        VirtualAccountInputDestination(
+            serviceCode = service.serviceCode,
+            serviceName = service.name,
+            logoUrl = service.logoUrl,
+            prefixCode = service.format.prefixCode,
+            subscriberNumberMinLength = service.format.subscriberNumberMinLength,
+            subscriberNumberMaxLength = service.format.subscriberNumberMaxLength,
+            subscriberNumber = draft,
+        )
+    )
 }

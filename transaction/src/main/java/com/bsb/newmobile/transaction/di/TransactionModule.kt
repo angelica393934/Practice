@@ -13,6 +13,8 @@ import com.bsb.newmobile.transaction.domain.usecase.GetVirtualAccountTransaction
 import com.bsb.newmobile.transaction.domain.usecase.GetVirtualAccountTransactionDetailUseCaseImpl
 import com.bsb.newmobile.transaction.domain.usecase.GetVirtualAccountsUseCase
 import com.bsb.newmobile.transaction.domain.usecase.GetVirtualAccountsUseCaseImpl
+import com.bsb.newmobile.transaction.domain.usecase.InquireVirtualAccountUseCase
+import com.bsb.newmobile.transaction.domain.usecase.InquireVirtualAccountUseCaseImpl
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -55,6 +57,10 @@ abstract class TransactionModule {
         impl: GetVirtualAccountTransactionDetailUseCaseImpl
     ): GetVirtualAccountTransactionDetailUseCase
 
+    @Binds
+    abstract fun bindInquireVirtualAccountUseCase(
+        impl: InquireVirtualAccountUseCaseImpl
+    ): InquireVirtualAccountUseCase
     companion object {
         @Provides
         @Singleton

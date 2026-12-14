@@ -23,6 +23,25 @@
     <string name="title_va_recent_transactions_failed">Transaksi belum bisa dimuat</string>
     <string name="desc_va_recent_transactions_failed">Periksa koneksi internet Anda, lalu coba lagi.</string>
 
+    <!-- VA Input -->
+    <string name="title_va_input">Masukkan Nomor VA</string>
+    <string name="label_va_payment">Pembayaran</string>
+    <string name="action_va_change">Ubah</string>
+    <string name="label_va_virtual_account">Virtual Account</string>
+    <string name="hint_va_input">Masukkan Virtual Account Anda</string>
+    <string name="hint_va_input_rest">Masukkan sisa angka setelah %1$s</string>
+    <string name="action_va_continue">Lanjutkan</string>
+    <string name="title_va_payment_detail">Detail Pembayaran</string>
+    <string name="label_va_payment_destination">Tujuan Pembayaran</string>
+    <string name="message_va_ensure_number_correct">Pastikan nomor sudah sesuai</string>
+    <string name="label_va_save_destination">Simpan Tujuan Pembayaran</string>
+    <string name="label_va_alias_name">Nama Alias</string>
+    <string name="hint_va_alias_name">Masukkan nama alias</string>
+    <string name="message_va_already_saved">Tujuan pembayaran ini sudah tersimpan.</string>
+    <string name="message_va_save_limit_reached">Daftar tujuan pembayaran tersimpan sudah penuh.</string>
+    <string name="title_va_cannot_be_processed">Nomor Virtual Account Tidak Ditemukan</string>
+    <string name="Ok">Ok</string>
+
     <!-- VA ACK -->
     <string name="title_va_payment_success">Pembayaran Berhasil</string>
     <string name="title_va_payment_failed">Pembayaran Gagal</string>
