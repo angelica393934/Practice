@@ -8,7 +8,14 @@ data class TransferService(
     val maxAmount: Long = 0L,
     val dailyLimit: TransferDailyLimit? = null,
     val availableMaxAmount: Long = 0L,
+    val status: TransferServiceStatus = TransferServiceStatus.AVAILABLE,
 )
+
+enum class TransferServiceStatus {
+    AVAILABLE,
+    COMING_SOON,
+    MAINTENANCE,
+}
 
 data class TransferDailyLimit(
     val maxAmount: Long = 0L,

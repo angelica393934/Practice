@@ -12,11 +12,7 @@ interface IsTransferOtpRequiredUseCase {
 
 class IsTransferOtpRequiredUseCaseImpl @Inject constructor() : IsTransferOtpRequiredUseCase {
     override suspend fun invoke(quote: TransferQuote): Boolean {
-        // TODO(transfer-otp): OTP is required once a configurable limit is reached. The source of
-        //  that limit (quote response flag, remote config, profile limit, ...) is not defined yet.
-        //  Until then OTP is never required, so the transfer flow stays confirmation -> MPIN.
-        //  Return true here to try the OTP screen against the mocked repository.
-        return true
+        return quote.isOtpRequired
     }
 }
 

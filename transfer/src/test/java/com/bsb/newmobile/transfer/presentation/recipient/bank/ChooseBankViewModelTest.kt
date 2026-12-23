@@ -38,7 +38,7 @@ class ChooseBankViewModelTest {
     }
 
     @Test
-    fun `when initialized then loads banks and only shows same bank`() = runTest {
+    fun `when initialized then loads banks and shows same and other banks`() = runTest {
         createViewModel()
 
         viewModel.state.test {
@@ -46,14 +46,14 @@ class ChooseBankViewModelTest {
             assertEquals(mockBanks, state.banks)
             assertEquals(1, state.sameBanks.size)
             assertEquals("BSB", state.sameBanks.first().bankCode)
-            // Other banks are disabled for now
-            assertTrue(state.otherBanks.isEmpty())
+            assertEquals(1, state.otherBanks.size)
+            assertEquals("MANDIRI", state.otherBanks.first().bankCode)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun `when search query updated with other bank then no bank is shown`() = runTest {
+    fun `when search query updated with other bank then shows filtered other bank`() = runTest {
         createViewModel()
 
         viewModel.onIntent(ChooseBankIntent.UpdateSearchQuery("Mandiri"))
@@ -62,7 +62,8 @@ class ChooseBankViewModelTest {
             val state = awaitItem()
             assertEquals("Mandiri", state.searchQuery)
             assertTrue(state.sameBanks.isEmpty())
-            assertTrue(state.otherBanks.isEmpty())
+            assertEquals(1, state.otherBanks.size)
+            assertEquals("MANDIRI", state.otherBanks.first().bankCode)
             cancelAndIgnoreRemainingEvents()
         }
     }

@@ -13,19 +13,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.bsb.newmobile.core.utils.safeClickable
+import com.bsb.newmobile.coreui.R
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 
-/**
- * Tombol kecil berbentuk pill untuk aksi ubah/ganti (mis. ganti layanan VA, ganti rekening).
- */
 @Composable
 fun BsbChangeButton(
-    text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -33,7 +31,8 @@ fun BsbChangeButton(
     containerColor: Color = Bsb.Color.BG.Brand50,
     contentColor: Color = Bsb.Color.Text.Brand500,
     borderColor: Color = Bsb.Color.Border.Brand500,
-    textStyle: TextStyle = Bsb.Font.BodyXS.Bold,
+    textButton : String = stringResource(R.string.action_change),
+    textStyle: TextStyle = Bsb.Font.BodyS.Bold,
 ) {
     Box(
         modifier = modifier
@@ -45,11 +44,11 @@ fun BsbChangeButton(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = Dimension.SIZE_14, vertical = Dimension.SIZE_10),
+            .padding(horizontal = Dimension.SIZE_14, vertical = Dimension.SIZE_8),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text,
+            text = textButton,
             style = textStyle,
             color = contentColor,
             maxLines = 1,
@@ -62,7 +61,6 @@ fun BsbChangeButton(
 private fun BsbChangeButtonPreview() {
     Surface(modifier = Modifier.padding(Dimension.SIZE_16)) {
         BsbChangeButton(
-            text = "Ubah",
             onClick = {},
         )
     }

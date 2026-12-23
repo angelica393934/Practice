@@ -9,6 +9,7 @@ interface InquireVirtualAccountUseCase {
         serviceCode: String,
         prefixCode: String,
         subscriberNumber: String,
+        savedRecipientId: String? = null,
     ): VirtualAccountInquiry
 }
 
@@ -20,5 +21,11 @@ class InquireVirtualAccountUseCaseImpl @Inject constructor(
         serviceCode: String,
         prefixCode: String,
         subscriberNumber: String,
-    ): VirtualAccountInquiry = repository.inquireVirtualAccount(serviceCode, prefixCode, subscriberNumber)
+        savedRecipientId: String?,
+    ): VirtualAccountInquiry = repository.inquireVirtualAccount(
+        serviceCode = serviceCode,
+        prefixCode = prefixCode,
+        subscriberNumber = subscriberNumber,
+        savedRecipientId = savedRecipientId,
+    )
 }

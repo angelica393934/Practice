@@ -21,20 +21,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.bsb.newmobile.core.utils.safeClickable
-import com.bsb.newmobile.coreui.atom.image.FlexibleImage
-import com.bsb.newmobile.coreui.atom.image.model.ImageConfig
-import com.bsb.newmobile.coreui.atom.image.model.ImageSize
 import com.bsb.newmobile.coreui.atom.loading.BsbShimmerBox
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
-import com.bsb.newmobile.transaction.R
 import com.bsb.newmobile.coreui.R as CoreUiR
 
 private val ItemCardShape = RoundedCornerShape(Bsb.Radius.JustSmall)
@@ -54,6 +49,7 @@ internal fun VirtualAccountItemCard(
     logoSize: Dp = ITEM_LOGO_SIZE,
     titleStyle: TextStyle = Bsb.Font.BodyS.Medium,
     subtitleSpacing: Dp = Dimension.SIZE_2,
+    categoryIconUrl: String = "",
 ) {
     Row(
         modifier = modifier
@@ -65,14 +61,11 @@ internal fun VirtualAccountItemCard(
             .padding(horizontal = Dimension.SIZE_16, vertical = Dimension.SIZE_12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FlexibleImage(
-            style = ImageConfig.Url(
-                url = logoUrl,
-                placeholder = R.drawable.ic_va_category_placeholder,
-                contentDescription = title,
-                contentScale = ContentScale.Fit,
-                size = ImageSize.Fixed(logoSize, logoSize),
-            ),
+        VirtualAccountServiceLogo(
+            logoUrl = logoUrl,
+            categoryIconUrl = categoryIconUrl,
+            contentDescription = title,
+            size = logoSize,
         )
         Spacer(modifier = Modifier.width(Dimension.SIZE_12))
         Column(modifier = Modifier.weight(1f)) {

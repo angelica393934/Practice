@@ -44,6 +44,8 @@ fun TransactionItemResponse.toDomain(fallbackAccountNumber: String? = null): Tra
         status = status,
         sourceAccount = sourceAccount,
         destinationAccount = destinationAccount,
+        // TODO(unconfirmed): a missing isRead is treated as read (U9)
+        isRead = isRead ?: true,
     )
 }
 
@@ -72,6 +74,8 @@ fun TransferItemResponse.toDomain(): TransactionHistoryItem {
         status = status,
         sourceAccount = sourceAccountNumber,
         destinationAccount = destinationAccountNumber,
+        // TODO(unconfirmed): a missing isRead is treated as read (U9)
+        isRead = isRead ?: true,
     )
 }
 

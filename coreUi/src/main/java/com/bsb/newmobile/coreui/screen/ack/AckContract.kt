@@ -11,6 +11,7 @@ sealed interface AckIntent {
     data class LoadReceipt(val id: String) : AckIntent
     data object ClickSaveReceipt : AckIntent
     data object ClickShareReceipt : AckIntent
+    data object ClickPayAgain : AckIntent
     data object ClickRecheckStatus : AckIntent
     data object ClickBackToHome : AckIntent
     data object ClickScheduledList : AckIntent
@@ -25,6 +26,7 @@ sealed interface AckEvent {
 sealed interface AckEffect {
     data object NavigateToHome : AckEffect
     data object NavigateToScheduledList : AckEffect
+    data object NavigateToPayAgain : AckEffect
     data class ShowToast(val message: String) : AckEffect
     data class ShareReceipt(val receipt: AckReceipt) : AckEffect
     data class SaveReceipt(val receipt: AckReceipt) : AckEffect

@@ -34,7 +34,7 @@ class VirtualAccountRecentTransactionsViewModel @Inject constructor(
                 sendEffect(VirtualAccountRecentTransactionsEffect.NavigateToNewPayment)
 
             is VirtualAccountRecentTransactionsIntent.ClickTransaction ->
-                sendEffect(VirtualAccountRecentTransactionsEffect.NavigateToPayAgain(intent.transaction))
+                sendEffect(VirtualAccountRecentTransactionsEffect.NavigateToReceipt(intent.transaction))
         }
     }
 

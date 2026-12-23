@@ -22,6 +22,7 @@ data class VirtualAccountInquiry(
     val minAmount: Long? = null,
     val maxAmount: Long? = null,
     val billExpiresAt: String = "",
+    val additionalNote: String? = null,
     val hasAmountChanged: Boolean = false,
     val previousBillAmount: Long? = null,
     val additionalInfo: List<VirtualAccountAdditionalInfo> = emptyList(),

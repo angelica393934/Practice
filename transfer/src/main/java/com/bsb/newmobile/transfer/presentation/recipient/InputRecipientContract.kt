@@ -3,10 +3,9 @@ package com.bsb.newmobile.transfer.presentation.recipient
 import com.bsb.newmobile.core.error.GeneralError
 import com.bsb.newmobile.transfer.domain.model.Bank
 import com.bsb.newmobile.transfer.domain.model.RecipientInquiry
-import com.bsb.newmobile.transfer.util.constants.TransferConstants
 
 data class InputRecipientState(
-    val selectedBank: Bank? = Bank(bankCode = TransferConstants.BSB_BANK_CODE, bankName = TransferConstants.BSB_BANK_NAME, isSameBank = true),
+    val selectedBank: Bank? = null,
     val accountNumber: String = "",
     val isLoading: Boolean = false,
     val inquiryResult: RecipientInquiry? = null,

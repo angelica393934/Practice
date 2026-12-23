@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.bsb.newmobile.core.utils.parseYearMonthIndonesian
@@ -36,20 +35,20 @@ import java.time.temporal.ChronoUnit
 import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
 import com.bsb.newmobile.coreui.atom.image.BsbInitialAvatar
 import com.bsb.newmobile.coreui.atom.loading.BsbCircularLoadingIndicator
+import com.bsb.newmobile.coreui.atom.number.FormattedCurrencyText
 import com.bsb.newmobile.coreui.molecule.bottomsheet.BsbBottomSheet
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
-import com.bsb.newmobile.coreui.theme.primitives.TextSize
 import com.bsb.newmobile.transfer.R
 import com.bsb.newmobile.transfer.domain.model.TransferAccountParty
 import com.bsb.newmobile.transfer.domain.model.TransferQuote
-import com.bsb.newmobile.transfer.presentation.detail.component.FormattedCurrencyText
-import com.bsb.newmobile.transfer.util.CurrencyFormatter
+import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceCatalog
+import com.bsb.newmobile.transfer.presentation.detail.model.TransferServicePreviewData
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransferConfirmationBottomSheet(
-    quote: TransferQuote?,
+    confirmation: TransferConfirmation?,
     isScheduledTransfer: Boolean = false,
     scheduledDate: ScheduledDate? = null,
     isLoading: Boolean = false,
@@ -58,7 +57,7 @@ fun TransferConfirmationBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
-    if (quote == null) return
+    if (confirmation == null) return
 
     BsbBottomSheet(
         onDismissRequest = onDismiss,
@@ -69,7 +68,7 @@ fun TransferConfirmationBottomSheet(
         modifier = modifier,
     ) {
         TransferConfirmationContent(
-            quote = quote,
+            confirmation = confirmation,
             isScheduledTransfer = isScheduledTransfer,
             scheduledDate = scheduledDate,
             isLoading = isLoading,
@@ -80,12 +79,13 @@ fun TransferConfirmationBottomSheet(
 
 @Composable
 private fun TransferConfirmationContent(
-    quote: TransferQuote,
+    confirmation: TransferConfirmation,
     isScheduledTransfer: Boolean,
     scheduledDate: ScheduledDate?,
     isLoading: Boolean,
     onConfirm: () -> Unit,
 ) {
+    val quote = confirmation.quote
     val scrollState = rememberScrollState()
 
     Column(
@@ -350,7 +350,7 @@ private fun TransferConfirmationContent(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        text = quote.serviceLabel.ifBlank { stringResource(R.string.title_transfer_same_bank) },
+                        text = confirmation.serviceLabel.ifBlank { stringResource(R.string.title_transfer_same_bank) },
                         style = Bsb.Font.BodyS.Medium,
                         color = Bsb.Color.Text.Neutral950,
                         textAlign = TextAlign.End,
@@ -370,7 +370,7 @@ private fun TransferConfirmationContent(
                         color = Bsb.Color.Text.Neutral600,
                         modifier = Modifier.weight(1f),
                     )
-                    FormattedCurrencyText(amount = quote.amount, color = Bsb.Color.Text.Neutral950)
+                    FormattedCurrencyText(amount = quote.amount)
                 }
 
                 Spacer(modifier = Modifier.height(Dimension.SIZE_12))
@@ -386,8 +386,12 @@ private fun TransferConfirmationContent(
                         color = Bsb.Color.Text.Neutral600,
                         modifier = Modifier.weight(1f),
                     )
-                    if (quote.fee > 0L) {
-                        FormattedCurrencyText(amount = quote.fee, color = Bsb.Color.Text.Neutral950)
+                    if (confirmation.fee > 0L) {
+                        FormattedCurrencyText(
+                            amount = confirmation.fee,
+                            isBold = confirmation.transferService != null,
+                            color = Bsb.Color.Text.Neutral950,
+                        )
                     } else {
                         Text(
                             text = stringResource(R.string.label_free),
@@ -416,9 +420,11 @@ private fun TransferConfirmationContent(
                         modifier = Modifier.weight(1f),
                     )
                     FormattedCurrencyText(
-                        amount = quote.total,
-                        isBold = true,
-                        color = Bsb.Color.Primitive.Green700,
+                        amount = confirmation.total,
+                        style = Bsb.Font.BodyM.Bold,
+                        color = Bsb.Color.Text.Success600,
+                        centsStyle = Bsb.Font.BodyXXS.Medium,
+                        centsColor = Bsb.Color.Text.Success600,
                     )
                 }
 
@@ -444,7 +450,7 @@ private fun TransferConfirmationContent(
                             modifier = Modifier.weight(1f),
                         )
                         FormattedCurrencyText(
-                            amount = quote.total * count,
+                            amount = confirmation.total * count,
                             color = Bsb.Color.Text.Neutral600,
                         )
                     }
@@ -468,7 +474,7 @@ private fun TransferConfirmationContent(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        painter = painterResource(id = Bsb.Icon.sys.document),
+                        painter = painterResource(id = Bsb.Icon.sys.noteTransfer),
                         contentDescription = null,
                         tint = Bsb.Color.Primitive.Neutral950,
                         modifier = Modifier.size(Dimension.SIZE_20),
@@ -535,6 +541,15 @@ private fun TransferConfirmationContent(
 
         Spacer(modifier = Modifier.height(Dimension.SIZE_16))
 
+        if (!confirmation.matchesQuote) {
+            Text(
+                text = stringResource(R.string.error_interbank_confirmation_mismatch),
+                style = Bsb.Font.BodyXS.Regular,
+                color = Bsb.Color.Text.Danger500,
+            )
+            Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+        }
+
         // Action Button
         if (isLoading) {
             Box(
@@ -551,6 +566,7 @@ private fun TransferConfirmationContent(
                 text = buttonText,
                 variant = BsbButtonVariant.PRIMARY,
                 containerBrush = Bsb.Color.GradientButton.Primary,
+                enabled = confirmation.matchesQuote,
                 onClick = onConfirm,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -585,42 +601,15 @@ private fun DetailRow(
     }
 }
 
-@Composable
-private fun FormattedCurrencyText(
-    amount: Long,
-    modifier: Modifier = Modifier,
-    isBold: Boolean = false,
-    color: Color = Bsb.Color.Primitive.Neutral700,
-) {
-    val amountStr = "Rp${CurrencyFormatter.formatNumber(amount)}"
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.Top,
-    ) {
-        Text(
-            text = amountStr,
-            style = if (isBold) Bsb.Font.BodyM.Bold else Bsb.Font.BodyS.Medium,
-            color = color,
-        )
-        Text(
-            text = "00",
-            style = Bsb.Font.BodyXS.Regular.copy(
-                fontSize = TextSize.SIZE_8,
-                fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-            ),
-            color = color,
-            modifier = Modifier.padding(top = Dimension.SIZE_2),
-        )
-    }
-}
-
 @Preview(name = "Transfer Confirmation Bottom Sheet", showBackground = true, widthDp = 393, heightDp = 852)
 @Composable
 private fun TransferConfirmationBottomSheetPreview() {
+    val service = TransferServicePreviewData.options.first { it.code == TransferServiceCatalog.CODE_ONLINE }
+    val amount = 1_000_000L
     val sampleQuote = TransferQuote(
         quoteId = "123",
-        transferType = "BSB",
-        serviceLabel = "Transfer Online",
+        transferType = "014",
+        serviceLabel = service.name,
         executionLabel = "Segera",
         source = TransferAccountParty(
             accountNumber = "1987212345",
@@ -632,16 +621,16 @@ private fun TransferConfirmationBottomSheetPreview() {
             bankName = "Bank BCA",
             accountNumber = "7061234567",
         ),
-        amount = 1_000_000L,
-        fee = 6_500L,
-        total = 1_006_500L,
+        amount = amount,
+        fee = service.fee,
+        total = amount + service.fee,
         note = "Patungan futsal malam minggu ini",
         expiresIn = 300,
     )
     androidx.compose.material3.Surface {
         Column(modifier = Modifier.padding(Dimension.SIZE_24)) {
             TransferConfirmationContent(
-                quote = sampleQuote,
+                confirmation = TransferConfirmation(sampleQuote, service),
                 isScheduledTransfer = true,
                 scheduledDate = ScheduledDate(
                     frequency = ScheduledFrequency.ONCE,

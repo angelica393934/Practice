@@ -225,4 +225,12 @@
     <string name="label_home_info_message_3">Pastikan data keamanan Anda tetap rahasia.</string>
     <string name="choose_source_account">Pilih Rekening Utama Anda</string>
 
+    <string name="title_notification">Notifikasi</string>
+    <string name="notification_tab_transaction">Transaksi</string>
+    <string name="notification_tab_promo">Promo</string>
+    <string name="notification_tab_info">Info</string>
+    <string name="action_mark_all_as_read">Tandai Terbaca Semua</string>
+    <string name="title_empty_notification">Belum Ada Notifikasi</string>
+    <string name="desc_empty_notification">Notifikasi Anda akan tampil di sini.</string>
+    <string name="error_mark_all_as_read">Gagal menandai notifikasi sebagai terbaca</string>
 </resources>

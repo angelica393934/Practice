@@ -8,6 +8,8 @@ import com.bsb.newmobile.dashboard.data.model.request.NewsDetailRequest
 import com.bsb.newmobile.dashboard.data.model.request.NotificationDetailRequest
 import com.bsb.newmobile.dashboard.data.model.response.MenuResponse
 import com.bsb.newmobile.dashboard.data.model.response.NotificationResponse
+import com.bsb.newmobile.dashboard.data.model.request.UnreadNotificationCountRequest
+import com.bsb.newmobile.dashboard.data.model.response.UnreadNotificationCountResponse
 import javax.inject.Inject
 
 class DashboardRemoteDataSourceImpl @Inject constructor(
@@ -42,8 +44,10 @@ class DashboardRemoteDataSourceImpl @Inject constructor(
         return safeApiCall { apiClient.getNewsDetail(request) }
     }
 
-    override suspend fun getUnreadNotificationCount(): ApiResponse<Unit> {
-        return safeApiCall { apiClient.getUnreadNotificationCount() }
+    override suspend fun getUnreadNotificationCount(
+        request: UnreadNotificationCountRequest
+    ): ApiResponse<UnreadNotificationCountResponse> {
+        return safeApiCall { apiClient.getUnreadNotificationCount(request) }
     }
 
     override suspend fun getNotificationDetail(request: NotificationDetailRequest): ApiResponse<Unit> {

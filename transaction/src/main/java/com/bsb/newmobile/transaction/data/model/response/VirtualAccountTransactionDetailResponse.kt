@@ -3,7 +3,6 @@ package com.bsb.newmobile.transaction.data.model.response
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// TODO(unconfirmed): the whole contract is a backend proposal, so every field is nullable
 @Serializable
 data class VirtualAccountTransactionDetailResponse(
     @SerialName("transactionId")
@@ -26,7 +25,6 @@ data class VirtualAccountTransactionDetailResponse(
     val additionalInfo: List<VirtualAccountAdditionalInfoResponse>? = null,
     @SerialName("saveRecipientResult")
     val saveRecipientResult: VirtualAccountSaveRecipientResultResponse? = null,
-    // TODO(unconfirmed): shape of a failure, only "message" is read
     @SerialName("failure")
     val failure: VirtualAccountFailureResponse? = null,
 )
@@ -60,11 +58,11 @@ data class VirtualAccountAmountsResponse(
     @SerialName("currency")
     val currency: String? = null,
     @SerialName("billAmount")
-    val billAmount: Long? = null,
+    val billAmount: VirtualAccountAmount? = null,
     @SerialName("adminFee")
-    val adminFee: Long? = null,
+    val adminFee: VirtualAccountAmount? = null,
     @SerialName("totalAmount")
-    val totalAmount: Long? = null,
+    val totalAmount: VirtualAccountAmount? = null,
 )
 
 @Serializable

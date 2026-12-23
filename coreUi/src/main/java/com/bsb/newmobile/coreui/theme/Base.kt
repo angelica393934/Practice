@@ -93,6 +93,9 @@ abstract class BaseBsbIllustration {
     abstract val ScheduledTransferFullControl: Int
     abstract val ScheduledTransferNotifications: Int
     abstract val CategoryFailedLoad: Int
+    abstract val EmptyFolder: Int
+    abstract val EmptySearch: Int
+    abstract val DeleteConfirmation: Int
 
     abstract val Empty: EmptyState
 }

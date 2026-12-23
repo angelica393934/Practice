@@ -54,7 +54,7 @@ class DateWindowStrategy(
     override fun nextKey(key: DateWindowKey, loadSize: Int, result: PagingResult<*>): DateWindowKey? =
         when {
             // full page: this month may have more, continue at the next offset
-            result.items.size >= loadSize -> key.copy(offset = key.offset + result.items.size)
+            result.fetchedCount >= loadSize -> key.copy(offset = key.offset + result.fetchedCount)
             // short page and the range start is reached: nothing older
             key.dateWindow.start <= range.start -> null
             // short page: this month is done, go to the previous month from offset 0

@@ -34,8 +34,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
 import com.bsb.newmobile.accountsummary.presentation.transactionhistory.components.TransactionDateHeaderShimmer
 import com.bsb.newmobile.accountsummary.presentation.transactionhistory.components.TransactionDatePickerBottomSheet
 import com.bsb.newmobile.accountsummary.presentation.transactionhistory.components.TransactionEmptyStateView
@@ -52,6 +50,7 @@ import com.bsb.newmobile.coreui.molecule.topbar.BsbTopBarVariant
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import com.bsb.newmobile.dashboard.R
+import com.bsb.newmobile.dashboard.presentation.common.stickyDateItems
 import com.bsb.newmobile.dashboard.presentation.message.components.MessageCategorySection
 import com.bsb.newmobile.dashboard.presentation.message.components.MessageDateHeader
 import com.bsb.newmobile.dashboard.presentation.message.components.MessageEmptyFilterView
@@ -89,6 +88,7 @@ fun MessageRoute(
             when (effect) {
                 is MessageEffect.NavigateToDetail -> {
                     onNavigateToDetail(effect.item)
+                    // TODO(unconfirmed): every message opens TransferAck for now (U14)
                     val reference =
                         effect.item.reference?.takeIf { it.isNotBlank() } ?: effect.item.id
                     onNavigateToTransferAck(reference)
@@ -174,6 +174,7 @@ private fun MessageScreenContent(
 
             MessageCategorySection(
                 selectedCategory = state.selectedCategory,
+                transferUnreadCount = state.transferUnreadCount,
                 onCategorySelected = { category -> onIntent(MessageIntent.SelectCategory(category)) },
             )
             if (state.selectedCategory == MessageCategory.PAYMENT_PURCHASE) {
@@ -192,15 +193,6 @@ private fun MessageScreenContent(
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
-                    if (state.selectedCategory == MessageCategory.PAYMENT_PURCHASE) {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            item(key = "coming_soon") {
-                                MessageEmptyView(
-                                    modifier = Modifier.fillParentMaxSize()
-                                )
-                            }
-                        }
-                    }
                     Column(modifier = Modifier.fillMaxSize()) {
                         MessageHeaderSection(
                             onSearchClick = { onIntent(MessageIntent.OpenFilterBottomSheet) }
@@ -284,12 +276,12 @@ private fun MessageScreenContent(
                                         LazyColumn(
                                             modifier = Modifier.fillMaxSize()
                                         ) {
-                                            items(
-                                                count = lazyPagingItems.itemCount,
-                                                key = lazyPagingItems.itemKey { it.key },
-                                                contentType = lazyPagingItems.itemContentType { it::class },
-                                            ) { index ->
-                                                when (val item = lazyPagingItems[index]) {
+                                            stickyDateItems(
+                                                items = lazyPagingItems,
+                                                isHeader = { it is MessageUiItem.Header },
+                                                key = { it.key },
+                                            ) { item ->
+                                                when (item) {
                                                     is MessageUiItem.Header -> {
                                                         MessageDateHeader(dateLabel = item.dateLabel)
                                                     }
@@ -304,11 +296,8 @@ private fun MessageScreenContent(
                                                                     )
                                                                 )
                                                             },
-                                                            modifier = Modifier.padding(horizontal = Dimension.SIZE_24)
                                                         )
                                                     }
-
-                                                    null -> Unit
                                                 }
                                             }
 
@@ -377,9 +366,7 @@ private fun MessageScreenContent(
                                                                 message
                                                             )
                                                         )
-                                                    },
-                                                    modifier = Modifier
-                                                        .padding(horizontal = Dimension.SIZE_24)
+                                                    }
                                                 )
                                             }
                                         }

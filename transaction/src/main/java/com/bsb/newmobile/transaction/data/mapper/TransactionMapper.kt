@@ -5,23 +5,31 @@ import androidx.paging.filter
 import androidx.paging.map
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountCategoriesResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountCategoryResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountConfirmResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountFormatResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountInquiryResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountQuoteResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountRecentTransactionsResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountResponse
+import com.bsb.newmobile.transaction.data.model.response.VirtualAccountSavedItemResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountTransactionDetailResponse
 import com.bsb.newmobile.transaction.data.model.response.VirtualAccountTransactionResponse
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountAdditionalInfo
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountCategory
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountConfirmReceipt
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountDailyLimit
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountFormat
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountInquiry
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountQuote
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountSavedItem
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountSavedRecipient
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountSavedRecipientState
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountService
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransaction
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransactionDetail
 
 private const val VA_NUMBER_LABEL = "VA"
+private const val VA_PREFIX_LENGTH = 5
 
 // Inactive categories and ones without an id or name are hidden, the rest follow displayOrder
 fun VirtualAccountCategoriesResponse?.toDomain(): List<VirtualAccountCategory> =
@@ -69,12 +77,16 @@ fun VirtualAccountFormatResponse?.toDomain(): VirtualAccountFormat = VirtualAcco
 )
 
 // Mapping after paging, not inside the page fetch, keeps a dropped item from making a full page look like the last one
-fun PagingData<VirtualAccountResponse>.toVirtualAccountServices(): PagingData<VirtualAccountService> =
-    filter { it.toDomain() != null }
-        .map { requireNotNull(it.toDomain()) }
+// Suggestions can repeat an item of any page, so only the first service with a given code is kept
+fun PagingData<VirtualAccountResponse>.toVirtualAccountServices(): PagingData<VirtualAccountService> {
+    val seenServiceCodes = mutableSetOf<String>()
+    return filter { response ->
+        response.toDomain()?.let { seenServiceCodes.add(it.serviceCode) } ?: false
+    }.map { requireNotNull(it.toDomain()) }
+}
 
 fun VirtualAccountRecentTransactionsResponse?.toDomain(): List<VirtualAccountTransaction> =
-    this?.data.orEmpty().mapNotNull { it.toDomain() }
+    this?.items.orEmpty().mapNotNull { it.toDomain() }
 
 // A transaction without an id, service or VA number can't be shown or paid again, so it is dropped
 fun VirtualAccountTransactionResponse.toDomain(): VirtualAccountTransaction? {
@@ -91,6 +103,9 @@ fun VirtualAccountTransactionResponse.toDomain(): VirtualAccountTransaction? {
         categoryName = categoryName.orEmpty(),
         logoUrl = logoUrl.orEmpty(),
         vaNumber = vaNumber,
+        // The API only sends the full number; its first digits are the service prefix
+        prefixCode = vaNumber.take(VA_PREFIX_LENGTH),
+        subscriberNumber = vaNumber.drop(VA_PREFIX_LENGTH),
         customerName = customerName.orEmpty(),
         billAmount = billAmount ?: 0L,
         adminFee = adminFee ?: 0L,
@@ -131,6 +146,7 @@ fun VirtualAccountInquiryResponse.toDomain(): VirtualAccountInquiry? {
         minAmount = billing?.minAmount,
         maxAmount = billing?.maxAmount,
         billExpiresAt = billing?.billExpiresAt.orEmpty(),
+        additionalNote = billing?.additionalNote?.takeIf { it.isNotBlank() },
         hasAmountChanged = amountComparison?.hasAmountChanged ?: false,
         previousBillAmount = amountComparison?.previousBillAmount,
         additionalInfo = additionalInfo.orEmpty().mapNotNull { info ->
@@ -155,8 +171,6 @@ fun VirtualAccountInquiryResponse.toDomain(): VirtualAccountInquiry? {
     )
 }
 
-// TODO(unconfirmed): the detail API is a proposal. A missing id falls back to the one that was
-//  requested, so "Perbarui Status" can still reload it
 fun VirtualAccountTransactionDetailResponse.toDomain(requestedId: String): VirtualAccountTransactionDetail =
     VirtualAccountTransactionDetail(
         transactionId = transactionId?.takeIf { it.isNotBlank() } ?: requestedId,
@@ -179,3 +193,77 @@ fun VirtualAccountTransactionDetailResponse.toDomain(requestedId: String): Virtu
         },
         failureMessage = failure?.message.orEmpty(),
     )
+
+fun VirtualAccountQuoteResponse.toDomain(
+    fallbackBillAmount: Long,
+    fallbackAdminFee: Long,
+    fallbackTotalAmount: Long,
+): VirtualAccountQuote? {
+    val quoteId = quoteId?.takeIf { it.isNotBlank() } ?: return null
+    return VirtualAccountQuote(
+        inquiryId = inquiryId.orEmpty(),
+        quoteId = quoteId,
+        checkoutExpiresAt = checkoutExpiresAt.orEmpty(),
+        idempotencyKey = idempotencyKey.orEmpty(),
+        billUnchanged = billUnchanged ?: true,
+        billAmount = verifiedSummary?.billAmount ?: fallbackBillAmount,
+        adminFee = verifiedSummary?.adminFee ?: fallbackAdminFee,
+        totalAmount = verifiedSummary?.totalAmount ?: fallbackTotalAmount,
+        sourceAccountNumberMasked = verifiedSummary?.sourceAccountNumberMasked.orEmpty(),
+    )
+}
+
+fun VirtualAccountConfirmResponse.toDomain(requestedId: String): VirtualAccountConfirmReceipt =
+    VirtualAccountConfirmReceipt(
+        detail = VirtualAccountTransactionDetailResponse(
+            transactionId = transactionId,
+            idempotencyKey = idempotencyKey,
+            referenceNumber = referenceNumber,
+            transactionStatus = transactionStatus,
+            transactionTime = transactionTime,
+            sourceAccount = sourceAccount,
+            recipient = recipient,
+            amounts = amounts,
+            additionalInfo = additionalInfo,
+            saveRecipientResult = saveRecipientResult,
+            failure = failure,
+        ).toDomain(requestedId = requestedId),
+        saveRecipient = VirtualAccountSavedRecipient(
+            requested = saveRecipientResult?.requested ?: false,
+            saved = saveRecipientResult?.saved ?: false,
+            savedRecipientId = saveRecipientResult?.savedRecipientId
+                ?.takeIf { it.isNotBlank() }
+                .orEmpty(),
+            alias = saveRecipientResult?.alias?.takeIf { it.isNotBlank() }.orEmpty(),
+            reason = saveRecipientResult?.reason?.takeIf { it.isNotBlank() }.orEmpty(),
+        ),
+    )
+
+// A saved item without an id, label or VA number can't be displayed or paid, so it is dropped
+fun VirtualAccountSavedItemResponse.toDomain(): VirtualAccountSavedItem? {
+    val savedRecipientId = savedRecipientId?.takeIf { it.isNotBlank() } ?: return null
+    val serviceName = serviceName.orEmpty().trim()
+    val alias = alias?.takeIf { it.isNotBlank() }?.trim() ?: serviceName.takeIf { it.isNotBlank() } ?: return null
+    val vaNumber = fullVaNumber.toVaDigits().takeIf { it.isNotEmpty() } ?: return null
+    val categoryId = categoryId.orEmpty()
+    return VirtualAccountSavedItem(
+        savedRecipientId = savedRecipientId,
+        alias = alias,
+        serviceCode = serviceCode.orEmpty(),
+        serviceName = serviceName,
+        categoryId = categoryId,
+        categoryName = categoryName?.takeIf { it.isNotBlank() } ?: categoryId,
+        vaNumber = vaNumber,
+        prefixCode = prefixCode.orEmpty(),
+        subscriberNumber = subscriberNumber.orEmpty(),
+        customerName = customerName.orEmpty(),
+        billerReference = billerReference.orEmpty(),
+        format = vaFormat.toDomain(),
+        logoUrl = logoUrl.orEmpty(),
+    )
+}
+
+// Mapping after paging, not inside the page fetch, keeps a dropped item from making a full page look like the last one
+fun PagingData<VirtualAccountSavedItemResponse>.toVirtualAccountSavedItems(): PagingData<VirtualAccountSavedItem> =
+    filter { it.toDomain() != null }
+        .map { requireNotNull(it.toDomain()) }

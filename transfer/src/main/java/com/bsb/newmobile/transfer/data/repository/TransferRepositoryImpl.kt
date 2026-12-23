@@ -78,17 +78,14 @@ class TransferRepositoryImpl @Inject constructor(
     override suspend fun getBanks(): List<Bank> {
         val response = remoteDataSource.getBanks()
         val data = response.result
-        return data.toBankDomain()
+        val domainBanks = data.toBankDomain()
+        return domainBanks
     }
 
     override suspend fun getTransferServices(
         transferType: String,
         bankCode: String,
     ): Result<List<TransferService>> = suspendRunCatching {
-        // TODO(transfer-services): remove the mock once the API returns interbank services (today it only returns INHOUSE)
-        if (!TransferConstants.isSameBank(transferType)) {
-            return@suspendRunCatching MockTransferServices.interbank
-        }
         remoteDataSource.getTransferServices(TransferServicesRequest(transferType, bankCode))
             .result
             .toTransferServicesDomain()
@@ -202,6 +199,11 @@ class TransferRepositoryImpl @Inject constructor(
 
     private companion object {
         const val RECENT_RECIPIENTS_LIMIT = 10
+
+        val mockOtherBanks = listOf(
+            Bank(bankCode = "014", bankName = "Bank BCA", isSameBank = false),
+            Bank(bankCode = "008", bankName = "Bank Mandiri", isSameBank = false),
+        )
 
         // TODO(transfer-otp-api): remove with the dummy mock above
         val MOCK_OTP_DELAY_MS = 500L.milliseconds

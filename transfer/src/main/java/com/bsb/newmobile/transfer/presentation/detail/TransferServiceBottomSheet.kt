@@ -29,15 +29,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.bsb.newmobile.core.utils.safeClickable
+import com.bsb.newmobile.coreui.atom.number.FormattedCurrencyText
 import com.bsb.newmobile.coreui.molecule.bottomsheet.BsbBottomSheet
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import com.bsb.newmobile.transfer.R
-import com.bsb.newmobile.transfer.presentation.detail.component.FormattedCurrencyText
+import com.bsb.newmobile.transfer.domain.model.TransferServiceStatus
 import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceCatalog
 import com.bsb.newmobile.transfer.presentation.detail.model.TransferServicePreviewData
 import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceOption
-import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceStatus
 import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceValue
 
 private const val INACTIVE_CONTENT_ALPHA = 0.5f
@@ -167,6 +167,7 @@ private fun TransferServiceOptionCard(
                             amount = value.amount,
                             color = Bsb.Color.Text.Neutral950,
                             style = Bsb.Font.BodyS.Regular,
+                            centsColor = Bsb.Color.Text.Neutral950,
                         )
                         is TransferServiceValue.Text -> ServiceValueText(
                             text = stringResource(value.res, *value.formatArgs.toTypedArray()),

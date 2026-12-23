@@ -12,4 +12,5 @@ data class TransferQuote(
     val total: Long,
     val note: String = "",
     val expiresIn: Int = 300,
+    val isOtpRequired: Boolean = false,
 )

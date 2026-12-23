@@ -91,6 +91,7 @@ import com.bsb.newmobile.core.utils.safeClickable
 import com.bsb.newmobile.coreui.BsbSavingInfoCard
 import com.bsb.newmobile.coreui.BsbSavingInfoCardIcons
 import com.bsb.newmobile.coreui.BsbSavingInfoCardVariant
+import com.bsb.newmobile.coreui.atom.badge.BsbCountBadge
 import com.bsb.newmobile.coreui.atom.button.BsbButton
 import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
 import com.bsb.newmobile.coreui.atom.image.BsbInitialAvatar
@@ -114,6 +115,9 @@ import com.bsb.newmobile.membership.presentation.profile.ProfileRoute
 import com.bsb.newmobile.membership.presentation.profile.ProfileSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+// TODO(unconfirmed): Home unread bubbles stay hidden while the counts are dummy data (U1)
+private const val SHOW_HOME_UNREAD_BADGES = false
 
 @Composable
 fun HomeDashboardRoute(
@@ -195,7 +199,9 @@ fun HomeDashboardRoute(
                 }
 
                 HomeDashboardEffect.NavigateToNotifications -> {
-                    onNavigateToNotifications()
+//                    TODO remove this in sprint 2
+                    showComingSoonSheet = true
+//                    onNavigateToNotifications()
                 }
 
                 HomeDashboardEffect.NavigateToQris -> {
@@ -499,7 +505,8 @@ fun HomeDashboardScreen(
                 HomeDashboardBottomNavigationBar(
                     selectedTab = state.selectedTab,
                     onTabSelected = { tab -> onIntent(HomeDashboardIntent.SelectTab(tab)) },
-                    onQrisClick = { onIntent(HomeDashboardIntent.OpenQris) }
+                    onQrisClick = { onIntent(HomeDashboardIntent.OpenQris) },
+                    messageUnreadCount = if (SHOW_HOME_UNREAD_BADGES) state.messageUnreadCount else 0
                 )
             }
         ) { paddingValues ->
@@ -701,24 +708,31 @@ private fun HomeTopHeaderSection(
                 horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_4),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(Dimension.SIZE_36)
-                        .clip(CircleShape)
-                        .safeClickable(
-                            role = Role.Button,
-                            onClick = { onIntent(HomeDashboardIntent.OpenNotifications) }
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_notifications),
-                        contentDescription = stringResource(
-                            R.string.label_notification_count,
-                            state.unreadNotificationCount
-                        ),
-                        modifier = Modifier.size(Dimension.SIZE_28),
-                        tint = Color.White
+                Box {
+                    Box(
+                        modifier = Modifier
+                            .size(Dimension.SIZE_36)
+                            .clip(CircleShape)
+                            .safeClickable(
+                                role = Role.Button,
+                                onClick = { onIntent(HomeDashboardIntent.OpenNotifications) }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_notifications),
+                            contentDescription = stringResource(
+                                R.string.label_notification_count,
+                                state.unreadNotificationCount
+                            ),
+                            modifier = Modifier.size(Dimension.SIZE_28),
+                            tint = Color.White
+                        )
+                    }
+                    BsbCountBadge(
+                        count = if (SHOW_HOME_UNREAD_BADGES) state.unreadNotificationCount else 0,
+                        borderColor = Color.White,
+                        modifier = Modifier.align(Alignment.TopEnd),
                     )
                 }
 
@@ -1099,7 +1113,8 @@ private fun HomeDashboardBottomNavigationBar(
     selectedTab: HomeDashboardTab,
     onTabSelected: (HomeDashboardTab) -> Unit,
     onQrisClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    messageUnreadCount: Int = 0
 ) {
 
     Box(
@@ -1147,7 +1162,8 @@ private fun HomeDashboardBottomNavigationBar(
                     iconRes = if (selectedTab == HomeDashboardTab.PESAN) icons.messageActive else icons.messageInactive,
                     isSelected = selectedTab == HomeDashboardTab.PESAN,
                     onClick = { onTabSelected(HomeDashboardTab.PESAN) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    badgeCount = messageUnreadCount
                 )
 
                 BottomNavItem(
@@ -1202,7 +1218,8 @@ private fun BottomNavItem(
     iconRes: Int,
     isSelected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    badgeCount: Int = 0
 ) {
     val tintColor = if (isSelected) Bsb.Color.Icons.Brand500 else Bsb.Color.Primitive.Neutral300
 
@@ -1219,12 +1236,21 @@ private fun BottomNavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimension.SIZE_4)
     ) {
-        Icon(
-            painter = painterResource(id = iconRes),
-            contentDescription = label,
-            tint = Color.Unspecified,
-            modifier = Modifier.size(Dimension.SIZE_24)
-        )
+        Box {
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = label,
+                tint = Color.Unspecified,
+                modifier = Modifier.size(Dimension.SIZE_24)
+            )
+            BsbCountBadge(
+                count = badgeCount,
+                borderColor = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = Dimension.SIZE_10, y = Dimension.SIZE_MINUS_6)
+            )
+        }
         Text(
             text = label,
             style = if (isSelected) Bsb.Font.BodyXS.Bold else Bsb.Font.BodyXS.Medium,

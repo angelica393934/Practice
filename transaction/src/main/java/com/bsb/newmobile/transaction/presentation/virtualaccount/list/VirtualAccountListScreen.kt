@@ -61,7 +61,7 @@ fun VirtualAccountListRoute(
     categoryId: String?,
     categoryName: String?,
     onNavigateBack: () -> Unit,
-    onNavigateToService: (VirtualAccountService) -> Unit,
+    onNavigateToService: (service: VirtualAccountService, subscriberNumber: String) -> Unit,
     viewModel: VirtualAccountListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -77,7 +77,8 @@ fun VirtualAccountListRoute(
         viewModel.effect.collect { effect ->
             when (effect) {
                 VirtualAccountListEffect.NavigateBack -> currentOnNavigateBack()
-                is VirtualAccountListEffect.NavigateToService -> currentOnNavigateToService(effect.service)
+                is VirtualAccountListEffect.NavigateToService ->
+                    currentOnNavigateToService(effect.service, effect.subscriberNumber)
             }
         }
     }

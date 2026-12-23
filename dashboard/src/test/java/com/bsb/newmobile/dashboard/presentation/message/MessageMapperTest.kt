@@ -128,5 +128,25 @@ class MessageMapperTest {
         )
         assertFalse(item.matchesFilter(nonMatchingStatusFilter))
     }
-}
 
+    @Test
+    fun `toMessageItem carries isRead from transaction history`() {
+        val history = com.bsb.newmobile.shared.domain.model.TransactionHistoryItem(
+            id = "1",
+            transactedAt = "2026-08-29",
+            dateGroupKey = "2026-08-29",
+            formattedDateHeader = "29 Agustus 2026",
+            category = "TRANSFER",
+            categoryLabel = "Transfer",
+            title = "Transfer",
+            description = "",
+            accountNumber = "1",
+            direction = com.bsb.newmobile.shared.domain.model.TransactionDirection.DEBIT,
+            amount = 1L,
+            formattedAmount = "Rp1",
+            isRead = false,
+        )
+
+        org.junit.Assert.assertFalse(history.toMessageItem().isRead)
+    }
+}

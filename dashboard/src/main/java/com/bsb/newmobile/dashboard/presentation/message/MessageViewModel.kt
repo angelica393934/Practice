@@ -4,11 +4,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
-import androidx.paging.insertSeparators
 import androidx.paging.map
 import com.bsb.newmobile.accountsummary.domain.model.formatIndonesianDate
 import com.bsb.newmobile.core.base.BaseMviViewModel
+import com.bsb.newmobile.dashboard.domain.usecase.GetMessageUnreadCountUseCase
 import com.bsb.newmobile.dashboard.domain.usecase.GetMessagesUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.MarkMessageAsReadUseCase
+import com.bsb.newmobile.dashboard.presentation.common.insertDateHeaders
 import com.bsb.newmobile.shared.domain.usecase.GetTransactionHistoryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -24,60 +27,83 @@ import javax.inject.Inject
 class MessageViewModel @Inject constructor(
     private val getMessagesUseCase: GetMessagesUseCase,
     private val getTransactionHistoryUseCase: GetTransactionHistoryUseCase,
+    private val getMessageUnreadCountUseCase: GetMessageUnreadCountUseCase,
+    private val markMessageAsReadUseCase: MarkMessageAsReadUseCase,
 ) : BaseMviViewModel<MessageIntent, MessageEvent, MessageState, MessageEffect>(MessageState()) {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val messages: Flow<PagingData<MessageUiItem>> = combine(
+    private val pagedMessages: Flow<PagingData<MessageUiItem>> = combine(
         state.map { it.selectedCategory }.distinctUntilChanged(),
         state.map { it.activeFilter }.distinctUntilChanged(),
         state.map { it.reloadSignal }.distinctUntilChanged(),
     ) { category, activeFilter, _ ->
         category to activeFilter
     }.flatMapLatest { (category, activeFilter) ->
-        if (category == MessageCategory.TRANSFER) {
+        val source = if (category == MessageCategory.TRANSFER) {
             getTransactionHistoryUseCase(
                 startDate = activeFilter.startDate,
                 endDate = activeFilter.endDate,
                 status = null,
-            ).map { pagingData ->
-                pagingData
-                    .map { it.toMessageItem() }
-                    .filter { item -> item.matchesFilter(activeFilter) }
-                    .map { MessageUiItem.Row(it) }
-                    .insertSeparators { before, after ->
-                        when {
-                            after == null -> null
-                            before == null || before.item.dateGroupKey != after.item.dateGroupKey -> {
-                                MessageUiItem.Header(after.item.formattedDateHeader)
-                            }
-                            else -> null
-                        }
-                    }
-            }
+            ).map { pagingData -> pagingData.map { it.toMessageItem() } }
         } else {
             getMessagesUseCase(filter = "SYSTEM")
-                .map { pagingData ->
-                    pagingData
-                        .map { it.toUiModel() }
-                        .filter { item -> item.matchesFilter(activeFilter) }
-                        .map { MessageUiItem.Row(it) }
-                        .insertSeparators { before, after ->
-                            when {
-                                after == null -> null
-                                before == null || before.item.dateGroupKey != after.item.dateGroupKey -> {
-                                    MessageUiItem.Header(after.item.formattedDateHeader)
-                                }
-                                else -> null
-                            }
-                        }
-                }
+                .map { pagingData -> pagingData.map { it.toUiModel() } }
+        }
+        source.map { pagingData ->
+            pagingData
+                .filter { item -> item.matchesFilter(activeFilter) }
+                .map { MessageUiItem.Row(it) }
+                .insertDateHeaders<MessageUiItem, MessageUiItem.Row>(
+                    dateKey = { it.item.dateGroupKey },
+                    header = { row, _ -> MessageUiItem.Header(row.item.formattedDateHeader) },
+                )
         }
     }.cachedIn(viewModelScope)
+
+    // The read overlay sits after cachedIn so opening a message never re-fetches
+    val messages: Flow<PagingData<MessageUiItem>> = combine(
+        pagedMessages,
+        state.map { it.openedMessageIds }.distinctUntilChanged(),
+    ) { pagingData, openedIds ->
+        pagingData.map { uiItem ->
+            if (uiItem is MessageUiItem.Row && uiItem.item.id in openedIds) {
+                MessageUiItem.Row(uiItem.item.copy(isRead = true))
+            } else {
+                uiItem
+            }
+        }
+    }
+
+    init {
+        loadUnreadCount()
+    }
+
+    private fun loadUnreadCount() {
+        viewModelScope.launch {
+            // A failure keeps the last badge value
+            getMessageUnreadCountUseCase().onSuccess {
+                sendEvent(MessageEvent.TransferUnreadCountLoaded(it))
+            }
+        }
+    }
+
+    private fun openMessage(item: MessageItem) {
+        if (!item.isRead && item.id !in state.value.openedMessageIds) {
+            sendEvent(MessageEvent.MessageOpened(item.id))
+            // TODO(unconfirmed): a failed mark-read call doesn't revert the row (U6)
+            viewModelScope.launch { markMessageAsReadUseCase(item.id) }
+        }
+        sendEffect(MessageEffect.NavigateToDetail(item))
+    }
 
     override fun onIntent(intent: MessageIntent) {
         when (intent) {
             MessageIntent.LoadMessages -> Unit
-            is MessageIntent.Reload -> sendEvent(MessageEvent.ReloadRequested(intent.signal))
+            is MessageIntent.Reload -> {
+                if (intent.signal == state.value.reloadSignal) return
+                sendEvent(MessageEvent.ReloadRequested(intent.signal))
+                loadUnreadCount()
+            }
             is MessageIntent.SelectCategory -> {
                 if (intent.category == state.value.selectedCategory) return
                 sendEvent(MessageEvent.CategorySelected(intent.category))
@@ -121,16 +147,25 @@ class MessageViewModel @Inject constructor(
             MessageIntent.ResetFilter -> {
                 sendEvent(MessageEvent.FilterApplied(MessageFilterState.DEFAULT))
             }
-            is MessageIntent.ClickMessage -> {
-                sendEffect(MessageEffect.NavigateToDetail(intent.item))
-            }
+            is MessageIntent.ClickMessage -> openMessage(intent.item)
         }
     }
 
     override fun reduce(currentState: MessageState, event: MessageEvent): MessageState =
         when (event) {
             is MessageEvent.CategorySelected -> currentState.copy(selectedCategory = event.category)
-            is MessageEvent.ReloadRequested -> currentState.copy(reloadSignal = event.signal)
+            // Fresh server data wins over the local read overlay
+            is MessageEvent.ReloadRequested -> currentState.copy(
+                reloadSignal = event.signal,
+                openedMessageIds = emptySet(),
+            )
+            is MessageEvent.TransferUnreadCountLoaded -> currentState.copy(
+                transferUnreadCount = event.count
+            )
+            is MessageEvent.MessageOpened -> currentState.copy(
+                openedMessageIds = currentState.openedMessageIds + event.id,
+                transferUnreadCount = (currentState.transferUnreadCount - 1).coerceAtLeast(0),
+            )
             is MessageEvent.MessagesLoaded -> currentState.copy(
                 allMessageGroups = event.messageGroups,
                 messageGroups = event.messageGroups.applyFilter(currentState.activeFilter),
@@ -178,5 +213,6 @@ internal object MessageSampleData {
         amount = 123_456_789L,
         isDebit = true,
         status = status,
+        isRead = true,
     )
 }

@@ -267,5 +267,20 @@ class TransferUseCasesTest {
         assertTrue(result)
         coVerify(exactly = 1) { repository.updateSavedRecipientAlias("bnf_1", "Yahya Kantor") }
     }
+
+    @Test
+    fun `when IsTransferOtpRequiredUseCase invoked then returns isOtpRequired from quote`() = runTest {
+        val useCase = IsTransferOtpRequiredUseCaseImpl()
+        val quoteWithOtp = com.bsb.newmobile.transfer.domain.model.TransferQuote(
+            quoteId = "1", transferType = "BSB", serviceLabel = "", executionLabel = "",
+            source = com.bsb.newmobile.transfer.domain.model.TransferAccountParty(),
+            destination = com.bsb.newmobile.transfer.domain.model.TransferAccountParty(),
+            amount = 100, fee = 0, total = 100, isOtpRequired = true
+        )
+        val quoteWithoutOtp = quoteWithOtp.copy(isOtpRequired = false)
+
+        assertTrue(useCase(quoteWithOtp))
+        org.junit.Assert.assertFalse(useCase(quoteWithoutOtp))
+    }
 }
 

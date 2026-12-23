@@ -11,7 +11,8 @@ enum class MpinStep {
 
 data class MpinParam(
     val quoteId: String = "",
-    val alias: String? = null
+    val alias: String? = null,
+    val inquiryId: String = ""
 )
 
 sealed interface MpinNavEffect {
@@ -19,6 +20,7 @@ sealed interface MpinNavEffect {
     data class ShowToast(val message: String) : MpinNavEffect
     data object OnCreateMpinSuccess : MpinNavEffect
     data class NavigateToAck(val reference: String) : MpinNavEffect
+    data class NavigateToVirtualAccountAck(val transactionId: String) : MpinNavEffect
     data object NavigateToInputPhoneNumber : MpinNavEffect
     data object NavigateBack : MpinNavEffect
 }

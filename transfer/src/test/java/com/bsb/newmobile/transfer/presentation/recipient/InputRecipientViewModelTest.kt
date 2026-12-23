@@ -72,15 +72,27 @@ class InputRecipientViewModelTest {
     }
 
     @Test
-    fun `when account number exceeds max length then truncates to max length`() = runTest {
+    fun `given BSB bank when account number updated then limits to 11 digits`() = runTest {
+        val bsbBank = Bank("BSB", "Bank Sumselbabel", isSameBank = true)
+        viewModel.onIntent(InputRecipientIntent.SelectBank(bsbBank))
         viewModel.onIntent(InputRecipientIntent.UpdateAccountNumber("12345678901234567890"))
         assertEquals("12345678901", viewModel.state.value.accountNumber)
     }
 
     @Test
-    fun `when account number pasted with name or newlines then filters digits and truncates`() = runTest {
+    fun `given other bank when account number updated then does not limit to 11 digits`() = runTest {
+        val otherBank = Bank("014", "Bank BCA", isSameBank = false)
+        viewModel.onIntent(InputRecipientIntent.SelectBank(otherBank))
+        viewModel.onIntent(InputRecipientIntent.UpdateAccountNumber("12345678901234567890"))
+        assertEquals("12345678901234567890", viewModel.state.value.accountNumber)
+    }
+
+    @Test
+    fun `when account number pasted with name or newlines then filters digits`() = runTest {
+        val otherBank = Bank("014", "Bank BCA", isSameBank = false)
+        viewModel.onIntent(InputRecipientIntent.SelectBank(otherBank))
         viewModel.onIntent(InputRecipientIntent.UpdateAccountNumber("1988877771123\nMuhammad Yahya"))
-        assertEquals("19888777711", viewModel.state.value.accountNumber)
+        assertEquals("1988877771123", viewModel.state.value.accountNumber)
     }
 
     @Test

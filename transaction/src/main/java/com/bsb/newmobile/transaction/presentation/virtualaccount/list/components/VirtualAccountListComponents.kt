@@ -84,6 +84,7 @@ internal fun VirtualAccountServiceItem(
 ) {
     VirtualAccountItemCard(
         logoUrl = service.logoUrl,
+        categoryIconUrl = service.categoryIconUrl,
         title = service.name,
         subtitle = service.format.prefixCode,
         onClick = onClick,

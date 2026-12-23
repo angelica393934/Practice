@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.bsb.newmobile.coreui.atom.button.BsbChangeButton
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import com.bsb.newmobile.transfer.R
@@ -52,7 +53,9 @@ fun TransferServiceCard(
                     color = Bsb.Color.Text.Neutral950,
                 )
             }
-            ChangePillButton(onClick = onChangeClick)
+            BsbChangeButton(
+                onClick = onChangeClick,
+            )
         }
     }
 }

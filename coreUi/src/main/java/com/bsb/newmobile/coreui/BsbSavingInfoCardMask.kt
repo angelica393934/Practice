@@ -16,8 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import com.bsb.newmobile.coreui.atom.button.BsbButton
-import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
+import com.bsb.newmobile.coreui.atom.button.BsbChangeButton
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 
@@ -109,12 +108,10 @@ fun BsbSavingInfoCardMask(
                 }
 
                 if (buttonText != null && onButtonClick != null) {
-                    BsbButton(
-                        text = buttonText,
+                    BsbChangeButton(
                         onClick = onButtonClick,
-                        variant = BsbButtonVariant.SECONDARY,
+                        textButton = buttonText,
                         modifier = Modifier.padding(start = Dimension.SIZE_8),
-                        minHeight = Dimension.SIZE_40,
                     )
                 }
             }

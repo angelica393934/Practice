@@ -122,6 +122,16 @@ class AckViewModelTest {
     }
 
     @Test
+    fun `when ClickPayAgain then emits NavigateToPayAgain effect`() = runTest {
+        viewModel.effect.test {
+            viewModel.onIntent(AckIntent.ClickPayAgain)
+
+            assertTrue(awaitItem() is AckEffect.NavigateToPayAgain)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `when ClickScheduledList then emits NavigateToScheduledList effect`() = runTest {
         viewModel.effect.test {
             viewModel.onIntent(AckIntent.ClickScheduledList)

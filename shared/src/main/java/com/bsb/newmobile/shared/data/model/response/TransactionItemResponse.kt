@@ -33,4 +33,7 @@ data class TransactionItemResponse(
     val sourceAccount: String? = null,
     @SerialName("destinationAccount")
     val destinationAccount: String? = null,
+    // TODO(unconfirmed): field name "isRead" on transaction-history items is assumed (U8)
+    @SerialName("isRead")
+    val isRead: Boolean? = null,
 )

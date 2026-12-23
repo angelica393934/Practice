@@ -7,6 +7,8 @@ import com.bsb.newmobile.dashboard.data.model.request.NewsDetailRequest
 import com.bsb.newmobile.dashboard.data.model.request.NotificationDetailRequest
 import com.bsb.newmobile.dashboard.data.model.response.MenuResponse
 import com.bsb.newmobile.dashboard.data.model.response.NotificationResponse
+import com.bsb.newmobile.dashboard.data.model.request.UnreadNotificationCountRequest
+import com.bsb.newmobile.dashboard.data.model.response.UnreadNotificationCountResponse
 
 interface DashboardRemoteDataSource : RemoteDataSource {
     suspend fun getMenu(): ApiResponse<MenuResponse>
@@ -17,6 +19,8 @@ interface DashboardRemoteDataSource : RemoteDataSource {
     ): ApiResponse<NotificationResponse>
     suspend fun getNewsList(request: GetNewsListRequest): ApiResponse<Unit>
     suspend fun getNewsDetail(request: NewsDetailRequest): ApiResponse<Unit>
-    suspend fun getUnreadNotificationCount(): ApiResponse<Unit>
+    suspend fun getUnreadNotificationCount(
+        request: UnreadNotificationCountRequest = UnreadNotificationCountRequest()
+    ): ApiResponse<UnreadNotificationCountResponse>
     suspend fun getNotificationDetail(request: NotificationDetailRequest): ApiResponse<Unit>
 }

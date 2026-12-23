@@ -10,6 +10,8 @@ data class VirtualAccountService(
     val billingModeHint: String,
     val minAmount: Long?,
     val maxAmount: Long?,
+    /** Icon of the parent category, shown when [logoUrl] is empty or fails to load. */
+    val categoryIconUrl: String = "",
 )
 
 data class VirtualAccountFormat(

@@ -70,6 +70,14 @@ object SysIcon {
     val recentTransaction: Int = R.drawable.img_recent_transaction
     val savedList: Int = R.drawable.img_saved_list
     val search: Int = R.drawable.ic_search
+    val noteTransfer: Int = R.drawable.ic_note_transfer
+    val pencil: Int = R.drawable.ic_pencil
+    val trash: Int = R.drawable.ic_trash_filled
+    val circleArrowUpRight: Int = R.drawable.ic_circle_arrow_up_right
+    val circleArrowDownLeft: Int = R.drawable.ic_circle_arrow_down_left
+    val wallet: Int = R.drawable.ic_wallet
+    val discount: Int = R.drawable.ic_discount
+    val defaultBankLogo: Int = R.drawable.default_bank_logo
 }
 
 object BottomNav {

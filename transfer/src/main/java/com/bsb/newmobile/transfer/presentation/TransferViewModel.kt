@@ -46,7 +46,8 @@ class TransferViewModel @Inject constructor(
                 if (state.value.activeScheduleCount > 0) {
                     sendEffect(TransferEffect.NavigateToScheduledTransferList)
                 } else {
-                    sendEffect(TransferEffect.NavigateToScheduledTransferIntro)
+                    // TODO coming soon
+                    sendEvent(TransferEvent.ComingSoonSheetVisibilityChanged(true))
                 }
             }
             TransferIntent.ClickBack -> sendEffect(TransferEffect.NavigateBack)
@@ -68,6 +69,7 @@ class TransferViewModel @Inject constructor(
             TransferIntent.ConfirmDeleteSelectedRecipients -> deleteSelectedRecipients()
             TransferIntent.DismissTransferErrorBottomSheet -> sendEvent(TransferEvent.TransferErrorDismissed)
             TransferIntent.DismissGeneralError -> sendEvent(TransferEvent.GeneralErrorChanged(null))
+            TransferIntent.DismissComingSoonSheet -> sendEvent(TransferEvent.ComingSoonSheetVisibilityChanged(false))
         }
     }
 
@@ -168,6 +170,9 @@ class TransferViewModel @Inject constructor(
             }
             is TransferEvent.DeleteRecipientsFailed -> currentState.copy(isDeletingRecipients = false)
             is TransferEvent.GeneralErrorChanged -> currentState.copy(generalError = event.error)
+            is TransferEvent.ComingSoonSheetVisibilityChanged -> currentState.copy(
+                isComingSoonSheetVisible = event.isVisible
+            )
         }
 
     private fun loadRecentRecipients() {

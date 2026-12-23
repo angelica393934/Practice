@@ -94,6 +94,7 @@ sealed interface HomeDashboardEvent {
     data object SecurityBannerDismissed : HomeDashboardEvent
     data class TabSelected(val tab: HomeDashboardTab) : HomeDashboardEvent
     data class UnreadNotificationCountUpdated(val count: Int) : HomeDashboardEvent
+    data class MessageUnreadCountUpdated(val count: Int) : HomeDashboardEvent
     data object BiometricSheetShown : HomeDashboardEvent
     data object BiometricSheetDismissed : HomeDashboardEvent
     data object BiometricActivating : HomeDashboardEvent
@@ -127,7 +128,8 @@ data class HomeDashboardState(
     val isBalanceVisible: Boolean = false,
     val isSecurityBannerVisible: Boolean = true,
     val selectedTab: HomeDashboardTab = HomeDashboardTab.BERANDA,
-    val unreadNotificationCount: Int = 1,
+    val unreadNotificationCount: Int = 0,
+    val messageUnreadCount: Int = 0,
     val newsList: List<HomeNewsItem> = listOf(
         HomeNewsItem(
             id = "news_1",

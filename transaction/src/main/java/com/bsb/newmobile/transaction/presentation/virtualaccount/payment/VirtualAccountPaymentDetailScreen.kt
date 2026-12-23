@@ -18,13 +18,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -108,7 +111,7 @@ fun VirtualAccountPaymentDetailScreen(
 
     CommonUtils.TransparentStatusBarEffect()
 
-    BsbLoadingDialog(isVisible = state.isSourceAccountsLoading && !state.isRefreshing)
+    BsbLoadingDialog(isVisible = (state.isSourceAccountsLoading && !state.isRefreshing) || state.isQuoteLoading)
 
     val destination = state.destination
 
@@ -181,6 +184,7 @@ fun VirtualAccountPaymentDetailScreen(
                 if (destination != null) {
                     VirtualAccountDestinationCard(
                         logoUrl = destination.logoUrl,
+                        categoryIconUrl = destination.categoryIconUrl,
                         serviceName = destination.serviceName,
                         customerName = destination.customerName,
                         fullVaNumber = destination.fullVaNumber,
@@ -190,7 +194,15 @@ fun VirtualAccountPaymentDetailScreen(
                 Spacer(modifier = Modifier.height(Dimension.SIZE_16))
 
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .dropShadow(
+                            shape = RoundedCornerShape(Dimension.SIZE_16),
+                            shadow = Shadow(
+                                radius = 4.dp,
+                                color = Bsb.Color.Border.Brand500,
+                            ),
+                        ),
                     shape = RoundedCornerShape(Dimension.SIZE_16),
                     color = Color.White,
                     border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Brand500),
@@ -211,7 +223,25 @@ fun VirtualAccountPaymentDetailScreen(
                         VirtualAccountAdminFeeRow(adminFee = state.adminFee)
                     }
                 }
-
+                state.additionalNote?.let { note ->
+                    Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(Dimension.SIZE_10),
+                        color = Color.White,
+                        border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Info100),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = Dimension.SIZE_12, vertical = Dimension.SIZE_9),
+                        ) {
+                            Text(
+                                text = note,
+                                style = Bsb.Font.BodyXS.Regular,
+                                color = Bsb.Color.Text.Neutral800,
+                            )
+                        }
+                    }
+                }
                 Spacer(modifier = Modifier.height(Dimension.SIZE_24))
             }
         }
@@ -224,6 +254,17 @@ fun VirtualAccountPaymentDetailScreen(
             isLoading = state.isSourceAccountsLoading,
             onSelectAccount = { onIntent(VirtualAccountPaymentDetailIntent.SelectSourceAccount(it)) },
             onDismissRequest = { onIntent(VirtualAccountPaymentDetailIntent.DismissSourceAccountSheet) },
+        )
+    }
+
+    val quote = state.quote
+    if (state.isConfirmationSheetVisible && quote != null && destination != null) {
+        VirtualAccountPaymentConfirmationBottomSheet(
+            destination = destination,
+            quote = quote,
+            sourceAccount = state.selectedSourceAccount,
+            onConfirm = { onIntent(VirtualAccountPaymentDetailIntent.ConfirmPayment) },
+            onDismiss = { onIntent(VirtualAccountPaymentDetailIntent.DismissConfirmationSheet) },
         )
     }
 }
@@ -267,13 +308,13 @@ private fun SourceAccountSection(
     state: VirtualAccountPaymentDetailState,
     onIntent: (VirtualAccountPaymentDetailIntent) -> Unit,
 ) {
-    androidx.compose.material3.Text(
+    Text(
         text = stringResource(R.string.label_va_source_account),
         style = Bsb.Font.BodyS.Bold,
         color = Bsb.Color.Text.Neutral950,
     )
 
-    Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+    Spacer(modifier = Modifier.height(Dimension.SIZE_8))
 
     val account = state.selectedSourceAccount
     val accountLabel = if (account == null || account.isPrimary) {
@@ -285,8 +326,8 @@ private fun SourceAccountSection(
     BsbSavingInfoCardMask(
         accountLabel = accountLabel,
         balance = account?.formattedBalance.orEmpty(),
+        buttonText = stringResource(R.string.action_change),
         accountNumber = account?.accountNumber.orEmpty(),
-        buttonText = stringResource(R.string.action_va_change),
         onButtonClick = { onIntent(VirtualAccountPaymentDetailIntent.ClickChangeSourceAccount) },
         isError = state.isBalanceInsufficient,
     )
@@ -303,7 +344,7 @@ private val previewDestination = VirtualAccountPaymentDetailDestination(
     serviceName = "Pajak Daerah Belitung",
     customerName = "Abdullah",
     fullVaNumber = "9053280000123456",
-    billingType = "FIXED",
+    billingType = "O",
     billAmount = 250_000,
     adminFee = 2_500,
 )

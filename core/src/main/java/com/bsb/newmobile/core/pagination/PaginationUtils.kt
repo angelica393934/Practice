@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 internal fun PagingResult<*>.isLastPage(loadSize: Int): Boolean =
-    items.size < loadSize
+    fetchedCount < loadSize
 
 fun <K : Any, T : Any, R : Any> paginatedFlow(
     strategy: PaginationStrategy<K>,

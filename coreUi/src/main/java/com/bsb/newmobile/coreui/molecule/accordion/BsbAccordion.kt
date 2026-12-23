@@ -43,9 +43,12 @@ fun BsbAccordion(
     modifier: Modifier = Modifier,
     initialExpanded: Boolean = false,
     variant: BsbAccordionVariant = BsbAccordionVariant.Outlined,
+    shape: RoundedCornerShape = RoundedCornerShape(Dimension.SIZE_10),
     content: @Composable () -> Unit
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(initialExpanded) }
+    var isExpanded by rememberSaveable {
+        mutableStateOf(initialExpanded)
+    }
 
     BsbAccordion(
         title = title,
@@ -53,6 +56,7 @@ fun BsbAccordion(
         onExpandedChange = { isExpanded = it },
         modifier = modifier,
         variant = variant,
+        shape = shape,
         content = content
     )
 }
@@ -64,6 +68,7 @@ fun BsbAccordion(
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     variant: BsbAccordionVariant = BsbAccordionVariant.Outlined,
+    shape: RoundedCornerShape = RoundedCornerShape(Dimension.SIZE_10),
     content: @Composable () -> Unit
 ) {
     val rotationState by animateFloatAsState(
@@ -72,12 +77,16 @@ fun BsbAccordion(
     )
 
     val surfaceModifier = modifier.fillMaxWidth()
-    val shape = RoundedCornerShape(Dimension.SIZE_10)
+
     val border = if (variant == BsbAccordionVariant.Outlined) {
-        BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light200)
+        BorderStroke(
+            Dimension.SIZE_1,
+            Bsb.Color.Border.Light200
+        )
     } else {
         null
     }
+
     val surfaceColor = if (variant == BsbAccordionVariant.Outlined) {
         Color.White
     } else {

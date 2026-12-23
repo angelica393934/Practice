@@ -23,4 +23,7 @@ data class TransferItemResponse(
     val destinationName: String? = null,
     @SerialName("status")
     val status: String? = null,
+    // TODO(unconfirmed): field name "isRead" on transaction-history items is assumed (U8)
+    @SerialName("isRead")
+    val isRead: Boolean? = null,
 )

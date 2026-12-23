@@ -56,6 +56,7 @@ fun AckScreen(
     modifier: Modifier = Modifier,
     snackbarVariant: BsbSnackbarVariant = BsbSnackbarVariant.SUCCESS,
     onClose: (() -> Unit)? = null,
+    footerOptions: AckFooterOptions = AckFooterOptions(),
 ) {
     CommonUtils.TransparentStatusBarEffect(darkIcons = true)
     val scrollState = rememberScrollState()
@@ -65,7 +66,11 @@ fun AckScreen(
             modifier = Modifier.fillMaxSize(),
             bottomBar = {
                 state.receipt?.let { receipt ->
-                    AckFooterButtons(receipt = receipt, onIntent = onIntent)
+                    AckFooterButtons(
+                        receipt = receipt,
+                        onIntent = onIntent,
+                        options = footerOptions,
+                    )
                 }
             },
             containerColor = Color.White,
@@ -292,13 +297,13 @@ private fun AckScreenScheduledPreview() {
 @Preview(name = "Receipt image", showBackground = true, widthDp = 393, heightDp = 760)
 @Composable
 private fun AckReceiptImagePreview() {
-    AckReceiptImage(AckPreviewData.success)
+    AckReceiptImage(AckPreviewData.success, AckRenderOptions(includeAdditionalInfo = false))
 }
 
 @Preview(name = "Receipt image with additional info", showBackground = true, widthDp = 393, heightDp = 1100)
 @Composable
 private fun AckReceiptImageWithAdditionalInfoPreview() {
-    AckReceiptImage(AckPreviewData.success, AckRenderOptions(includeAdditionalInfo = true))
+    AckReceiptImage(AckPreviewData.success)
 }
 
 @Composable

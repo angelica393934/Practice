@@ -8,7 +8,9 @@ import com.bsb.newmobile.core.error.GeneralError
 import com.bsb.newmobile.core.exceptions.ApiException
 import com.bsb.newmobile.core.state.ScreenState
 import com.bsb.newmobile.dashboard.MainCoroutineRule
+import com.bsb.newmobile.dashboard.domain.usecase.GetMessageUnreadCountUseCase
 import com.bsb.newmobile.dashboard.domain.usecase.GetPromosUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetUnreadNotificationCountUseCase
 import com.bsb.newmobile.shared.domain.model.Profile
 import com.bsb.newmobile.shared.domain.model.SetPrimaryAccountResult
 import com.bsb.newmobile.shared.domain.usecase.GetAccountsUseCase
@@ -52,6 +54,8 @@ class HomeDashboardViewModelTest {
     private val getPromosUseCase: GetPromosUseCase = mockk()
     private val getBalanceVisibilityUseCase: GetBalanceVisibilityUseCase = mockk()
     private val setBalanceVisibilityUseCase: SetBalanceVisibilityUseCase = mockk()
+    private val getUnreadNotificationCountUseCase: GetUnreadNotificationCountUseCase = mockk()
+    private val getMessageUnreadCountUseCase: GetMessageUnreadCountUseCase = mockk()
     private val balanceVisibilityFlow = kotlinx.coroutines.flow.MutableStateFlow(false)
     private val timeSource = TestTimeSource()
     private lateinit var viewModel: HomeDashboardViewModel
@@ -85,6 +89,8 @@ class HomeDashboardViewModelTest {
         }
         coEvery { getProfileUseCase() } returns profile
         coEvery { getPromosUseCase() } returns emptyList()
+        coEvery { getUnreadNotificationCountUseCase() } returns Result.success(2)
+        coEvery { getMessageUnreadCountUseCase() } returns Result.success(12)
         every { biometricStorage.isSetupSheetShown } returns flowOf(false)
         coEvery { getPrimaryUserAccountUseCase() } returns Result.success(dummyAccounts.first())
         coEvery { getAccountsUseCase() } returns Result.success(dummyAccounts)
@@ -104,8 +110,29 @@ class HomeDashboardViewModelTest {
         getPromosUseCase = getPromosUseCase,
         getBalanceVisibilityUseCase = getBalanceVisibilityUseCase,
         setBalanceVisibilityUseCase = setBalanceVisibilityUseCase,
+        getUnreadNotificationCountUseCase = getUnreadNotificationCountUseCase,
+        getMessageUnreadCountUseCase = getMessageUnreadCountUseCase,
         timeSource = timeSource,
     ).also { viewModel = it }
+
+    @Test
+    fun `when initialized then loads unread counts into state`() = runTest {
+        createViewModel()
+
+        assertEquals(2, viewModel.state.value.unreadNotificationCount)
+        assertEquals(12, viewModel.state.value.messageUnreadCount)
+    }
+
+    @Test
+    fun `when OpenNotifications sent then navigates to notifications`() = runTest {
+        createViewModel()
+
+        viewModel.effect.test {
+            viewModel.onIntent(HomeDashboardIntent.OpenNotifications)
+
+            assertEquals(HomeDashboardEffect.NavigateToNotifications, awaitItem())
+        }
+    }
 
     @Test
     fun `when initialized then loads profile and primary account into state`() = runTest {

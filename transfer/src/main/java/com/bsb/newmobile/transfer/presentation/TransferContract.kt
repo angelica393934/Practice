@@ -31,6 +31,7 @@ sealed interface TransferIntent {
     data object ConfirmDeleteSelectedRecipients : TransferIntent
     data object DismissTransferErrorBottomSheet : TransferIntent
     data object DismissGeneralError : TransferIntent
+    data object DismissComingSoonSheet : TransferIntent
 }
 
 sealed interface TransferEvent {
@@ -63,6 +64,7 @@ sealed interface TransferEvent {
     data class DeleteRecipientsSuccess(val deletedKeys: Set<String>) : TransferEvent
     data class DeleteRecipientsFailed(val throwable: Throwable) : TransferEvent
     data class GeneralErrorChanged(val error: GeneralError<TransferIntent>?) : TransferEvent
+    data class ComingSoonSheetVisibilityChanged(val isVisible: Boolean) : TransferEvent
 }
 
 data class TransferState(
@@ -85,6 +87,7 @@ data class TransferState(
     val isDeleteConfirmBottomSheetVisible: Boolean = false,
     val isDeletingRecipients: Boolean = false,
     val generalError: GeneralError<TransferIntent>? = null,
+    val isComingSoonSheetVisible: Boolean = false,
 ) {
     fun loadingRecent() = copy(recipientsState = ScreenState.loading())
     fun successRecent(data: List<TransferRecipient>) = copy(recipientsState = ScreenState.success(data))

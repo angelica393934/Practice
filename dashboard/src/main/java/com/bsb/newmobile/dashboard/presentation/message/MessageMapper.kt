@@ -61,7 +61,7 @@ fun TransactionHistoryItem.toMessageItem(): MessageItem {
         status = msgStatus,
         category = category,
         body = description,
-        isRead = true,
+        isRead = isRead,
         createdAt = transactedAt,
         date = localDate,
         dateGroupKey = dateGroupKey,

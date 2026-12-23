@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.result.ResultEffect
 import com.bsb.newmobile.authorization.presentation.components.LOGOUT_SUCCESS_RESULT_KEY
 import com.bsb.newmobile.dashboard.presentation.TermsAndConditionsScreen
 import com.bsb.newmobile.dashboard.presentation.home.HomeDashboardRoute
+import com.bsb.newmobile.dashboard.presentation.notification.NotificationRoute
 import com.bsb.newmobile.dashboard.presentation.othermenus.OtherMenusRoute
 import com.bsb.newmobile.dashboard.presentation.promo.PromoRoute
 import com.bsb.newmobile.dashboard.presentation.promodetail.PromoDetailRoute
@@ -21,6 +22,7 @@ import com.bsb.newmobile.navigation.destination.BiometricActivationTncDestinatio
 import com.bsb.newmobile.navigation.destination.HomeDashboardDestination
 import com.bsb.newmobile.navigation.destination.LoginPinDestination
 import com.bsb.newmobile.navigation.destination.MpinDestination
+import com.bsb.newmobile.navigation.destination.NotificationDestination
 import com.bsb.newmobile.navigation.destination.OtherMenusDestination
 import com.bsb.newmobile.navigation.destination.PromoDestination
 import com.bsb.newmobile.navigation.destination.PromoDetailDestination
@@ -94,6 +96,9 @@ fun EntryProviderScope<AppNavKey>.homeDashboardNavigation(
             onNavigateToTransferAck = { reference ->
                 backStack.goTo(TransferAckDestination(reference = reference))
             },
+            onNavigateToNotifications = {
+                backStack.goTo(NotificationDestination)
+            },
             onNavigateToOtherMenus = {
                 backStack.goTo(OtherMenusDestination)
             },
@@ -132,6 +137,15 @@ fun EntryProviderScope<AppNavKey>.homeDashboardNavigation(
             },
             openMessagesTab = isMessagesTabRequested(),
             onMessagesTabOpened = onMessagesTabOpened,
+        )
+    }
+
+    entry<NotificationDestination> {
+        NotificationRoute(
+            onBack = { backStack.back() },
+            onNavigateToTransferAck = { reference ->
+                backStack.goTo(TransferAckDestination(reference = reference))
+            },
         )
     }
 

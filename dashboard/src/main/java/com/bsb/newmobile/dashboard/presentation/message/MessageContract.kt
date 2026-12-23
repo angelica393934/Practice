@@ -23,6 +23,8 @@ sealed interface MessageEvent {
     data class DraftFilterChanged(val filterState: MessageFilterState) : MessageEvent
     data class FilterApplied(val filterState: MessageFilterState) : MessageEvent
     data class ReloadRequested(val signal: Int) : MessageEvent
+    data class TransferUnreadCountLoaded(val count: Int) : MessageEvent
+    data class MessageOpened(val id: String) : MessageEvent
 }
 
 data class MessageState(
@@ -34,6 +36,8 @@ data class MessageState(
     val isFilterBottomSheetVisible: Boolean = false,
     val isDatePickerBottomSheetVisible: Boolean = false,
     val reloadSignal: Int = 0,
+    val transferUnreadCount: Int = 0,
+    val openedMessageIds: Set<String> = emptySet(),
 ) {
     val isEmpty: Boolean get() = allMessageGroups.isEmpty()
     val isFilterResultEmpty: Boolean get() = messageGroups.isEmpty()

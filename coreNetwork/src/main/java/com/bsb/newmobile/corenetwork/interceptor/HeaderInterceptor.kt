@@ -12,9 +12,14 @@ import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
 
-class HeaderInterceptor @Inject constructor(
+class HeaderInterceptor(
     private val contextProvider: ContextProvider,
+    private val isVirtualAccountDemoMode: Boolean,
 ) : Interceptor {
+
+    @Inject
+    constructor(contextProvider: ContextProvider) :
+            this(contextProvider, BuildConfig.VIRTUAL_ACCOUNT_DEMO_MODE)
 
     private val deviceId by lazy {
         runCatching {
@@ -40,7 +45,11 @@ class HeaderInterceptor @Inject constructor(
 
     private fun mapHeaders(original: Request): Request {
         val path = original.url.encodedPath
-        val shouldUseMock = BuildConfig.USE_MOCK && !(NON_MOCK_PATHS.any { path.endsWith(it) })
+        val shouldUseMock = if (isVirtualAccountDemoMode && original.url.isVirtualAccountApi()) {
+            DEMO_NON_MOCK_VIRTUAL_ACCOUNT_PATHS.none { path.endsWith(it) }
+        } else {
+            BuildConfig.USE_MOCK && NON_MOCK_PATHS.none { path.endsWith(it) }
+        }
         val requestBuilder = original.newBuilder()
 
         if (deviceId.isNotEmpty()) {
@@ -89,6 +98,12 @@ class HeaderInterceptor @Inject constructor(
             "/notifications",
             "/notifications/list",
             "/devices/push-token",
+        )
+
+        /** Virtual account calls that still reach the real backend in demo mode. */
+        private val DEMO_NON_MOCK_VIRTUAL_ACCOUNT_PATHS = setOf(
+            "/virtual-accounts/categories",
+            "/virtual-accounts/list",
         )
     }
 }

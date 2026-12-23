@@ -25,8 +25,7 @@ data class ChooseBankState(
             .filter { searchQuery.isBlank() || it.bankName.contains(searchQuery, ignoreCase = true) || it.bankCode.contains(searchQuery, ignoreCase = true) }
 
     companion object {
-        // Transfer to other banks is not supported yet, only Bank Sumselbabel is selectable.
-        const val IS_OTHER_BANKS_ENABLED = false
+        const val IS_OTHER_BANKS_ENABLED = true
     }
 }
 

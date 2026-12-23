@@ -2,7 +2,7 @@
 <resources>
     <string name="title_transfer">Transfer</string>
     <string name="title_scheduled_transfer">Transfer Terjadwal</string>
-    <string name="subtitle_scheduled_transfer">Kirim otomatis sekali atau setiap bulan.</string>
+    <string name="subtitle_scheduled_transfer">Kirim otomatis sekali atau berulang.</string>
     <string name="label_active_schedules_count">%1$d jadwal aktif</string>
     <string name="title_scheduled_transfer_intro_heading">Kirim Dana Terjadwal, jauh lebih Tenang.</string>
     <string name="subtitle_scheduled_transfer_intro_heading">Cocok untuk pembayaran rutin seperti sewa, uang kuliah, atau kiriman bulanan.</string>
@@ -50,8 +50,8 @@
     <string name="search_bank_hint">Cari nama bank</string>
     <string name="label_empty_banks">Bank tidak ditemukan</string>
     <string name="label_same_bank">Sesama Bank</string>
-    <string name="label_other_banks">Daftar Bank Lain</string>
-    <string name="section_other_banks">Daftar Bank Lain</string>
+    <string name="label_other_banks">Bank Lainnya</string>
+    <string name="section_other_banks">Bank Lainnya</string>
 
     <!-- Transfer Detail -->
     <string name="title_transfer_same_bank">Transfer Sesama</string>
@@ -87,6 +87,7 @@
     <!-- Confirmation Bottom Sheet -->
     <string name="title_check_transaction_again">Periksa Kembali Transaksi Anda</string>
     <string name="title_transfer_confirmation">Konfirmasi Transfer</string>
+    <string name="error_interbank_confirmation_mismatch">Rincian dari bank berbeda dengan layanan yang dipilih. Tutup dan periksa kembali transaksi Anda.</string>
     <string name="message_ensure_recipient_correct">Pastikan Penerima Sudah Sesuai</string>
     <string name="label_transaction_detail">Detail Transaksi</string>
     <string name="label_transaction_choice">Pilihan Transaksi</string>

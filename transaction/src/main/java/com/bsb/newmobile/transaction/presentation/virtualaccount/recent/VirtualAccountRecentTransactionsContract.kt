@@ -30,6 +30,6 @@ sealed interface VirtualAccountRecentTransactionsEvent {
 sealed interface VirtualAccountRecentTransactionsEffect {
     data object NavigateBack : VirtualAccountRecentTransactionsEffect
     data object NavigateToNewPayment : VirtualAccountRecentTransactionsEffect
-    data class NavigateToPayAgain(val transaction: VirtualAccountTransaction) :
+    data class NavigateToReceipt(val transaction: VirtualAccountTransaction) :
         VirtualAccountRecentTransactionsEffect
 }

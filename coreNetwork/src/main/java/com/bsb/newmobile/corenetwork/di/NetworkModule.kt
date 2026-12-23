@@ -4,6 +4,7 @@ import android.content.Context
 import com.bsb.newmobile.core.utils.ContextProvider
 import com.bsb.newmobile.corenetwork.BuildConfig
 import com.bsb.newmobile.corenetwork.core.OkHttpClientFactory
+import com.bsb.newmobile.corenetwork.encryption.PayloadEncryptor
 import com.bsb.newmobile.corenetwork.helper.ConnectivityChecker
 import com.bsb.newmobile.corenetwork.helper.ConnectivityCheckerImpl
 import com.bsb.newmobile.corenetwork.helper.ssl.DynamicSSLProvider
@@ -11,8 +12,10 @@ import com.bsb.newmobile.corenetwork.helper.ssl.DynamicSSLProviderImpl
 import com.bsb.newmobile.corenetwork.interceptor.AnalyticsInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.ConnectivityInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.DynamicPinningInterceptor
+import com.bsb.newmobile.corenetwork.interceptor.ApiVersionInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.HeaderInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.NonJsonResponseInterceptor
+import com.bsb.newmobile.corenetwork.interceptor.PayloadEncryptionInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.SessionInterceptor
 import com.bsb.newmobile.corenetwork.interceptor.TokenRefreshInterceptor
 import com.bsb.newmobile.corenetwork.session.AnonymousTokenApiClient
@@ -50,6 +53,8 @@ object NetworkModule {
         nonJsonResponseInterceptor: NonJsonResponseInterceptor,
         headerInterceptor: HeaderInterceptor,
         sessionInterceptor: SessionInterceptor,
+        apiVersionInterceptor: ApiVersionInterceptor,
+        payloadEncryptionInterceptor: PayloadEncryptionInterceptor,
         tokenRefreshInterceptor: TokenRefreshInterceptor,
         chuckerInterceptor: ChuckerInterceptor,
         dynamicPinningInterceptor: DynamicPinningInterceptor,
@@ -61,9 +66,13 @@ object NetworkModule {
             add(headerInterceptor)
             add(sessionInterceptor)
             add(tokenRefreshInterceptor)
+            // Before Chucker so it logs the /v3 URL actually called
+            add(apiVersionInterceptor)
             if (BuildConfig.DEBUG) {
                 add(chuckerInterceptor)
             }
+            // Innermost so a token-refresh retry is sealed again and Chucker logs plain JSON
+            add(payloadEncryptionInterceptor)
         }
 
         return OkHttpClientFactory.create(
@@ -87,6 +96,8 @@ object NetworkModule {
         analyticsInterceptor: AnalyticsInterceptor,
         nonJsonResponseInterceptor: NonJsonResponseInterceptor,
         headerInterceptor: HeaderInterceptor,
+        apiVersionInterceptor: ApiVersionInterceptor,
+        payloadEncryptionInterceptor: PayloadEncryptionInterceptor,
         chuckerInterceptor: ChuckerInterceptor,
         dynamicPinningInterceptor: DynamicPinningInterceptor,
     ): OkHttpClient {
@@ -94,9 +105,11 @@ object NetworkModule {
             add(analyticsInterceptor)
             add(nonJsonResponseInterceptor)
             add(headerInterceptor)
+            add(apiVersionInterceptor)
             if (BuildConfig.DEBUG) {
                 add(chuckerInterceptor)
             }
+            add(payloadEncryptionInterceptor)
         }
 
         return OkHttpClientFactory.create(
@@ -152,6 +165,12 @@ object NetworkModule {
 
     @Provides
     fun provideSessionStore(implementation: SessionStoreImpl): SessionStore = implementation
+
+    @Provides
+    @Singleton
+    fun providePayloadEncryptionInterceptor(
+        payloadEncryptor: PayloadEncryptor
+    ): PayloadEncryptionInterceptor = PayloadEncryptionInterceptor(payloadEncryptor)
 
     @Provides
     fun providesChuckerInterceptor(@ApplicationContext context: Context): ChuckerInterceptor =

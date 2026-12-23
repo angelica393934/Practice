@@ -2,7 +2,6 @@ package com.bsb.newmobile.transaction.presentation.virtualaccount.input
 
 import androidx.lifecycle.viewModelScope
 import com.bsb.newmobile.core.base.BaseMviViewModel
-import com.bsb.newmobile.core.error.toGeneralError
 import com.bsb.newmobile.transaction.domain.usecase.InquireVirtualAccountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -22,14 +21,23 @@ class VirtualAccountInputViewModel @Inject constructor(
         when (intent) {
             is VirtualAccountInputIntent.Initialize -> {
                 if (!state.value.isInitialized) {
-                    sendEvent(VirtualAccountInputEvent.Initialized(intent.service, intent.subscriberNumber))
+                    sendEvent(
+                        VirtualAccountInputEvent.Initialized(
+                            service = intent.service,
+                            subscriberNumber = intent.subscriberNumber,
+                            savedRecipientId = intent.savedRecipientId,
+                        )
+                    )
                 }
             }
 
             is VirtualAccountInputIntent.UpdateSubscriberNumber ->
                 sendEvent(VirtualAccountInputEvent.SubscriberNumberUpdated(intent.value))
 
-            VirtualAccountInputIntent.CheckVa -> checkVa()
+            // Coba Lagi memakai jalur yang sama, InquiryLoading otomatis menutup sheet error
+            VirtualAccountInputIntent.CheckVa,
+            VirtualAccountInputIntent.RetryCheckVa -> checkVa()
+
             is VirtualAccountInputIntent.ToggleSave ->
                 sendEvent(VirtualAccountInputEvent.SaveToggled(intent.isChecked))
 
@@ -39,17 +47,16 @@ class VirtualAccountInputViewModel @Inject constructor(
             VirtualAccountInputIntent.DismissDetailSheet ->
                 sendEvent(VirtualAccountInputEvent.DetailSheetVisibilityChanged(false))
 
-            VirtualAccountInputIntent.DismissErrorBottomSheet ->
-                sendEvent(VirtualAccountInputEvent.ErrorSheetDismissed)
+            VirtualAccountInputIntent.DismissInquiryError ->
+                sendEvent(VirtualAccountInputEvent.InquiryErrorDismissed)
 
             VirtualAccountInputIntent.ConfirmPayment -> confirmPayment()
+
             VirtualAccountInputIntent.ClickChangeService -> sendEffect(
                 VirtualAccountInputEffect.NavigateToChangeService(state.value.subscriberNumber)
             )
 
             VirtualAccountInputIntent.ClickBack -> sendEffect(VirtualAccountInputEffect.NavigateBack)
-            VirtualAccountInputIntent.DismissGeneralError ->
-                sendEvent(VirtualAccountInputEvent.GeneralErrorChanged(null))
         }
     }
 
@@ -57,23 +64,36 @@ class VirtualAccountInputViewModel @Inject constructor(
         currentState: VirtualAccountInputState,
         event: VirtualAccountInputEvent,
     ): VirtualAccountInputState = when (event) {
-        is VirtualAccountInputEvent.Initialized -> currentState.copy(
-            isInitialized = true,
-            service = event.service,
-            subscriberNumber = event.subscriberNumber.filter { it.isDigit() },
-        )
+        is VirtualAccountInputEvent.Initialized -> {
+            val sanitized = event.subscriberNumber.filter { it.isDigit() }
+            currentState.copy(
+                isInitialized = true,
+                service = event.service,
+                subscriberNumber = sanitized,
+                savedRecipientId = event.savedRecipientId?.takeIf {
+                    it.isNotBlank() && sanitized.isNotEmpty()
+                },
+            )
+        }
 
-        is VirtualAccountInputEvent.SubscriberNumberUpdated -> currentState.copy(
-            subscriberNumber = sanitizeSubscriberNumber(
+        is VirtualAccountInputEvent.SubscriberNumberUpdated -> {
+            val updated = sanitizeSubscriberNumber(
                 previous = currentState.subscriberNumber,
                 raw = event.value,
                 prefix = currentState.service.prefixCode,
-            ),
-        )
+            )
+            currentState.copy(
+                subscriberNumber = updated,
+                // Nomor diubah pengguna, jadi ID tersimpan tidak berlaku lagi
+                savedRecipientId = currentState.savedRecipientId.takeIf {
+                    updated == currentState.subscriberNumber
+                },
+            )
+        }
 
         VirtualAccountInputEvent.InquiryLoading -> currentState.copy(
             isLoading = true,
-            errorBottomSheetMessage = null,
+            inquiryError = null,
         )
 
         is VirtualAccountInputEvent.InquirySuccess -> currentState.copy(
@@ -86,16 +106,14 @@ class VirtualAccountInputViewModel @Inject constructor(
 
         is VirtualAccountInputEvent.InquiryFailed -> currentState.copy(
             isLoading = false,
-            errorBottomSheetMessage = event.message,
+            inquiryError = event.error,
         )
 
-        VirtualAccountInputEvent.ErrorSheetDismissed -> currentState.copy(errorBottomSheetMessage = null)
+        VirtualAccountInputEvent.InquiryErrorDismissed -> currentState.copy(inquiryError = null)
         is VirtualAccountInputEvent.SaveToggled -> currentState.copy(isSaveChecked = event.isChecked)
         is VirtualAccountInputEvent.AliasNameUpdated -> currentState.copy(aliasName = event.alias)
         is VirtualAccountInputEvent.DetailSheetVisibilityChanged ->
             currentState.copy(isDetailSheetVisible = event.isVisible)
-
-        is VirtualAccountInputEvent.GeneralErrorChanged -> currentState.copy(generalError = event.error)
     }
 
     private fun checkVa() {
@@ -105,22 +123,22 @@ class VirtualAccountInputViewModel @Inject constructor(
         sendEvent(VirtualAccountInputEvent.InquiryLoading)
         viewModelScope.launch {
             startMviSuspend(
-                onError = { e ->
-                    if (e.isVirtualAccountInquiryError()) {
-                        sendEvent(VirtualAccountInputEvent.InquiryFailed(e.message ?: DEFAULT_ERROR_MESSAGE))
-                    } else {
-                        sendEvent(VirtualAccountInputEvent.InquiryFailed(null))
-                        e.toGeneralError(retry = VirtualAccountInputIntent.CheckVa)
-                            ?.let { sendEvent(VirtualAccountInputEvent.GeneralErrorChanged(it)) }
-                    }
-                },
+                // toInquiryError() null untuk koneksi terputus: sheet koneksi global yang tampil
+                onError = { e -> sendEvent(VirtualAccountInputEvent.InquiryFailed(e.toInquiryError())) },
             ) {
                 val inquiry = inquireVirtualAccountUseCase(
                     serviceCode = current.service.serviceCode,
                     prefixCode = current.service.prefixCode,
                     subscriberNumber = current.subscriberNumber,
+                    savedRecipientId = current.savedRecipientId,
                 )
-                sendEvent(VirtualAccountInputEvent.InquirySuccess(inquiry))
+                // Kedaluwarsa atau sudah dibayar bisa datang sebagai billStatus, bukan error API
+                val billError = inquiry.toBillStatusError()
+                if (billError != null) {
+                    sendEvent(VirtualAccountInputEvent.InquiryFailed(billError))
+                } else {
+                    sendEvent(VirtualAccountInputEvent.InquirySuccess(inquiry))
+                }
             }
         }
     }
@@ -153,9 +171,5 @@ class VirtualAccountInputViewModel @Inject constructor(
         val inserted = digits.substring(start, digits.length - end)
 
         return if (inserted.startsWith(prefix)) digits.removeRange(start, start + prefix.length) else digits
-    }
-
-    private companion object {
-        const val DEFAULT_ERROR_MESSAGE = "Nomor VA tidak dapat diproses"
     }
 }

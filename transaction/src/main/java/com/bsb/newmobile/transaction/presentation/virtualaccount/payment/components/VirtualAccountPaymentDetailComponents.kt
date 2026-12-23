@@ -28,24 +28,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.bsb.newmobile.core.utils.CommonUtils.copyTextToClipboard
-import com.bsb.newmobile.core.utils.toAnnotatedCurrency
 import com.bsb.newmobile.coreui.BsbSavingInfoCard
 import com.bsb.newmobile.coreui.BsbSavingInfoCardVariant
+import com.bsb.newmobile.coreui.atom.number.FormattedCurrencyText
 import com.bsb.newmobile.coreui.molecule.bottomsheet.BsbBottomSheet
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import com.bsb.newmobile.shared.domain.model.UserAccount
 import com.bsb.newmobile.transaction.R
-import com.bsb.newmobile.transaction.presentation.virtualaccount.input.VirtualAccountServiceLogo
+import com.bsb.newmobile.transaction.presentation.virtualaccount.components.VirtualAccountServiceLogo
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import com.bsb.newmobile.coreui.R as CoreUiR
 
-private val CardShape = RoundedCornerShape(Dimension.SIZE_16)
 
 /** 250000 -> "250,000", same grouping as the rest of the app. */
 internal fun Long.toGroupedString(): String {
@@ -63,10 +61,11 @@ internal fun VirtualAccountDestinationCard(
     customerName: String,
     fullVaNumber: String,
     modifier: Modifier = Modifier,
+    categoryIconUrl: String = "",
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = CardShape,
+        shape = RoundedCornerShape(Dimension.SIZE_16),
         color = Color.White,
         border = BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Light100),
     ) {
@@ -80,6 +79,7 @@ internal fun VirtualAccountDestinationCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 VirtualAccountServiceLogo(
                     logoUrl = logoUrl,
+                    categoryIconUrl = categoryIconUrl,
                     contentDescription = serviceName,
                     size = Dimension.SIZE_54,
                 )
@@ -151,10 +151,9 @@ internal fun VirtualAccountAdminFeeRow(
             modifier = Modifier.weight(1f),
         )
         if (adminFee > 0L) {
-            Text(
-                text = adminFee.toAnnotatedCurrency(prefix = "Rp", fontWeight = FontWeight.W400),
-                style = Bsb.Font.BodyS.Medium,
-                color = Bsb.Color.Text.Neutral400,
+            FormattedCurrencyText(
+                amount = adminFee,
+                isBold = true,
             )
         } else {
             Text(

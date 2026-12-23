@@ -24,7 +24,7 @@ data class WelcomeDestination(
 @Serializable
 data object ActivationInputPhoneNumberDestination : LaunchableDestination
 
-// phoneNumber is used by activation, quoteId and alias by transfer
+// phoneNumber is used by activation, quoteId by transfer, inquiryId and alias by virtual account
 @Serializable
 data class OtpDestination(
     val purpose: OtpPurpose = OtpPurpose.UNSPECIFIED,
@@ -54,7 +54,8 @@ data object HomeMessagesTabDestination : LaunchableDestination
 data class MpinDestination(
     val purpose: MpinPurpose = MpinPurpose.UNSPECIFIED,
     val quoteId: String = "",
-    val alias: String? = null
+    val alias: String? = null,
+    val inquiryId: String = ""
 ) : LaunchableDestination
 
 @Serializable
@@ -94,6 +95,9 @@ data class InputRecipientDestination(
     val draft: TransferDraft? = null,
     val bankCode: String? = null,
     val bankName: String? = null,
+    val bankLogoUrl: String = "",
+    val bankEnabled: Boolean = true,
+    val bankIsSameBank: Boolean? = null,
 ) : LaunchableDestination
 
 @Serializable
@@ -119,11 +123,12 @@ data class TransferAckDestination(
     }
 }
 
-// TODO No entry point yet: the VA payment flow that ends here does not exist
 @Serializable
 data class VirtualAccountAckDestination(
     val transactionId: String,
     val isFromMpin: Boolean = false,
+    /** What "Bayar Lagi" prefills. The button is hidden when null. */
+    val payAgain: VirtualAccountPayAgain? = null,
 ) : LaunchableDestination {
     companion object {
         const val RESULT_KEY = "VirtualAccountAckResultKey"
@@ -131,10 +136,22 @@ data class VirtualAccountAckDestination(
 }
 
 @Serializable
+data class VirtualAccountPayAgain(
+    val serviceCode: String,
+    val serviceName: String,
+    val logoUrl: String = "",
+    val prefixCode: String,
+    val subscriberNumber: String,
+)
+
+@Serializable
 data object VirtualAccountCategoryDestination : LaunchableDestination
 
 @Serializable
 data object TermAndConditionsDestination : LaunchableDestination
+
+@Serializable
+data object NotificationDestination : LaunchableDestination
 
 @Serializable
 data object PromoDestination : LaunchableDestination

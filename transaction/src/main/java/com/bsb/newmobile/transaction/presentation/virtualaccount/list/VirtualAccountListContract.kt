@@ -77,5 +77,15 @@ sealed interface VirtualAccountListEvent {
 
 sealed interface VirtualAccountListEffect {
     data object NavigateBack : VirtualAccountListEffect
-    data class NavigateToService(val service: VirtualAccountService) : VirtualAccountListEffect
+    data class NavigateToService(
+        val service: VirtualAccountService,
+        val subscriberNumber: String = "",
+        ) : VirtualAccountListEffect
+}
+
+fun VirtualAccountService.subscriberNumberFrom(keyword: String): String {
+    val number = keyword.trim()
+    val prefix = format.prefixCode
+    if (prefix.isEmpty() || number.isEmpty() || !number.all { it.isDigit() }) return ""
+    return if (number.startsWith(prefix)) number.removePrefix(prefix) else ""
 }

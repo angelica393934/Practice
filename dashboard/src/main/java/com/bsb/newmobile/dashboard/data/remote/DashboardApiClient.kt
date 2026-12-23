@@ -7,6 +7,8 @@ import com.bsb.newmobile.dashboard.data.model.request.NewsDetailRequest
 import com.bsb.newmobile.dashboard.data.model.request.NotificationDetailRequest
 import com.bsb.newmobile.dashboard.data.model.response.MenuResponse
 import com.bsb.newmobile.dashboard.data.model.response.NotificationResponse
+import com.bsb.newmobile.dashboard.data.model.request.UnreadNotificationCountRequest
+import com.bsb.newmobile.dashboard.data.model.response.UnreadNotificationCountResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -21,7 +23,9 @@ interface DashboardApiClient {
     ): Response<ApiResponse<NotificationResponse>>
 
     @POST("v2/notifications/unread-count")
-    suspend fun getUnreadNotificationCount(): Response<ApiResponse<Unit>>
+    suspend fun getUnreadNotificationCount(
+        @Body request: UnreadNotificationCountRequest = UnreadNotificationCountRequest()
+    ): Response<ApiResponse<UnreadNotificationCountResponse>>
 
     @POST("v2/notifications/detail")
     suspend fun getNotificationDetail(

@@ -36,6 +36,7 @@ import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
 import com.bsb.newmobile.coreui.molecule.accordion.BsbAccordion
 import com.bsb.newmobile.coreui.screen.ack.AckAdditionalInfo
 import com.bsb.newmobile.coreui.screen.ack.AckFooter
+import com.bsb.newmobile.coreui.screen.ack.AckFooterOptions
 import com.bsb.newmobile.coreui.screen.ack.AckIntent
 import com.bsb.newmobile.coreui.screen.ack.AckPreviewData
 import com.bsb.newmobile.coreui.screen.ack.AckReceipt
@@ -303,7 +304,13 @@ internal fun AckAdditionalInfoAccordion(
 internal fun AckFooterButtons(
     receipt: AckReceipt,
     onIntent: (AckIntent) -> Unit,
+    options: AckFooterOptions = AckFooterOptions(),
 ) {
+    // Only a successful receipt hides "Kembali ke Beranda"; the other states would be left without it
+    val isBackToHomeVisible = options.isBackToHomeVisible ||
+        receipt.footer != AckFooter.ByStatus ||
+        receipt.status != AckStatus.SUCCESS
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -358,41 +365,58 @@ internal fun AckFooterButtons(
                             onClick = { onIntent(AckIntent.ClickSaveReceipt) },
                             modifier = Modifier.weight(1f),
                         )
-                        AckPillButton(
-                            text = stringResource(R.string.ack_action_share),
-                            iconRes = Bsb.Icon.sys.shareTransfer,
-                            iconTint = Color.White,
-                            textColor = Color.White,
-                            containerColor = Bsb.Color.BG.Brand500,
-                            onClick = { onIntent(AckIntent.ClickShareReceipt) },
-                            modifier = Modifier.weight(1f),
-                        )
+                        if (options.isShareVisible) {
+                            AckPillButton(
+                                text = stringResource(R.string.ack_action_share),
+                                iconRes = Bsb.Icon.sys.shareTransfer,
+                                iconTint = Color.White,
+                                textColor = Color.White,
+                                containerColor = Bsb.Color.BG.Brand500,
+                                onClick = { onIntent(AckIntent.ClickShareReceipt) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        if (options.isPayAgainVisible) {
+                            BsbButton(
+                                text = stringResource(R.string.ack_action_pay_again),
+                                onClick = { onIntent(AckIntent.ClickPayAgain) },
+                                variant = BsbButtonVariant.PRIMARY,
+                                containerBrush = Bsb.Color.GradientButton.Primary,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(Dimension.SIZE_48),
+                            )
+                        }
                     }
-                    Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+                    if (isBackToHomeVisible) {
+                        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
+                    }
                 }
 
                 AckStatus.FAILED -> Unit
             }
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(Dimension.SIZE_48)
-                .clip(RoundedCornerShape(Dimension.SIZE_100))
-                .border(
-                    BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Brand500),
-                    shape = RoundedCornerShape(Dimension.SIZE_100),
+        if (isBackToHomeVisible) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Dimension.SIZE_48)
+                    .clip(RoundedCornerShape(Dimension.SIZE_100))
+                    .border(
+                        BorderStroke(Dimension.SIZE_1, Bsb.Color.Border.Brand500),
+                        shape = RoundedCornerShape(Dimension.SIZE_100),
+                    )
+                    .safeClickable { onIntent(AckIntent.ClickBackToHome) },
+                contentAlignment = Alignment.Center,
+            ) {
+                AckButtonLabel(
+                    text = stringResource(R.string.ack_action_back_to_home),
+                    iconRes = Bsb.Icon.bottomNav.homeTransparent,
+                    iconTint = Color.Unspecified,
+                    textColor = Bsb.Color.Text.Brand500,
                 )
-                .safeClickable { onIntent(AckIntent.ClickBackToHome) },
-            contentAlignment = Alignment.Center,
-        ) {
-            AckButtonLabel(
-                text = stringResource(R.string.ack_action_back_to_home),
-                iconRes = Bsb.Icon.bottomNav.homeTransparent,
-                iconTint = Color.Unspecified,
-                textColor = Bsb.Color.Text.Brand500,
-            )
+            }
         }
     }
 }
@@ -513,6 +537,22 @@ private fun AckAdditionalInfoExpandedPreview() {
 private fun AckFooterSuccessPreview() {
     BsbTheme {
         AckFooterButtons(receipt = AckPreviewData.success, onIntent = {})
+    }
+}
+
+@Preview(name = "Footer, success with pay again", showBackground = true)
+@Composable
+private fun AckFooterPayAgainPreview() {
+    BsbTheme {
+        AckFooterButtons(
+            receipt = AckPreviewData.success,
+            onIntent = {},
+            options = AckFooterOptions(
+                isShareVisible = false,
+                isPayAgainVisible = true,
+                isBackToHomeVisible = false,
+            ),
+        )
     }
 }
 

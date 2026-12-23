@@ -20,13 +20,14 @@ import com.bsb.newmobile.coreui.R
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
+import kotlin.math.ceil
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withSave
 
 data class AckRenderOptions(
-    // TODO(unconfirmed): whether the saved image should ever show "Informasi Tambahan"
-    val includeAdditionalInfo: Boolean = false,
+    /** Draws "Informasi Tambahan" as the last section of the card, when the receipt has any. */
+    val includeAdditionalInfo: Boolean = true,
 )
 
 /**
@@ -110,7 +111,6 @@ private class ReceiptPainter(
     private val totalCentsPaint = textPaint(sp(8f), fontMedium, COLOR_GRAY_950, Paint.Align.RIGHT)
     private val notePaint = textPaint(sp(10f), fontMedium, COLOR_GRAY_950)
     private val footerPaint = textPaint(sp(12f), fontMedium, COLOR_GRAY_500, Paint.Align.CENTER)
-    private val infoValuePaint = textPaint(sp(12f), fontMedium, COLOR_GRAY_950)
 
     private val noteBackgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = COLOR_PRIMARY_8
@@ -222,6 +222,13 @@ private class ReceiptPainter(
                 y += dp(12f)
             }
         }
+
+        val info = receipt.additionalInfo?.takeIf { options.includeAdditionalInfo && it.rows.isNotEmpty() }
+        if (info != null) {
+            y += dp(12f)
+            drawDivider(canvas, y)
+            y = drawAdditionalInfo(canvas, info, y + dp(16f))
+        }
         return y
     }
 
@@ -304,54 +311,44 @@ private class ReceiptPainter(
 
     /** Returns the bottom of the image. */
     private fun drawBelowCard(canvas: Canvas?, cardBottom: Float): Float {
-        var y = cardBottom
-
-        val info = receipt.additionalInfo?.takeIf { options.includeAdditionalInfo && it.rows.isNotEmpty() }
-        if (info != null) {
-            y += dp(16f)
-            y = drawAdditionalInfo(canvas, info, y)
-        }
-
-        y += dp(16f)
+        var y = cardBottom + dp(16f)
         val note = context.getString(R.string.ack_message_valid_receipt)
         y += drawLine(canvas, note, WIDTH / 2f, y, footerPaint)
         return y + dp(24f)
     }
 
+    /** Labels and values come from the API, so both sides wrap; the shorter one is centered on the other. */
     private fun drawAdditionalInfo(canvas: Canvas?, info: AckAdditionalInfo, top: Float): Float {
-        val padding = dp(16f)
-        val innerLeft = cardLeft + padding
-        val innerRight = cardRight - padding
-        val innerWidth = innerRight - innerLeft
-        var y = top + padding
+        val gap = dp(12f)
+        var y = top
+        y += drawLine(canvas, info.title.asString(context), contentLeft, y, boldTextPaint) + dp(12f)
 
-        y += drawLine(canvas, info.title.asString(context), innerLeft, y, boldTextPaint) + dp(12f)
         info.rows.forEachIndexed { index, row ->
-            val halfWidth = (innerWidth - dp(12f)) / 2f
-            val label = staticLayout(row.label.asString(context), rowLabelPaint, halfWidth)
+            val labelText = row.label.asString(context)
+            val labelWidth = ceil(rowLabelPaint.measureText(labelText)).coerceAtMost((contentWidth - gap) / 2f)
+            val valueWidth = contentWidth - gap - labelWidth
+            val label = staticLayout(labelText, rowLabelPaint, labelWidth)
             val value = staticLayout(
                 text = row.value.asString(context),
-                paint = infoValuePaint,
-                width = halfWidth,
+                paint = rowValueLayoutPaint,
+                width = valueWidth,
                 alignment = Layout.Alignment.ALIGN_OPPOSITE,
             )
+            val rowHeight = maxOf(label.height, value.height)
             canvas?.run {
                 withSave {
-                    translate(innerLeft, y)
+                    translate(contentLeft, y + (rowHeight - label.height) / 2f)
                     label.draw(this)
                 }
                 withSave {
-                    translate(innerRight - halfWidth, y)
+                    translate(contentRight - valueWidth, y + (rowHeight - value.height) / 2f)
                     value.draw(this)
                 }
             }
-            y += maxOf(label.height, value.height)
-            if (index != info.rows.lastIndex) y += dp(8f)
+            y += rowHeight
+            if (index != info.rows.lastIndex) y += dp(12f)
         }
-
-        val bottom = y + padding
-        canvas?.drawRoundRect(RectF(cardLeft, top, cardRight, bottom), dp(10f), dp(10f), borderPaint)
-        return bottom
+        return y
     }
 
     private fun drawDivider(canvas: Canvas?, y: Float) {

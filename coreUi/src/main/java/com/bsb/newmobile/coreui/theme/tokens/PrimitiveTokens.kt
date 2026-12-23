@@ -108,6 +108,10 @@ object BsbPrimitive {
     val Secondary900 = Color(0xFF802C0E)
     val Secondary950 = Color(0xFF451305)
 
+    val BcaBlue = Color(0xFF005BAA)
+    val MandiriBlue = Color(0xFF003D79)
+    val MandiriGold = Color(0xFFF3A012)
+
     // --- Legacy (not in Figma; kept for pixel-identical migration, ask design for a token) ---
     val LegacyPrimary1 = Color(0xFF0386CD)
     val LegacyPrimary3 = Color(0xFF31AFF0)

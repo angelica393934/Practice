@@ -14,6 +14,7 @@
 
     <!-- Action -->
     <string name="action_copy">Salin</string>
+    <string name="action_change">Ubah</string>
     <string name="action_select_account">Pilih Rekening</string>
     <string name="action_see_detail">Lihat Detail</string>
     <string name="action_show">Di Tampilkan</string>
@@ -104,10 +105,14 @@
     <string name="title_enter_mpin">Masukkan M-PIN</string>
     <string name="title_tip_privacy">Jaga Kerahasiaan Data</string>
     <string name="message_tip_privacy">Jangan pernah membagikan PIN kepada siapapun.</string>
+    <string name="bank_logo_bsb">BANK\\nSUMSELBABEL</string>
+    <string name="bank_logo_bca">BCA</string>
+    <string name="bank_logo_mandiri">Mandiri</string>
 
     <!-- Reusable ACK (screen/ack) -->
     <string name="ack_action_save">Simpan</string>
     <string name="ack_action_share">Bagikan</string>
+    <string name="ack_action_pay_again">Bayar Lagi</string>
     <string name="ack_action_back_to_home">Kembali ke Beranda</string>
     <string name="ack_action_update_status">Perbarui Status</string>
     <string name="ack_action_view_schedule_list">Lihat Daftar Jadwal</string>

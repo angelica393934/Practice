@@ -6,5 +6,6 @@ import kotlinx.serialization.Serializable
 enum class MpinPurpose {
     CREATE_MPIN,
     TRANSFER,
+    VIRTUAL_ACCOUNT,
     UNSPECIFIED
 }

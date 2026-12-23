@@ -6,8 +6,12 @@ import com.bsb.newmobile.accountsummary.domain.model.TransactionDirection
 import com.bsb.newmobile.accountsummary.domain.model.TransactionHistoryItem
 import com.bsb.newmobile.dashboard.MainCoroutineRule
 import com.bsb.newmobile.dashboard.domain.model.NotificationItem
+import com.bsb.newmobile.dashboard.domain.usecase.GetMessageUnreadCountUseCase
 import com.bsb.newmobile.dashboard.domain.usecase.GetMessagesUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.MarkMessageAsReadUseCase
 import com.bsb.newmobile.shared.domain.usecase.GetTransactionHistoryUseCase
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -31,6 +35,8 @@ class MessageViewModelTest {
 
     private val getMessagesUseCase: GetMessagesUseCase = mockk(relaxed = true)
     private val getTransactionHistoryUseCase: GetTransactionHistoryUseCase = mockk(relaxed = true)
+    private val getMessageUnreadCountUseCase: GetMessageUnreadCountUseCase = mockk()
+    private val markMessageAsReadUseCase: MarkMessageAsReadUseCase = mockk()
     private lateinit var viewModel: MessageViewModel
 
     @Before
@@ -43,7 +49,15 @@ class MessageViewModelTest {
             getTransactionHistoryUseCase(any(), any(), any(), any(), any(), any(), any())
         } returns flowOf(PagingData.empty())
 
-        viewModel = MessageViewModel(getMessagesUseCase, getTransactionHistoryUseCase)
+        coEvery { getMessageUnreadCountUseCase() } returns Result.success(12)
+        coEvery { markMessageAsReadUseCase(any()) } returns Result.failure(IllegalStateException())
+
+        viewModel = MessageViewModel(
+            getMessagesUseCase,
+            getTransactionHistoryUseCase,
+            getMessageUnreadCountUseCase,
+            markMessageAsReadUseCase,
+        )
     }
 
     @Test
@@ -198,6 +212,30 @@ class MessageViewModelTest {
             assertEquals(item, effect.item)
             assertEquals("BSB20250820004202", effect.item.reference)
         }
+    }
+
+    @Test
+    fun `when unread message clicked then it is marked read once and still navigates`() = runTest {
+        val item = MessageItem(id = "trf-1", title = "Transfer", isRead = false)
+
+        viewModel.effect.test {
+            viewModel.onIntent(MessageIntent.ClickMessage(item))
+            awaitItem()
+            viewModel.onIntent(MessageIntent.ClickMessage(item))
+            awaitItem()
+        }
+
+        assertEquals(setOf("trf-1"), viewModel.state.value.openedMessageIds)
+        assertEquals(11, viewModel.state.value.transferUnreadCount)
+        coVerify(exactly = 1) { markMessageAsReadUseCase("trf-1") }
+    }
+
+    @Test
+    fun `when read message clicked then count is unchanged`() = runTest {
+        viewModel.onIntent(MessageIntent.ClickMessage(MessageItem(id = "a", title = "t", isRead = true)))
+
+        assertEquals(12, viewModel.state.value.transferUnreadCount)
+        coVerify(exactly = 0) { markMessageAsReadUseCase(any()) }
     }
 
     @Test

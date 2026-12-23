@@ -1,5 +1,6 @@
 package com.bsb.newmobile.transfer.navigation
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import com.bsb.newmobile.coreui.screen.ack.AckRoute
@@ -19,10 +20,13 @@ import com.bsb.newmobile.navigation.goTo
 import com.bsb.newmobile.navigation.replaceLast
 import com.bsb.newmobile.navigation.utils.enums.MpinPurpose
 import com.bsb.newmobile.navigation.utils.enums.OtpPurpose
+import com.bsb.newmobile.transfer.domain.model.Bank
 import com.bsb.newmobile.transfer.presentation.TransferRoute
 import com.bsb.newmobile.transfer.presentation.ack.TransferAckViewModel
 import com.bsb.newmobile.transfer.presentation.detail.TransferDetailScreenRoute
+import com.bsb.newmobile.transfer.presentation.recipient.InputRecipientIntent
 import com.bsb.newmobile.transfer.presentation.recipient.InputRecipientScreenRoute
+import com.bsb.newmobile.transfer.presentation.recipient.InputRecipientViewModel
 import com.bsb.newmobile.transfer.presentation.recipient.bank.ChooseBankScreenRoute
 import com.bsb.newmobile.transfer.util.constants.TransferConstants
 
@@ -41,22 +45,10 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
                 )
             },
             onNavigateToNewTransfer = {
-                backStack.goTo(
-                    InputRecipientDestination(
-                        draft = backStack.transferDraft,
-                        bankCode = TransferConstants.BSB_BANK_CODE,
-                        bankName = TransferConstants.BSB_BANK_NAME,
-                    )
-                )
+                backStack.goTo(ChooseBankDestination)
             },
             onSkipToNewTransfer = {
-                backStack.replaceLast(
-                    InputRecipientDestination(
-                        draft = backStack.transferDraft,
-                        bankCode = TransferConstants.BSB_BANK_CODE,
-                        bankName = TransferConstants.BSB_BANK_NAME,
-                    )
-                )
+                backStack.replaceLast(ChooseBankDestination)
             },
             onNavigateToScheduledTransferIntro = {
                 backStack.goTo(com.bsb.newmobile.navigation.destination.ScheduledTransferIntroDestination)
@@ -72,38 +64,28 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
                 backStack.back()
             },
             onScheduleNowClick = {
-                backStack.goTo(
-                    InputRecipientDestination(
-                        draft = backStack.transferDraft,
-                        bankCode = TransferConstants.BSB_BANK_CODE,
-                        bankName = TransferConstants.BSB_BANK_NAME,
-                    )
-                )
+                backStack.goTo(ChooseBankDestination)
             }
         )
     }
 
     entry<InputRecipientDestination>(clazzContentKey = { INPUT_RECIPIENT_CONTENT_KEY }) { key ->
-        val viewModel: com.bsb.newmobile.transfer.presentation.recipient.InputRecipientViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
+        val viewModel: InputRecipientViewModel = hiltViewModel()
 
-        androidx.navigation3.runtime.result.ResultEffect<String>(resultKey = ChooseBankDestination.RESULT_KEY) { bankCode ->
-            viewModel.onIntent(com.bsb.newmobile.transfer.presentation.recipient.InputRecipientIntent.SelectBankByCode(bankCode))
+        val selectedBank = key.bankCode?.takeIf { it.isNotBlank() }?.let { bankCode ->
+            val isSameBank = key.bankIsSameBank == true ||
+                    bankCode == TransferConstants.BSB_BANK_CODE ||
+                    bankCode.equals("BSB", ignoreCase = true)
+            Bank(
+                bankCode = bankCode,
+                bankName = key.bankName ?: if (isSameBank) TransferConstants.BSB_BANK_NAME else bankCode,
+                logoUrl = key.bankLogoUrl,
+                enabled = key.bankEnabled,
+                isSameBank = isSameBank,
+            )
         }
-
-        val initialBankCode = key.bankCode
-        val initialBankName = key.bankName
-        androidx.compose.runtime.LaunchedEffect(initialBankCode, initialBankName) {
-            if (!initialBankCode.isNullOrBlank()) {
-                viewModel.onIntent(
-                    com.bsb.newmobile.transfer.presentation.recipient.InputRecipientIntent.SelectBank(
-                        com.bsb.newmobile.transfer.domain.model.Bank(
-                            bankCode = initialBankCode,
-                            bankName = initialBankName ?: TransferConstants.BSB_BANK_NAME,
-                            isSameBank = initialBankCode.equals(TransferConstants.BSB_BANK_CODE, ignoreCase = true),
-                        )
-                    )
-                )
-            }
+        LaunchedEffect(selectedBank, viewModel) {
+            selectedBank?.let { viewModel.onIntent(InputRecipientIntent.SelectBank(it)) }
         }
 
         InputRecipientScreenRoute(
@@ -124,21 +106,20 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
     }
 
     entry<ChooseBankDestination> {
-        val resultBus = androidx.navigation3.runtime.result.LocalResultEventBus.current
         ChooseBankScreenRoute(
             onBankSelected = { bank ->
-                resultBus.sendResult(ChooseBankDestination.RESULT_KEY, bank.bankCode)
-                val hasInputRecipientInStack = backStack.any { it is InputRecipientDestination }
-                if (hasInputRecipientInStack) {
-                    backStack.back()
-                } else {
-                    backStack.replaceLast(
-                        InputRecipientDestination(
-                            draft = backStack.transferDraft,
-                            bankCode = bank.bankCode,
-                            bankName = bank.bankName,
+                if (bank.enabled) {
+                    val recipientIndex = backStack.lastIndex - 1
+                    val recipient = backStack.getOrNull(recipientIndex) as? InputRecipientDestination
+                    if (recipient != null) {
+                        backStack[recipientIndex] = recipient.withSelectedBank(bank)
+                        backStack.back()
+                    } else {
+                        backStack.replaceLast(
+                            InputRecipientDestination(draft = backStack.transferDraft)
+                                .withSelectedBank(bank)
                         )
-                    )
+                    }
                 }
             },
             onBack = {
@@ -202,6 +183,14 @@ fun EntryProviderScope<AppNavKey>.transferNavigation(
         )
     }
 }
+
+private fun InputRecipientDestination.withSelectedBank(bank: Bank): InputRecipientDestination = copy(
+    bankCode = bank.bankCode,
+    bankName = bank.bankName,
+    bankLogoUrl = bank.logoUrl,
+    bankEnabled = bank.enabled,
+    bankIsSameBank = bank.isSameBank,
+)
 
 private const val TRANSFER_CONTENT_KEY = "TransferDestination"
 private const val INPUT_RECIPIENT_CONTENT_KEY = "InputRecipientDestination"

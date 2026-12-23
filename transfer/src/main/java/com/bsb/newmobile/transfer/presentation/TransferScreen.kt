@@ -51,6 +51,7 @@ import com.bsb.newmobile.coreui.atom.loading.BsbCircularLoadingIndicator
 import com.bsb.newmobile.coreui.atom.spacer.Spacer
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.BsbErrorBottomSheet
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.GeneralErrorBottomSheet
+import com.bsb.newmobile.coreui.molecule.bottomsheet.soon.ComingSoonBottomSheet
 import com.bsb.newmobile.coreui.molecule.dialog.BsbLoadingDialog
 import com.bsb.newmobile.coreui.molecule.selectable.BsbSelectableAccountCard
 import com.bsb.newmobile.coreui.molecule.snackbar.BsbSnackbarHost
@@ -63,6 +64,7 @@ import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import com.bsb.newmobile.coreui.theme.primitives.TextSize
 import com.bsb.newmobile.transfer.R
 import com.bsb.newmobile.transfer.domain.model.TransferRecipient
+import com.bsb.newmobile.transfer.util.constants.TransferConstants
 import kotlinx.coroutines.launch
 import com.bsb.newmobile.coreui.R as CoreUiR
 
@@ -187,24 +189,26 @@ fun TransferScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    Spacer(Dimension.SIZE_25)
-                    ScheduledTransferCard(
-                        onClick = { onIntent(TransferIntent.ClickScheduledTransfer) },
-                        modifier = Modifier.padding(
-                            start = Dimension.SIZE_16,
-                            end = Dimension.SIZE_16,
-                            top = Dimension.SIZE_16
-                        ),
-                        activeScheduleCount = state.activeScheduleCount,
-                    )
-                    Spacer(Dimension.SIZE_8)
+                    if (TransferConstants.IS_SCHEDULED_TRANSFER_ENABLED) {
+                        ScheduledTransferCard(
+                            onClick = { onIntent(TransferIntent.ClickScheduledTransfer) },
+                            modifier = Modifier.padding(
+                                start = Dimension.SIZE_16,
+                                end = Dimension.SIZE_16,
+                                top = Dimension.SIZE_24
+                            ),
+                            activeScheduleCount = state.activeScheduleCount,
+                        )
+                        Spacer(Dimension.SIZE_8)
+                    } else {
+                        Spacer(Dimension.SIZE_24)
+                    }
                     TransferTabSwitcher(
                         selectedTab = state.selectedTab,
                         onTabSelected = { tab -> onIntent(TransferIntent.SelectTab(tab)) },
                         modifier = Modifier.padding(
                             start = Dimension.SIZE_16,
-                            end = Dimension.SIZE_16,
-                            top = Dimension.SIZE_16
+                            end = Dimension.SIZE_16
                         )
                     )
 
@@ -511,6 +515,12 @@ fun TransferScreen(
             illustrationRes = Bsb.Illustration.TransferError,
             primaryButtonText = stringResource(R.string.action_ok),
             onDismissRequest = { onIntent(TransferIntent.DismissTransferErrorBottomSheet) },
+        )
+    }
+
+    if (state.isComingSoonSheetVisible) {
+        ComingSoonBottomSheet(
+            onDismissRequest = { onIntent(TransferIntent.DismissComingSoonSheet) }
         )
     }
 }

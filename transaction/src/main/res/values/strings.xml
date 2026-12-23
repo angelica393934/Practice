@@ -26,7 +26,6 @@
     <!-- VA Input -->
     <string name="title_va_input">Masukkan Nomor VA</string>
     <string name="label_va_payment">Pembayaran</string>
-    <string name="action_va_change">Ubah</string>
     <string name="label_va_virtual_account">Virtual Account</string>
     <string name="hint_va_input">Masukkan Virtual Account Anda</string>
     <string name="hint_va_input_rest">Masukkan sisa angka setelah %1$s</string>
@@ -42,16 +41,57 @@
     <string name="title_va_cannot_be_processed">Nomor Virtual Account Tidak Ditemukan</string>
     <string name="Ok">Ok</string>
 
+    <!-- VA Input errors -->
+    <string name="title_va_inquiry_not_found">Nomor Virtual Account Tidak Ditemukan</string>
+    <string name="desc_va_inquiry_not_found">Pembayaran tidak dapat diproses. Periksa kembali nomor yang Anda masukkan.</string>
+    <string name="action_va_inquiry_understood">OK, Paham</string>
+    <string name="title_va_bill_expired">Tagihan Kedaluwarsa</string>
+    <string name="desc_va_bill_expired">Pembayaran tidak dapat diproses. Silakan minta nomor Virtual Account baru dari penyedia tagihan.</string>
+    <string name="title_va_bill_paid">Tagihan Sudah Dibayar</string>
+    <string name="desc_va_bill_paid">Tagihan sudah dibayar. Cek riwayat transaksi atau konfirmasi ke penyedia tagihan.</string>
+    <string name="title_va_inquiry_unavailable">Nomor VA belum bisa diperiksa</string>
+    <string name="desc_va_inquiry_unavailable">Periksa koneksi internet Anda, lalu coba lagi. Nomor VA yang Anda masukkan tetap tersimpan di layar.</string>
+    <string name="action_va_ok">OK</string>
+
     <!-- VA Payment -->
     <string name="label_va_amount">Nominal</string>
     <string name="label_va_source_account">Rekening Sumber</string>
     <string name="label_va_main_account">Rekening Utama</string>
     <string name="title_va_select_source_account">Pilih Rekening Sumber</string>
+    <string name="action_change">Ubah</string>
     <string name="action_va_check_payment">Periksa Pembayaran</string>
     <string name="error_va_amount_required">Masukkan nominal pembayaran lebih dari Rp0.</string>
-    <string name="error_va_amount_below_minimum">Nominal pembayaran minimal Rp%1$s.</string>
-    <string name="error_va_amount_above_maximum">Nominal pembayaran maksimal Rp%1$s.</string>
+    <string name="error_va_amount_below_minimum">Masukkan Nominal pembayaran minimal Rp%1$s.</string>
+    <string name="error_va_amount_above_maximum">Masukkan Nominal pembayaran maksimal Rp%1$s.</string>
     <string name="error_va_insufficient_balance">Saldo tidak cukup.</string>
+
+    <!-- VA Quote -->
+    <string name="title_va_confirm_payment">Periksa Kembali Transaksi Anda</string>
+    <string name="label_va_payment_method">Metode Pembayaran</string>
+    <string name="action_va_pay_now">Bayar Sekarang</string>
+    <string name="message_va_bill_changed">Nominal tagihan berubah. Periksa kembali rincian di bawah sebelum membayar.</string>
+
+    <!-- VA Saved List -->
+    <string name="title_va_saved_list">Daftar Tersimpan</string>
+    <string name="hint_va_saved_search">Cari pembayaran</string>
+    <string name="action_va_saved_edit">Ubah daftar tersimpan</string>
+    <string name="action_va_saved_delete">Hapus daftar tersimpan</string>
+    <string name="title_va_saved_list_empty">Belum ada daftar tersimpan</string>
+    <string name="desc_va_saved_list_empty">Simpan nomor VA saat melakukan pembayaran agar mudah digunakan kembali.</string>
+    <string name="title_va_saved_search_empty">Daftar tersimpan tidak ditemukan</string>
+    <string name="desc_va_saved_search_empty">Pastikan nama simpanan atau nomor VA yang Anda masukkan sudah benar, atau coba gunakan kata kunci lainnya.</string>
+    <string name="title_va_saved_list_failed">Daftar tersimpan belum bisa dimuat</string>
+    <string name="desc_va_saved_list_failed">Periksa koneksi internet Anda, lalu coba lagi.</string>
+    <string name="title_va_edit_saved_list">Edit Daftar Tersimpan</string>
+    <string name="label_va_edit_payment_destination">Tujuan Pembayaran</string>
+    <string name="label_va_edit_alias">Nama Alias</string>
+    <string name="hint_va_edit_alias">Masukkan nama alias</string>
+    <string name="action_va_save_changes">Simpan Perubahan</string>
+    <string name="msg_va_saved_alias_updated">Nama daftar tersimpan berhasil diubah</string>
+    <string name="title_va_delete_saved_list">Hapus Daftar Tersimpan</string>
+    <string name="desc_va_delete_saved_list">\"%1$s\" akan dihapus dari Daftar Tersimpan. Riwayat pembayaran tetap tersedia.</string>
+    <string name="action_va_delete">Hapus</string>
+    <string name="msg_va_saved_deleted">Daftar tersimpan berhasil dihapus</string>
 
     <!-- VA ACK -->
     <string name="title_va_payment_success">Pembayaran Berhasil</string>

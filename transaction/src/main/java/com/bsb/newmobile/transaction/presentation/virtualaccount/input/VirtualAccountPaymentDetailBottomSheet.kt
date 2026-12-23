@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,11 +32,12 @@ import com.bsb.newmobile.coreui.atom.switchs.BsbSwitch
 import com.bsb.newmobile.coreui.molecule.bottomsheet.BsbBottomSheet
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
+import com.bsb.newmobile.coreui.theme.primitives.TextSize
 import com.bsb.newmobile.transaction.R
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountInquiry
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountSavedRecipientState
+import com.bsb.newmobile.transaction.presentation.virtualaccount.components.VirtualAccountServiceLogo
 
-private const val ALIAS_MAX_LENGTH = 30
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,6 +51,7 @@ fun VirtualAccountPaymentDetailBottomSheet(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    categoryIconUrl: String = "",
 ) {
     val saved = inquiry.savedRecipient
     val isSaveAvailable = !saved.isAlreadySaved && saved.canSaveMore
@@ -59,7 +62,6 @@ fun VirtualAccountPaymentDetailBottomSheet(
         showCloseButton = false,
         primaryButtonText = stringResource(R.string.action_va_continue),
         onPrimaryClick = onConfirm,
-        // Kalau simpan aktif, alias wajib diisi
         primaryButtonEnabled = !isSaveChecked || aliasName.isNotBlank(),
         modifier = modifier,
     ) {
@@ -71,7 +73,7 @@ fun VirtualAccountPaymentDetailBottomSheet(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -98,6 +100,7 @@ fun VirtualAccountPaymentDetailBottomSheet(
                 ) {
                     VirtualAccountServiceLogo(
                         logoUrl = logoUrl,
+                        categoryIconUrl = categoryIconUrl,
                         contentDescription = inquiry.serviceName,
                         size = Dimension.SIZE_54,
                     )
@@ -142,7 +145,7 @@ fun VirtualAccountPaymentDetailBottomSheet(
             }
         }
 
-        Spacer(modifier = Modifier.height(Dimension.SIZE_20))
+        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -180,7 +183,14 @@ fun VirtualAccountPaymentDetailBottomSheet(
                 text = buildAnnotatedString {
                     append(stringResource(R.string.label_va_alias_name))
                     append(" ")
-                    withStyle(SpanStyle(color = Bsb.Color.Text.Danger500)) { append("*") }
+                    withStyle(SpanStyle(
+                        color = Bsb.Color.Text.Danger500,
+                        baselineShift = BaselineShift(-0.2f),
+                        fontSize = TextSize.SIZE_14
+                        )
+                    ) {
+                        append("*")
+                    }
                 },
                 style = Bsb.Font.BodyXS.Medium,
                 color = Bsb.Color.Text.Neutral950,
@@ -197,17 +207,15 @@ fun VirtualAccountPaymentDetailBottomSheet(
                             .replace("\r\n", " ")
                             .replace("\n", " ")
                             .toAlphaNumericDotSpaceOnly()
-                            .take(ALIAS_MAX_LENGTH)
                     )
                 },
                 placeholder = stringResource(R.string.hint_va_alias_name),
-                isClearTextEnable = true,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
 
-        Spacer(modifier = Modifier.height(Dimension.SIZE_8))
+        Spacer(modifier = Modifier.height(Dimension.SIZE_12))
     }
 }
 

@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,12 +42,8 @@ import com.bsb.newmobile.core.utils.CommonUtils
 import com.bsb.newmobile.coreui.atom.button.BsbButton
 import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
 import com.bsb.newmobile.coreui.atom.button.BsbChangeButton
-import com.bsb.newmobile.coreui.atom.image.FlexibleImage
-import com.bsb.newmobile.coreui.atom.image.model.ImageConfig
-import com.bsb.newmobile.coreui.atom.image.model.ImageSize
 import com.bsb.newmobile.coreui.atom.input.BsbVirtualAccountInputField
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.BsbErrorBottomSheet
-import com.bsb.newmobile.coreui.molecule.bottomsheet.error.GeneralErrorBottomSheet
 import com.bsb.newmobile.coreui.molecule.dialog.BsbLoadingDialog
 import com.bsb.newmobile.coreui.molecule.topbar.BsbTopBar
 import com.bsb.newmobile.coreui.molecule.topbar.BsbTopBarVariant
@@ -56,6 +51,7 @@ import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import com.bsb.newmobile.transaction.R
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountInquiry
+import com.bsb.newmobile.transaction.presentation.virtualaccount.components.VirtualAccountServiceLogo
 
 @Composable
 fun VirtualAccountInputRoute(
@@ -64,6 +60,7 @@ fun VirtualAccountInputRoute(
     onNavigateBack: () -> Unit,
     onChangeService: (String) -> Unit,
     onNavigateToPaymentConfirmation: (VirtualAccountInquiry, String?) -> Unit,
+    savedRecipientId: String? = null,
     viewModel: VirtualAccountInputViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -71,8 +68,14 @@ fun VirtualAccountInputRoute(
     val currentOnChangeService by rememberUpdatedState(onChangeService)
     val currentOnConfirm by rememberUpdatedState(onNavigateToPaymentConfirmation)
 
-    LaunchedEffect(service) {
-        viewModel.onIntent(VirtualAccountInputIntent.Initialize(service, initialSubscriberNumber))
+    LaunchedEffect(service, initialSubscriberNumber, savedRecipientId) {
+        viewModel.onIntent(
+            VirtualAccountInputIntent.Initialize(
+                service = service,
+                subscriberNumber = initialSubscriberNumber,
+                savedRecipientId = savedRecipientId,
+            )
+        )
     }
 
     LaunchedEffect(Unit) {
@@ -89,15 +92,8 @@ fun VirtualAccountInputRoute(
     VirtualAccountInputScreen(
         state = state,
         onIntent = viewModel::onIntent,
+        autoFocusInput = initialSubscriberNumber.isEmpty(),
     )
-
-    state.generalError?.let { error ->
-        GeneralErrorBottomSheet(
-            error = error,
-            onRetry = viewModel::onIntent,
-            onDismissRequest = { viewModel.onIntent(VirtualAccountInputIntent.DismissGeneralError) },
-        )
-    }
 }
 
 @Composable
@@ -105,6 +101,7 @@ fun VirtualAccountInputScreen(
     state: VirtualAccountInputState,
     onIntent: (VirtualAccountInputIntent) -> Unit,
     modifier: Modifier = Modifier,
+    autoFocusInput: Boolean = true,
     focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -114,8 +111,10 @@ fun VirtualAccountInputScreen(
     BsbLoadingDialog(isVisible = state.isLoading)
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-        keyboardController?.show()
+        if (autoFocusInput) {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
     }
 
     Scaffold(
@@ -197,6 +196,7 @@ fun VirtualAccountInputScreen(
                     ) {
                         VirtualAccountServiceLogo(
                             logoUrl = state.service.logoUrl,
+                            categoryIconUrl = state.service.categoryIconUrl,
                             contentDescription = state.service.serviceName,
                             size = Dimension.SIZE_40,
                         )
@@ -208,7 +208,6 @@ fun VirtualAccountInputScreen(
                             modifier = Modifier.weight(1f),
                         )
                         BsbChangeButton(
-                            text = stringResource(R.string.action_va_change),
                             onClick = { onIntent(VirtualAccountInputIntent.ClickChangeService) },
                         )
                     }
@@ -233,13 +232,12 @@ fun VirtualAccountInputScreen(
                         focusRequester = focusRequester,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { onIntent(VirtualAccountInputIntent.CheckVa) }),
+                        isDoubleBorder = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Spacer(modifier = Modifier.height(Dimension.SIZE_8))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                    }
-                        Spacer(modifier = Modifier.height(Dimension.SIZE_8))
+                    Spacer(modifier = Modifier.height(Dimension.SIZE_4))
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(modifier = Modifier.width(Dimension.SIZE_4))
                             Icon(
                                 painter = painterResource(id = Bsb.Icon.sys.info),
                                 contentDescription = null,
@@ -251,7 +249,7 @@ fun VirtualAccountInputScreen(
                                 text = stringResource(R.string.hint_va_input_rest, state.service.prefixCode),
                                 style = Bsb.Font.BodyXS.Medium,
                                 color = Bsb.Color.Text.Neutral800,
-                            )
+                                )
                     }
                 }
             }
@@ -263,6 +261,7 @@ fun VirtualAccountInputScreen(
         VirtualAccountPaymentDetailBottomSheet(
             inquiry = inquiry,
             logoUrl = state.service.logoUrl,
+            categoryIconUrl = state.service.categoryIconUrl,
             isSaveChecked = state.isSaveChecked,
             aliasName = state.aliasName,
             onToggleSave = { onIntent(VirtualAccountInputIntent.ToggleSave(it)) },
@@ -272,34 +271,21 @@ fun VirtualAccountInputScreen(
         )
     }
 
-    state.errorBottomSheetMessage?.let { message ->
+    state.inquiryError?.let { error ->
         BsbErrorBottomSheet(
-            title = stringResource(R.string.title_va_cannot_be_processed),
-            description = message,
+            title = stringResource(error.titleRes),
+            description = stringResource(error.descriptionRes),
             illustrationRes = Bsb.Illustration.TransferError,
-            primaryButtonText = stringResource(R.string.Ok),
-            onDismissRequest = { onIntent(VirtualAccountInputIntent.DismissErrorBottomSheet) },
+            primaryButtonText = stringResource(error.buttonRes),
+            onPrimaryClick = {
+                onIntent(
+                    if (error.isRetryable) VirtualAccountInputIntent.RetryCheckVa
+                    else VirtualAccountInputIntent.DismissInquiryError
+                )
+            },
+            onDismissRequest = { onIntent(VirtualAccountInputIntent.DismissInquiryError) },
         )
     }
-}
-
-@Composable
-internal fun VirtualAccountServiceLogo(
-    logoUrl: String,
-    contentDescription: String?,
-    size: androidx.compose.ui.unit.Dp,
-    modifier: Modifier = Modifier,
-) {
-    FlexibleImage(
-        modifier = modifier,
-        style = ImageConfig.Url(
-            url = logoUrl,
-            placeholder = R.drawable.ic_va_category_placeholder,
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Fit,
-            size = ImageSize.Fixed(size, size),
-        ),
-    )
 }
 
 @Preview(name = "Nomor VA - kosong", showBackground = true, widthDp = 393, heightDp = 852)

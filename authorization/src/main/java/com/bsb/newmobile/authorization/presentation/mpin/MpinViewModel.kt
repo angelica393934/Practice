@@ -39,7 +39,12 @@ class MpinViewModel @Inject constructor(
 
     override fun onIntent(intent: MpinIntent) {
         when (intent) {
-            is MpinIntent.Init -> initPurpose(intent.purpose, intent.quoteId, intent.alias)
+            is MpinIntent.Init -> initPurpose(
+                intent.purpose,
+                intent.quoteId,
+                intent.alias,
+                intent.inquiryId,
+            )
             is MpinIntent.OnNumberClick -> handleNumberClick(intent.number)
             MpinIntent.OnDeleteClick -> handleDeleteClick()
             MpinIntent.OnBackClick -> handleBackClick()
@@ -64,6 +69,7 @@ class MpinViewModel @Inject constructor(
                 purpose = event.purpose,
                 quoteId = event.quoteId,
                 alias = event.alias,
+                inquiryId = event.inquiryId,
                 step = event.step
             )
             is MpinEvent.SetStrategyConfig -> currentState.copy(
@@ -140,13 +146,19 @@ class MpinViewModel @Inject constructor(
             )
         }
 
-    fun initPurpose(purpose: MpinPurpose, quoteId: String = "", alias: String? = null) {
+    fun initPurpose(
+        purpose: MpinPurpose,
+        quoteId: String = "",
+        alias: String? = null,
+        inquiryId: String = ""
+    ) {
         val resolvedStrategy = strategyProvider.getStrategy(purpose)
         strategy = resolvedStrategy
 
         val initialStep = if (resolvedStrategy.isTwoStep) MpinStep.CREATE else MpinStep.SINGLE
         val currentQuoteId = quoteId.ifEmpty { state.value.quoteId }
         val currentAlias = alias ?: state.value.alias
+        val currentInquiryId = inquiryId.ifEmpty { state.value.inquiryId }
 
         sendEvent(
             MpinEvent.SetStrategyConfig(
@@ -163,6 +175,7 @@ class MpinViewModel @Inject constructor(
                 purpose = purpose,
                 quoteId = currentQuoteId,
                 alias = currentAlias,
+                inquiryId = currentInquiryId,
                 step = initialStep
             )
         )
@@ -225,7 +238,11 @@ class MpinViewModel @Inject constructor(
         if (currentState.isSubmitting) return
 
         val activeStrategy = strategy ?: strategyProvider.getStrategy(currentState.purpose)
-        val param = MpinParam(quoteId = currentState.quoteId, alias = currentState.alias)
+        val param = MpinParam(
+            quoteId = currentState.quoteId,
+            alias = currentState.alias,
+            inquiryId = currentState.inquiryId,
+        )
 
         viewModelScope.launch {
             startMviSuspend(

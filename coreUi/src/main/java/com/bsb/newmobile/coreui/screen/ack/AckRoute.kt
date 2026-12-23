@@ -30,6 +30,9 @@ import kotlinx.coroutines.withContext
  *
  * [isCloseButtonVisible] shows the top-right close button, which calls [onNavigateBack]. Hide it
  * when the ACK ends a payment flow (after MPIN), where only the footer buttons should lead away.
+ *
+ * [footerOptions] picks the footer buttons of a successful receipt; "Bayar Lagi" calls
+ * [onNavigateToPayAgain].
  */
 @Composable
 fun AckRoute(
@@ -38,7 +41,9 @@ fun AckRoute(
     onNavigateToHome: () -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToScheduledList: () -> Unit = {},
+    onNavigateToPayAgain: () -> Unit = {},
     isCloseButtonVisible: Boolean = true,
+    footerOptions: AckFooterOptions = AckFooterOptions(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -116,6 +121,7 @@ fun AckRoute(
             when (effect) {
                 is AckEffect.NavigateToHome -> onNavigateToHome()
                 is AckEffect.NavigateToScheduledList -> onNavigateToScheduledList()
+                is AckEffect.NavigateToPayAgain -> onNavigateToPayAgain()
                 is AckEffect.ShowToast -> showSnackbar(effect.message, BsbSnackbarVariant.ERROR)
                 is AckEffect.SaveReceipt -> handleSaveReceipt(effect.receipt)
                 is AckEffect.ShareReceipt -> {
@@ -133,5 +139,6 @@ fun AckRoute(
         snackbarVariant = snackbarVariant,
         onIntent = viewModel::onIntent,
         onClose = if (isCloseButtonVisible) onNavigateBack else null,
+        footerOptions = footerOptions,
     )
 }

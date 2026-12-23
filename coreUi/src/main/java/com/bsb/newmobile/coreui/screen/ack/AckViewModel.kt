@@ -29,6 +29,7 @@ open class AckViewModel(
                     loadReceipt(id)
                 }
             }
+            AckIntent.ClickPayAgain -> sendEffect(AckEffect.NavigateToPayAgain)
             AckIntent.ClickBackToHome -> sendEffect(AckEffect.NavigateToHome)
             AckIntent.ClickScheduledList -> sendEffect(AckEffect.NavigateToScheduledList)
         }

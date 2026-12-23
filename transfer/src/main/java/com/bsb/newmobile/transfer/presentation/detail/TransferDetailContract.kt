@@ -7,6 +7,7 @@ import com.bsb.newmobile.transfer.domain.model.TempRecipient
 import com.bsb.newmobile.transfer.domain.model.TransferAccountParty
 import com.bsb.newmobile.transfer.domain.model.TransferQuote
 import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceOption
+import com.bsb.newmobile.transfer.util.constants.TransferConstants
 
 enum class TransferExecutionType {
     IMMEDIATE,
@@ -27,6 +28,25 @@ data class ScheduledDate(
     val rangeText: String = "",
 )
 
+data class TransferConfirmation(
+    val quote: TransferQuote,
+    val transferService: TransferServiceOption? = null,
+) {
+    val serviceLabel: String
+        get() = transferService?.name ?: quote.serviceLabel
+
+    val fee: Long
+        get() = transferService?.fee ?: quote.fee
+
+    val total: Long
+        get() = if (transferService != null) quote.amount + fee else quote.total
+
+    val matchesQuote: Boolean
+        get() = transferService == null ||
+            (quote.serviceLabel.trim().equals(serviceLabel, ignoreCase = true) &&
+                quote.fee == fee && quote.total == total)
+}
+
 data class TransferDetailState(
     val recipient: TempRecipient? = null,
     val alias: String? = null,
@@ -43,7 +63,7 @@ data class TransferDetailState(
     val isSourceAccountBottomSheetVisible: Boolean = false,
     val isLoadingQuote: Boolean = false,
     val isExecutingTransfer: Boolean = false,
-    val quote: TransferQuote? = null,
+    val confirmation: TransferConfirmation? = null,
     val isConfirmationSheetVisible: Boolean = false,
     val errorMessage: String? = null,
     val isAmountEmptyError: Boolean = false,
@@ -72,6 +92,8 @@ data class TransferDetailState(
 
     val isSourceAccountSameAsDestination: Boolean
         get() {
+            if (!TransferConstants.isSameBank(recipient?.bankCode)) return false
+
             val destAcc = recipient?.accountNumber?.filter { it.isLetterOrDigit() }.orEmpty()
             val sourceAcc = selectedSourceAccount?.accountNumber?.filter { it.isLetterOrDigit() }.orEmpty()
             return destAcc.isNotEmpty() && sourceAcc.isNotEmpty() && destAcc.equals(sourceAcc, ignoreCase = true)
@@ -92,7 +114,8 @@ data class TransferDetailState(
     val isTransferValid: Boolean
         get() = amountLong in minTransferAmount..maxTransferAmount
             && executionType == TransferExecutionType.IMMEDIATE
-                && (!isScheduledTransfer || !isScheduleEnabled || scheduledDate != null)
+            && (!isScheduledTransfer || !isScheduleEnabled || scheduledDate != null)
+            && (!isInterbank || selectedTransferService != null)
             && !isSourceAccountSameAsDestination
 }
 
@@ -142,7 +165,7 @@ sealed interface TransferDetailEvent {
     data class SourceAccountBottomSheetVisibilityChanged(val isVisible: Boolean) : TransferDetailEvent
     data class SourceAccountSelected(val account: UserAccount) : TransferDetailEvent
     data object QuoteLoading : TransferDetailEvent
-    data class QuoteSuccess(val quote: TransferQuote) : TransferDetailEvent
+    data class QuoteSuccess(val confirmation: TransferConfirmation) : TransferDetailEvent
     data class QuoteFailed(val message: String) : TransferDetailEvent
     data class ConfirmationSheetVisibilityChanged(val isVisible: Boolean) : TransferDetailEvent
     data object TransferExecutionLoading : TransferDetailEvent

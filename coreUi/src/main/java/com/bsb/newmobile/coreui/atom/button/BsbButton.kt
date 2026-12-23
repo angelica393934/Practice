@@ -40,7 +40,8 @@ enum class BsbButtonVariant {
     PRIMARY,
     SECONDARY,
     OUTLINED,
-    TEXT
+    TEXT,
+    DANGER
 }
 
 @Composable
@@ -96,6 +97,12 @@ fun BsbButton(
             containerColor = Color.Transparent
             contentColor = Bsb.Color.Primitive.LegacyPrimary1
             disabledContainerColor = Color.Transparent
+            disabledContentColor = Bsb.Color.Text.Neutral400
+        }
+        BsbButtonVariant.DANGER -> {
+            containerColor = Bsb.Color.State.Danger500
+            contentColor = Bsb.Color.Text.NeutralFff
+            disabledContainerColor = Bsb.Color.BG.Light100
             disabledContentColor = Bsb.Color.Text.Neutral400
         }
     }

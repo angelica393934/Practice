@@ -1,5 +1,6 @@
 package com.bsb.newmobile.transaction.presentation.virtualaccount.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -19,13 +20,14 @@ internal fun VirtualAccountStateView(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
+    @DrawableRes icon: Int = Bsb.Illustration.CategoryFailedLoad,
     buttonText: String? = null,
     buttonVariant: BsbButtonVariant = BsbButtonVariant.PRIMARY,
     onButtonClick: (() -> Unit)? = null,
 ) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         BsbStateView(
-            icon = Bsb.Illustration.CategoryFailedLoad,
+            icon = icon,
             title = title,
             subtitle = subtitle,
             buttonText = buttonText,

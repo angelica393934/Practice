@@ -5,7 +5,9 @@ import com.bsb.newmobile.authorization.storage.BiometricStorage
 import com.bsb.newmobile.core.base.BaseMviViewModel
 import com.bsb.newmobile.core.error.toGeneralError
 import com.bsb.newmobile.core.state.ScreenState
+import com.bsb.newmobile.dashboard.domain.usecase.GetMessageUnreadCountUseCase
 import com.bsb.newmobile.dashboard.domain.usecase.GetPromosUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetUnreadNotificationCountUseCase
 import com.bsb.newmobile.shared.domain.usecase.ActivateBiometricUseCase
 import com.bsb.newmobile.shared.domain.usecase.GetAccountsUseCase
 import com.bsb.newmobile.shared.domain.usecase.GetBalanceVisibilityUseCase
@@ -36,6 +38,8 @@ class HomeDashboardViewModel internal constructor(
     private val getPromosUseCase: GetPromosUseCase,
     private val getBalanceVisibilityUseCase: GetBalanceVisibilityUseCase,
     private val setBalanceVisibilityUseCase: SetBalanceVisibilityUseCase,
+    private val getUnreadNotificationCountUseCase: GetUnreadNotificationCountUseCase,
+    private val getMessageUnreadCountUseCase: GetMessageUnreadCountUseCase,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) :
     BaseMviViewModel<HomeDashboardIntent, HomeDashboardEvent, HomeDashboardState, HomeDashboardEffect>(
@@ -54,6 +58,8 @@ class HomeDashboardViewModel internal constructor(
         getPromosUseCase: GetPromosUseCase,
         getBalanceVisibilityUseCase: GetBalanceVisibilityUseCase,
         setBalanceVisibilityUseCase: SetBalanceVisibilityUseCase,
+        getUnreadNotificationCountUseCase: GetUnreadNotificationCountUseCase,
+        getMessageUnreadCountUseCase: GetMessageUnreadCountUseCase,
     ) : this(
         biometricStorage = biometricStorage,
         activateBiometricUseCase = activateBiometricUseCase,
@@ -65,6 +71,8 @@ class HomeDashboardViewModel internal constructor(
         getPromosUseCase = getPromosUseCase,
         getBalanceVisibilityUseCase = getBalanceVisibilityUseCase,
         setBalanceVisibilityUseCase = setBalanceVisibilityUseCase,
+        getUnreadNotificationCountUseCase = getUnreadNotificationCountUseCase,
+        getMessageUnreadCountUseCase = getMessageUnreadCountUseCase,
         timeSource = TimeSource.Monotonic,
     )
 
@@ -152,7 +160,7 @@ class HomeDashboardViewModel internal constructor(
                 selectPrimaryAccount(intent.accountNumber)
             }
             HomeDashboardIntent.OpenNotifications -> {
-                sendEffect(HomeDashboardEffect.ShowComingSoon)
+                sendEffect(HomeDashboardEffect.NavigateToNotifications)
             }
             HomeDashboardIntent.Logout -> logout()
             HomeDashboardIntent.OpenQris -> {
@@ -248,6 +256,9 @@ class HomeDashboardViewModel internal constructor(
             is HomeDashboardEvent.UnreadNotificationCountUpdated -> currentState.copy(
                 unreadNotificationCount = event.count
             )
+            is HomeDashboardEvent.MessageUnreadCountUpdated -> currentState.copy(
+                messageUnreadCount = event.count
+            )
             HomeDashboardEvent.BiometricSheetShown -> currentState.copy(
                 isBiometricSheetVisible = true
             )
@@ -327,6 +338,7 @@ class HomeDashboardViewModel internal constructor(
         loadProfile()
         loadAccounts()
         loadPromos()
+        loadUnreadCounts()
     }
 
     // Profile is always refetched; the account API is skipped while still within its debounce window
@@ -338,10 +350,31 @@ class HomeDashboardViewModel internal constructor(
             listOfNotNull(
                 loadProfile(force = true),
                 loadAccountsJob(force = false),
-                loadPromos()
+                loadPromos(),
+                loadUnreadCounts()
             ).joinAll()
             sendEvent(HomeDashboardEvent.RefreshFinished)
         }
+    }
+
+    private var unreadCountsJob: Job? = null
+
+    // Not debounced, so badges are current after coming back. A failure keeps the last value
+    private fun loadUnreadCounts(): Job? {
+        if (unreadCountsJob?.isActive == true) return unreadCountsJob
+
+        return viewModelScope.launch {
+            launch {
+                getUnreadNotificationCountUseCase().onSuccess {
+                    sendEvent(HomeDashboardEvent.UnreadNotificationCountUpdated(it))
+                }
+            }
+            launch {
+                getMessageUnreadCountUseCase().onSuccess {
+                    sendEvent(HomeDashboardEvent.MessageUnreadCountUpdated(it))
+                }
+            }
+        }.also { unreadCountsJob = it }
     }
 
     private var profileJob: Job? = null

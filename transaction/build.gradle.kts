@@ -18,7 +18,6 @@ android {
 
 dependencies {
     transactionModuleDeps(project)
-    implementation(project(":shared"))
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 }

@@ -77,7 +77,7 @@ class VirtualAccountRecentTransactionsViewModelTest {
     }
 
     @Test
-    fun `when any transaction clicked then emits NavigateToPayAgain`() = runTest {
+    fun `when any transaction clicked then emits NavigateToReceipt`() = runTest {
         coEvery { getRecentTransactionsUseCase() } returns transactions
         val viewModel = createViewModel()
 
@@ -91,7 +91,7 @@ class VirtualAccountRecentTransactionsViewModelTest {
                 )
 
                 val effect =
-                    awaitItem() as VirtualAccountRecentTransactionsEffect.NavigateToPayAgain
+                    awaitItem() as VirtualAccountRecentTransactionsEffect.NavigateToReceipt
                 assertEquals(transaction, effect.transaction)
             }
             cancelAndIgnoreRemainingEvents()
@@ -107,6 +107,8 @@ class VirtualAccountRecentTransactionsViewModelTest {
         categoryName = "Pajak Daerah",
         logoUrl = "",
         vaNumber = "9045800000123457",
+        prefixCode = "90458",
+        subscriberNumber = "00000123457",
         customerName = "BUDI SANTOSO",
         billAmount = 350_000,
         adminFee = 2_500,

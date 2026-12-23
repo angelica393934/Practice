@@ -38,6 +38,9 @@ data class BsbIllustration(
     @DrawableRes override val ScheduledTransferFullControl: Int = R.drawable.img_control_in_your_hand,
     @DrawableRes override val ScheduledTransferNotifications: Int = R.drawable.img_notif_schedule,
     @DrawableRes override val CategoryFailedLoad: Int = R.drawable.ic_illustration_category_failed_load,
+    @DrawableRes override val EmptyFolder: Int = R.drawable.ic_illustration_empty_folder,
+    @DrawableRes override val EmptySearch: Int = R.drawable.ic_illustration_empty_search,
+    @DrawableRes override val DeleteConfirmation: Int = R.drawable.ic_illustration_delete_confirmation,
 
     override val Empty: EmptyState = EmptyState,
 ) : BaseBsbIllustration()

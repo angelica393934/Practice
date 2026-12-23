@@ -139,6 +139,7 @@ fun TransferQuoteResponse.toDomain(): TransferQuote {
         total = total.toDoubleOrNull()?.toLong() ?: total.toLongOrNull() ?: 0L,
         note = note.orEmpty(),
         expiresIn = expiresIn ?: 300,
+        isOtpRequired = isOtpRequired ?: false,
     )
 }
 

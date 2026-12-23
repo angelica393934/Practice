@@ -9,27 +9,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.bsb.newmobile.core.utils.safeClickable
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
-import com.bsb.newmobile.coreui.theme.primitives.TextSize
 import com.bsb.newmobile.dashboard.R
+import com.bsb.newmobile.dashboard.presentation.common.appendRupiahWithCents
 import com.bsb.newmobile.dashboard.presentation.message.MessageItem
 import com.bsb.newmobile.dashboard.presentation.message.MessageStatus
-import java.util.Locale
 
 @Composable
 fun MessageItemRow(
@@ -39,16 +34,12 @@ fun MessageItemRow(
 ) {
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
+            .background(if (item.isRead) Bsb.Color.BG.LightFff else Bsb.Color.State.Warning50)
             .safeClickable(onClick = onClick)
-            .then(modifier)
+            .padding(horizontal = Dimension.SIZE_24)
     ) {
-        HorizontalDivider(
-            thickness = Dimension.SIZE_0_5,
-            color = Bsb.Color.Border.Light100,
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -68,20 +59,10 @@ fun MessageItemRow(
                 )
 
                 if (item.amount > 0) {
+                    val centsColor = Bsb.Color.Text.Others500
                     Text(
-                        text = buildAnnotatedString {
-                            append("Rp${String.format(Locale.US, "%,d", item.amount)}")
-                            withStyle(
-                                SpanStyle(
-                                    fontSize = TextSize.SIZE_10,
-                                    baselineShift = BaselineShift.Superscript,
-                                    color = Bsb.Color.Text.Others500
-                                )
-                            ) {
-                                append("00")
-                            }
-                        },
-                        style = Bsb.Font.BodyS.Regular,
+                        text = buildAnnotatedString { appendRupiahWithCents(item.amount, centsColor) },
+                        style = Bsb.Font.BodyS.Bold,
                         color = Bsb.Color.Text.Neutral950,
                         textAlign = TextAlign.End,
                         modifier = Modifier.width(Dimension.SIZE_140)
@@ -139,11 +120,6 @@ fun MessageItemRow(
                 }
             }
         }
-
-        HorizontalDivider(
-            thickness = Dimension.SIZE_0_5,
-            color = Bsb.Color.Border.Light100,
-        )
     }
 }
 
@@ -187,7 +163,6 @@ private fun MessageItemRowPreview() {
                 status = MessageStatus.FAILED,
             ),
             onClick = {},
-            modifier = Modifier.padding(horizontal = Dimension.SIZE_24)
         )
     }
 }

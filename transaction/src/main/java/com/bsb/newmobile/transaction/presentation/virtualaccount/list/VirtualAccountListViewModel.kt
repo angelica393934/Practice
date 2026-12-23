@@ -60,8 +60,11 @@ class VirtualAccountListViewModel @Inject constructor(
             VirtualAccountListIntent.ClearQuery -> updateQuery("")
             VirtualAccountListIntent.SubmitSearch -> applyKeyword(state.value.query)
             is VirtualAccountListIntent.ClickService ->
-                sendEffect(VirtualAccountListEffect.NavigateToService(intent.service))
-
+                sendEffect(VirtualAccountListEffect.NavigateToService(
+                    service = intent.service,
+                    subscriberNumber = intent.service.subscriberNumberFrom(state.value.keyword),
+                    )
+                )
             VirtualAccountListIntent.ClickBack -> sendEffect(VirtualAccountListEffect.NavigateBack)
         }
     }

@@ -1,5 +1,6 @@
 package com.bsb.newmobile.coreui.atom.input
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
+import com.bsb.newmobile.coreui.utils.doubleBorder
 
 /**
  * Input nomor Virtual Account: prefix (kode layanan) tampil di panel abu-abu di kiri,
@@ -57,13 +59,14 @@ fun BsbVirtualAccountInputField(
     errorMessage: String? = null,
     enabled: Boolean = true,
     maxLength: Int? = null,
-    textStyle: TextStyle =  Bsb.Font.BodyS.Medium,
+    textStyle: TextStyle = if (isError) Bsb.Font.BodyS.Bold else Bsb.Font.BodyS.Medium,
     focusedBorderColor: Color = Bsb.Color.Border.Brand500,
     unfocusedBorderColor: Color = Bsb.Color.Border.Light300,
     placeholderColor: Color = Bsb.Color.Text.Neutral300,
     shape: RoundedCornerShape = RoundedCornerShape(Dimension.SIZE_100),
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    isDoubleBorder: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -84,9 +87,16 @@ fun BsbVirtualAccountInputField(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .doubleBorder(
+                    border = BorderStroke(
+                        width = Dimension.SIZE_2,
+                        color = Bsb.Color.Border.Brand100,
+                    ).takeIf { isDoubleBorder && isFocused },
+                    cornerRadius = Dimension.SIZE_100,
+                )
+                .border(Dimension.SIZE_1, borderColor, shape)
                 .height(IntrinsicSize.Min)
-                .clip(shape)
-                .border(Dimension.SIZE_1, borderColor, shape),
+                .clip(shape),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Panel prefix
@@ -173,6 +183,15 @@ private fun BsbVirtualAccountInputFieldPreview() {
         Column {
             BsbVirtualAccountInputField(
                 value = "",
+                onValueChange = {},
+                prefix = "90532",
+                placeholder = "Masukkan Virtual Account Anda",
+            )
+
+            Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+
+            BsbVirtualAccountInputField(
+                value = "12345678",
                 onValueChange = {},
                 prefix = "90532",
                 placeholder = "Masukkan Virtual Account Anda",

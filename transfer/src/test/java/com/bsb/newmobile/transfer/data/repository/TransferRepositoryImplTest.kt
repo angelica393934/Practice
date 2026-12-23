@@ -2,8 +2,8 @@ package com.bsb.newmobile.transfer.data.repository
 
 import com.bsb.newmobile.core.database.entitiy.RecentRecipientEntity
 import com.bsb.newmobile.core.exceptions.ApiException
-import com.bsb.newmobile.transfer.data.local.TransferLocalDataSource
 import com.bsb.newmobile.core.model.BaseResponse
+import com.bsb.newmobile.transfer.data.local.TransferLocalDataSource
 import com.bsb.newmobile.transfer.data.model.request.TransferServicesRequest
 import com.bsb.newmobile.transfer.data.model.response.TransferDailyLimitResponse
 import com.bsb.newmobile.transfer.data.model.response.TransferServiceItemResponse
@@ -160,10 +160,23 @@ class TransferRepositoryImplTest {
     }
 
     @Test
-    fun `given interbank when getTransferServices then returns mocked services without calling the api`() = runTest {
+    fun `given interbank when getTransferServices then returns services from the api`() = runTest {
+        val request = TransferServicesRequest(transferType = "014", bankCode = "014")
+        coEvery { remoteDataSource.getTransferServices(request) } returns BaseResponse(
+            success = true,
+            code = "OK",
+            data = TransferServicesDataResponse(
+                items = listOf(
+                    TransferServiceItemResponse(serviceCode = "ONLINE", fee = "6500.00"),
+                    TransferServiceItemResponse(serviceCode = "BI_FAST", fee = "2500.00"),
+                ),
+            ),
+        )
+
         val result = repository.getTransferServices(transferType = "014", bankCode = "014").getOrThrow()
 
-        assertEquals(listOf("ONLINE", "BI_FAST", "BI_RTGS"), result.map { it.serviceCode })
-        coVerify(exactly = 0) { remoteDataSource.getTransferServices(any()) }
+        assertEquals(listOf("ONLINE", "BI_FAST"), result.map { it.serviceCode })
+        assertEquals(listOf(6_500L, 2_500L), result.map { it.fee })
+        coVerify(exactly = 1) { remoteDataSource.getTransferServices(request) }
     }
 }

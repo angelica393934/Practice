@@ -27,7 +27,7 @@ data class AckReceipt(
     val failureMessage: AckText? = null,
     /** Drawn inside the card, with a dashed divider before each one. */
     val sections: List<AckSection>,
-    /** "Informasi Tambahan" accordion under the card, hidden when null. */
+    /** "Informasi Tambahan": accordion under the card on screen, last card section in the receipt image. */
     val additionalInfo: AckAdditionalInfo? = null,
     /** Warning banners under the card. Not part of the receipt image. */
     val banners: List<AckText> = emptyList(),
@@ -72,6 +72,16 @@ sealed interface AckFooter {
     /** Lihat Daftar Jadwal + Beranda. */
     data object Scheduled : AckFooter
 }
+
+/**
+ * Which buttons the [AckFooter.ByStatus] footer shows on a SUCCESS receipt. It depends on where the
+ * ACK was opened from, not on the receipt, so the nav entry passes it to [AckRoute].
+ */
+data class AckFooterOptions(
+    val isShareVisible: Boolean = true,
+    val isPayAgainVisible: Boolean = false,
+    val isBackToHomeVisible: Boolean = true,
+)
 
 /** A label from resources or a raw value from the API. */
 sealed interface AckText {

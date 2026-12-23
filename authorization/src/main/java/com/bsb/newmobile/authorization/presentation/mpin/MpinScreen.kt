@@ -249,3 +249,41 @@ private fun TransferMpinScreenLoadingPreview() {
         onIntent = {}
     )
 }
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun VirtualAccountMpinScreenPreview() {
+    MpinScreen(
+        state = MpinState(
+            purpose = MpinPurpose.VIRTUAL_ACCOUNT,
+            step = MpinStep.SINGLE,
+            currentPin = "",
+            topBarTitleRes = coreUiR.string.title_enter_mpin,
+            bannerTitleRes = coreUiR.string.title_tip_privacy,
+            bannerMessageRes = coreUiR.string.message_tip_privacy,
+            showTopBackgroundHeader = true,
+            isTwoStep = false
+        ),
+        onIntent = {}
+    )
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun VirtualAccountMpinScreenErrorPreview() {
+    MpinScreen(
+        state = MpinState(
+            purpose = MpinPurpose.VIRTUAL_ACCOUNT,
+            step = MpinStep.SINGLE,
+            currentPin = "123456",
+            isError = true,
+            errorMessage = "M-PIN yang Anda masukkan salah",
+            topBarTitleRes = coreUiR.string.title_enter_mpin,
+            bannerTitleRes = coreUiR.string.title_tip_privacy,
+            bannerMessageRes = coreUiR.string.message_tip_privacy,
+            showTopBackgroundHeader = true,
+            isTwoStep = false
+        ),
+        onIntent = {}
+    )
+}

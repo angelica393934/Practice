@@ -11,6 +11,7 @@ import com.bsb.newmobile.transfer.domain.model.TransferRecipient
 import com.bsb.newmobile.transfer.domain.usecase.GetSavedRecipientsUseCase
 import com.bsb.newmobile.transfer.domain.usecase.InquireRecipientUseCase
 import com.bsb.newmobile.transfer.domain.usecase.SaveTempRecipientUseCase
+import com.bsb.newmobile.transfer.util.constants.TransferConstants
 import com.bsb.newmobile.transfer.util.constants.isTransferError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -27,13 +28,20 @@ class InputRecipientViewModel @Inject constructor(
     override fun onIntent(intent: InputRecipientIntent) {
         when (intent) {
             is InputRecipientIntent.SelectBank -> selectBank(intent.bank)
-            is InputRecipientIntent.SelectBankByCode -> selectBank(
-                Bank(
-                    bankCode = intent.bankCode,
-                    bankName = intent.bankName ?: "Bank Sumselbabel",
-                    isSameBank = intent.bankCode.equals("BSB", ignoreCase = true)
+            is InputRecipientIntent.SelectBankByCode -> {
+                val existing = state.value.selectedBank?.takeIf { it.bankCode == intent.bankCode }
+                val isSameBank = existing?.isSameBank == true ||
+                        intent.bankCode == TransferConstants.BSB_BANK_CODE ||
+                        intent.bankCode.equals("BSB", ignoreCase = true)
+                val bankName = intent.bankName ?: existing?.bankName
+                ?: if (isSameBank) TransferConstants.BSB_BANK_NAME else intent.bankCode
+                selectBank(
+                    (existing ?: Bank(bankCode = intent.bankCode, bankName = bankName)).copy(
+                        bankName = bankName,
+                        isSameBank = isSameBank,
+                    )
                 )
-            )
+            }
             is InputRecipientIntent.UpdateAccountNumber -> sendEvent(InputRecipientEvent.AccountNumberUpdated(intent.accountNumber))
             InputRecipientIntent.OpenChooseBank -> sendEvent(InputRecipientEvent.ChooseBankVisibilityChanged(true))
             InputRecipientIntent.DismissChooseBank -> sendEvent(InputRecipientEvent.ChooseBankVisibilityChanged(false))
@@ -56,16 +64,47 @@ class InputRecipientViewModel @Inject constructor(
 
     override fun reduce(currentState: InputRecipientState, event: InputRecipientEvent): InputRecipientState =
         when (event) {
-            is InputRecipientEvent.BankSelected -> currentState.copy(
-                selectedBank = event.bank,
-                isChooseBankVisible = false,
-                errorMessage = null,
-            )
-            is InputRecipientEvent.AccountNumberUpdated -> currentState.copy(
-                accountNumber = event.accountNumber.filter { it.isDigit() }
-                    .take(InputRecipientState.ACCOUNT_NUMBER_MAX_LENGTH),
-                errorMessage = null,
-            )
+            is InputRecipientEvent.BankSelected -> {
+                val isBsb = event.bank.isSameBank ||
+                        event.bank.bankCode == TransferConstants.BSB_BANK_CODE ||
+                        event.bank.bankCode.equals("BSB", ignoreCase = true)
+                val updatedAccountNumber = if (isBsb && currentState.accountNumber.length > InputRecipientState.ACCOUNT_NUMBER_MAX_LENGTH) {
+                    currentState.accountNumber.take(InputRecipientState.ACCOUNT_NUMBER_MAX_LENGTH)
+                } else {
+                    currentState.accountNumber
+                }
+                val updatedState = currentState.copy(
+                    selectedBank = event.bank,
+                    accountNumber = updatedAccountNumber,
+                    isChooseBankVisible = false,
+                    errorMessage = null,
+                )
+                if (currentState.selectedBank?.bankCode != event.bank.bankCode) {
+                    updatedState.copy(
+                        inquiryResult = null,
+                        isBottomSheetVisible = false,
+                        isSaveRecipientChecked = false,
+                        aliasName = "",
+                        savedAlias = null,
+                        aliasErrorMessage = null,
+                        transferErrorBottomSheetMessage = null,
+                        generalError = null,
+                    )
+                } else {
+                    updatedState
+                }
+            }
+            is InputRecipientEvent.AccountNumberUpdated -> {
+                val isBsb = currentState.selectedBank?.let { bank ->
+                    bank.isSameBank || bank.bankCode == TransferConstants.BSB_BANK_CODE || bank.bankCode.equals("BSB", ignoreCase = true)
+                } == true
+                val digits = event.accountNumber.filter { it.isDigit() }
+                val accountNumber = if (isBsb) digits.take(InputRecipientState.ACCOUNT_NUMBER_MAX_LENGTH) else digits
+                currentState.copy(
+                    accountNumber = accountNumber,
+                    errorMessage = null,
+                )
+            }
             is InputRecipientEvent.ChooseBankVisibilityChanged -> currentState.copy(
                 isChooseBankVisible = event.isVisible
             )

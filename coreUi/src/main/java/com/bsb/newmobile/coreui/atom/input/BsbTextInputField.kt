@@ -1,6 +1,8 @@
 package com.bsb.newmobile.coreui.atom.input
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,6 +40,7 @@ import com.bsb.newmobile.core.utils.safeClickable
 import com.bsb.newmobile.coreui.R
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
+import com.bsb.newmobile.coreui.utils.doubleBorder
 
 @Composable
 fun BsbInputField(
@@ -68,9 +71,11 @@ fun BsbInputField(
     ),
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    isDoubleBorder: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
 
     Column(modifier = modifier) {
         if (label != null) {
@@ -126,6 +131,13 @@ fun BsbInputField(
             },
             modifier = Modifier
                 .fillMaxWidth()
+                .doubleBorder(
+                    border = BorderStroke(
+                        width = Dimension.SIZE_2,
+                        color = Bsb.Color.Border.Brand100,
+                    ).takeIf { isDoubleBorder && isFocused },
+                    cornerRadius = Dimension.SIZE_100,
+                )
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
             enabled = enabled,
             textStyle = textStyle.copy(

@@ -2,18 +2,22 @@ package com.bsb.newmobile.transaction.presentation.virtualaccount.payment
 
 import com.bsb.newmobile.core.error.GeneralError
 import com.bsb.newmobile.shared.domain.model.UserAccount
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountQuote
 import com.bsb.newmobile.transaction.navigation.VirtualAccountPaymentDetailDestination
 
-enum class VirtualAccountAmountMode {
-    FIXED,
-    OPEN;
+enum class VirtualAccountBillingType(val code: String, val isAmountEditable: Boolean) {
+    CLOSED("C", false),
+    PARTIAL("I", true),
+    MINIMUM("M", true),
+    MAXIMUM("L", true),
+    OPEN("O", true),
+    OPEN_MINIMUM("N", true),
+    OPEN_MAXIMUM("X", true);
 
     companion object {
-        private const val BILLING_TYPE_FIXED = "FIXED"
-
-        // TODO(va-inquiry-api): konfirmasi nilai billingType lain (mis. CLOSED, OPEN) dari backend
-        fun from(billingType: String): VirtualAccountAmountMode =
-            if (billingType.trim().equals(BILLING_TYPE_FIXED, ignoreCase = true)) FIXED else OPEN
+        // TODO(va-inquiry-api): kode yang tidak dikenal dianggap OPEN (nominal bisa diisi)
+        fun from(code: String?): VirtualAccountBillingType =
+            entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: OPEN
     }
 }
 
@@ -33,13 +37,19 @@ data class VirtualAccountPaymentDetailState(
     val isSourceAccountsLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val isSourceAccountSheetVisible: Boolean = false,
+    val isQuoteLoading: Boolean = false,
+    val quote: VirtualAccountQuote? = null,
+    val isConfirmationSheetVisible: Boolean = false,
     val generalError: GeneralError<VirtualAccountPaymentDetailIntent>? = null,
 ) {
-    val amountMode: VirtualAccountAmountMode
-        get() = VirtualAccountAmountMode.from(destination?.billingType.orEmpty())
+    val billingType: VirtualAccountBillingType
+        get() = VirtualAccountBillingType.from(destination?.billingType)
 
     val isFixedAmount: Boolean
-        get() = amountMode == VirtualAccountAmountMode.FIXED
+        get() = !billingType.isAmountEditable
+
+    val additionalNote: String?
+        get() = destination?.additionalNote?.takeIf { it.isNotBlank() }
 
     val adminFee: Long
         get() = destination?.adminFee ?: 0L
@@ -59,7 +69,11 @@ data class VirtualAccountPaymentDetailState(
         get() {
             if (isFixedAmount) return null
             val min = destination?.minAmount?.takeIf { it > 0L }
+            // TODO(va-inquiry-api): tipe I (Partial) memakai billAmount sebagai sisa tagihan kalau maxAmount kosong
             val max = destination?.maxAmount?.takeIf { it > 0L }
+                ?: destination?.billAmount?.takeIf {
+                    billingType == VirtualAccountBillingType.PARTIAL && it > 0L
+                }
             return when {
                 amountLong <= 0L ->
                     VirtualAccountAmountError.Required.takeIf { amount.isNotEmpty() || isAmountEmptyError }
@@ -77,7 +91,7 @@ data class VirtualAccountPaymentDetailState(
         }
 
     val isCheckEnabled: Boolean
-        get() = isInitialized && !isBalanceInsufficient && !isSourceAccountsLoading
+        get() = isInitialized && !isBalanceInsufficient && !isSourceAccountsLoading && !isQuoteLoading
 }
 
 sealed interface VirtualAccountPaymentDetailIntent {
@@ -89,6 +103,8 @@ sealed interface VirtualAccountPaymentDetailIntent {
     data object DismissSourceAccountSheet : VirtualAccountPaymentDetailIntent
     data class SelectSourceAccount(val account: UserAccount) : VirtualAccountPaymentDetailIntent
     data object CheckPayment : VirtualAccountPaymentDetailIntent
+    data object DismissConfirmationSheet : VirtualAccountPaymentDetailIntent
+    data object ConfirmPayment : VirtualAccountPaymentDetailIntent
     data object ClickBack : VirtualAccountPaymentDetailIntent
     data object DismissGeneralError : VirtualAccountPaymentDetailIntent
 }
@@ -103,18 +119,19 @@ sealed interface VirtualAccountPaymentDetailEvent {
     data object SourceAccountsFailed : VirtualAccountPaymentDetailEvent
     data class SourceAccountSheetVisibilityChanged(val isVisible: Boolean) : VirtualAccountPaymentDetailEvent
     data class SourceAccountSelected(val account: UserAccount) : VirtualAccountPaymentDetailEvent
+    data object QuoteLoading : VirtualAccountPaymentDetailEvent
+    data class QuoteSuccess(val quote: VirtualAccountQuote) : VirtualAccountPaymentDetailEvent
+    data object QuoteFailed : VirtualAccountPaymentDetailEvent
+    data class ConfirmationSheetVisibilityChanged(val isVisible: Boolean) : VirtualAccountPaymentDetailEvent
     data class GeneralErrorChanged(val error: GeneralError<VirtualAccountPaymentDetailIntent>?) :
         VirtualAccountPaymentDetailEvent
 }
 
 sealed interface VirtualAccountPaymentDetailEffect {
     data object NavigateBack : VirtualAccountPaymentDetailEffect
+
     data class NavigateToPaymentConfirmation(
-        val inquiryId: String,
-        val sourceAccountNumber: String,
-        val amount: Long,
-        val adminFee: Long,
-        val totalAmount: Long,
-        val alias: String?,
+        val quoteId: String,
+        val idempotencyKey: String,
     ) : VirtualAccountPaymentDetailEffect
 }

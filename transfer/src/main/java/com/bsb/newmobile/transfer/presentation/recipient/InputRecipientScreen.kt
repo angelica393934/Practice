@@ -45,6 +45,7 @@ import com.bsb.newmobile.core.utils.CommonUtils
 import com.bsb.newmobile.core.utils.safeClickable
 import com.bsb.newmobile.coreui.atom.button.BsbButton
 import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
+import com.bsb.newmobile.coreui.atom.button.BsbChangeButton
 import com.bsb.newmobile.coreui.atom.input.BsbInputField
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.BsbErrorBottomSheet
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.GeneralErrorBottomSheet
@@ -54,6 +55,7 @@ import com.bsb.newmobile.coreui.molecule.topbar.BsbTopBarVariant
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import com.bsb.newmobile.transfer.R
+import com.bsb.newmobile.transfer.presentation.recipient.bank.BankLogo
 import com.bsb.newmobile.coreui.R as CoreUiR
 
 @Composable
@@ -158,9 +160,7 @@ fun InputRecipientScreen(
                         text = stringResource(R.string.action_check_account),
                         variant = BsbButtonVariant.PRIMARY,
                         enabled = isEnable,
-                        trailingIconRes = CoreUiR.drawable.ic_arrow_forward,
                         onClick = { onIntent(InputRecipientIntent.CheckAccount) },
-                        iconTint = if (isEnable) Bsb.Color.Icons.NeutralFff else Bsb.Color.Icons.Neutral400,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(Dimension.SIZE_50),
@@ -206,11 +206,22 @@ fun InputRecipientScreen(
                                 .background(Bsb.Color.BG.Light50, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.img_bank_icon_bsb),
-                                contentDescription = state.selectedBank?.bankName,
-                                modifier = Modifier.size(Dimension.SIZE_50),
-                            )
+
+                            state.selectedBank?.let { bank ->
+                                if (bank.isSameBank) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.img_bank_icon_bsb),
+                                        contentDescription = bank.bankName,
+                                        modifier = Modifier.size(Dimension.SIZE_50),
+                                    )
+                                } else {
+                                    BankLogo(
+                                        bankCode = bank.bankCode,
+                                        logoUrl = bank.logoUrl,
+                                        modifier = Modifier.size(Dimension.SIZE_50),
+                                    )
+                                }
+                            }
                         }
 
                         Spacer(modifier = Modifier.width(Dimension.SIZE_12))
@@ -221,31 +232,19 @@ fun InputRecipientScreen(
                                 style = Bsb.Font.BodyS.Medium,
                                 color = Bsb.Color.Text.Neutral950,
                             )
-                            Spacer(modifier = Modifier.height(Dimension.SIZE_2))
-                            Text(
-                                text = stringResource(R.string.label_free_transfer_fee),
-                                style = Bsb.Font.BodyXXS.Medium,
-                                color = Bsb.Color.Text.Success600,
-                            )
+                            if (state.selectedBank?.isSameBank == true) {
+                                Spacer(modifier = Modifier.height(Dimension.SIZE_2))
+                                Text(
+                                    text = stringResource(R.string.label_free_transfer_fee),
+                                    style = Bsb.Font.BodyXXS.Medium,
+                                    color = Bsb.Color.Text.Success600,
+                                )
+                            }
                         }
 
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(Dimension.SIZE_100))
-                                .background(Bsb.Color.BG.Brand100)
-                                .safeClickable { onNavigateToChooseBank() }
-                                .padding(
-                                    horizontal = Dimension.SIZE_20,
-                                    vertical = Dimension.SIZE_12
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_change),
-                                style = Bsb.Font.BodyXS.Bold,
-                                color = Bsb.Color.Primitive.LegacyPrimary3,
-                            )
-                        }
+                        BsbChangeButton(
+                            onClick = onNavigateToChooseBank,
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(Dimension.SIZE_16))
@@ -281,6 +280,7 @@ fun InputRecipientScreen(
                         ),
                         textStyle = Bsb.Font.BodyM.Bold.copy(color = Bsb.Color.Text.Neutral950),
                         focusRequester = focusRequester,
+                        isDoubleBorder = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

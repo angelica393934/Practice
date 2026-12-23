@@ -63,6 +63,8 @@ data class TransferQuoteResponse(
     val note: String? = null,
     @SerialName("expiresIn")
     val expiresIn: Int? = null,
+    @SerialName("isOtpRequired")
+    val isOtpRequired: Boolean? = null,
 )
 
 @Serializable

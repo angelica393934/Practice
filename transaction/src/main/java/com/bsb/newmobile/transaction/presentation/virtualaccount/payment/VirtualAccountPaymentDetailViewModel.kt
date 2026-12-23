@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.bsb.newmobile.core.base.BaseMviViewModel
 import com.bsb.newmobile.core.error.toGeneralError
 import com.bsb.newmobile.shared.domain.usecase.GetAccountsUseCase
+import com.bsb.newmobile.transaction.domain.usecase.QuoteVirtualAccountUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -12,6 +13,7 @@ import javax.inject.Inject
 @HiltViewModel
 class VirtualAccountPaymentDetailViewModel @Inject constructor(
     private val getAccountsUseCase: GetAccountsUseCase,
+    private val quoteVirtualAccountUseCase: QuoteVirtualAccountUseCase,
 ) : BaseMviViewModel<
         VirtualAccountPaymentDetailIntent,
         VirtualAccountPaymentDetailEvent,
@@ -27,6 +29,11 @@ class VirtualAccountPaymentDetailViewModel @Inject constructor(
 
     override fun onIntent(intent: VirtualAccountPaymentDetailIntent) {
         when (intent) {
+            VirtualAccountPaymentDetailIntent.DismissConfirmationSheet ->
+                sendEvent(VirtualAccountPaymentDetailEvent.ConfirmationSheetVisibilityChanged(false))
+
+            VirtualAccountPaymentDetailIntent.ConfirmPayment -> confirmPayment()
+
             is VirtualAccountPaymentDetailIntent.Initialize -> {
                 if (!state.value.isInitialized) {
                     sendEvent(VirtualAccountPaymentDetailEvent.Initialized(intent.destination))
@@ -75,6 +82,17 @@ class VirtualAccountPaymentDetailViewModel @Inject constructor(
             isInitialized = true,
             destination = event.destination,
         )
+
+        VirtualAccountPaymentDetailEvent.QuoteLoading -> currentState.copy(isQuoteLoading = true)
+        is VirtualAccountPaymentDetailEvent.QuoteSuccess -> currentState.copy(
+            isQuoteLoading = false,
+            quote = event.quote,
+            isConfirmationSheetVisible = true,
+        )
+
+        VirtualAccountPaymentDetailEvent.QuoteFailed -> currentState.copy(isQuoteLoading = false)
+        is VirtualAccountPaymentDetailEvent.ConfirmationSheetVisibilityChanged ->
+            currentState.copy(isConfirmationSheetVisible = event.isVisible)
 
         VirtualAccountPaymentDetailEvent.RefreshStarted -> currentState.copy(isRefreshing = true)
         is VirtualAccountPaymentDetailEvent.AmountUpdated -> currentState.copy(
@@ -154,16 +172,39 @@ class VirtualAccountPaymentDetailViewModel @Inject constructor(
             loadSourceAccounts()
             return
         }
-        if (current.isBalanceInsufficient) return
+        if (current.isBalanceInsufficient || current.isQuoteLoading) return
 
+        sendEvent(VirtualAccountPaymentDetailEvent.QuoteLoading)
+        viewModelScope.launch {
+            startMviSuspend(
+                onError = { throwable ->
+                    sendEvent(VirtualAccountPaymentDetailEvent.QuoteFailed)
+                    // TODO(va-quote-api): petakan kode error bisnis backend (tagihan kedaluwarsa, dll) jika ada
+                    throwable.toGeneralError(retry = VirtualAccountPaymentDetailIntent.CheckPayment)
+                        ?.let { sendEvent(VirtualAccountPaymentDetailEvent.GeneralErrorChanged(it)) }
+                },
+                onSuccess = { quote -> sendEvent(VirtualAccountPaymentDetailEvent.QuoteSuccess(quote)) },
+            ) {
+                quoteVirtualAccountUseCase(
+                    inquiryId = destination.inquiryId,
+                    sourceAccountNumber = account.accountNumber,
+                    billAmount = current.amountLong,
+                    adminFee = current.adminFee,
+                    totalAmount = current.totalAmount,
+                    // alias hanya ada jika "Simpan Tujuan Pembayaran" diaktifkan
+                    saveAlias = destination.alias,
+                )
+            }
+        }
+    }
+
+    private fun confirmPayment() {
+        val quote = state.value.quote ?: return
+        sendEvent(VirtualAccountPaymentDetailEvent.ConfirmationSheetVisibilityChanged(false))
         sendEffect(
             VirtualAccountPaymentDetailEffect.NavigateToPaymentConfirmation(
-                inquiryId = destination.inquiryId,
-                sourceAccountNumber = account.accountNumber,
-                amount = current.amountLong,
-                adminFee = current.adminFee,
-                totalAmount = current.totalAmount,
-                alias = destination.alias,
+                quoteId = quote.quoteId,
+                idempotencyKey = quote.idempotencyKey,
             )
         )
     }

@@ -17,6 +17,18 @@ import com.bsb.newmobile.dashboard.domain.usecase.GetUnreadNotificationCountUseC
 import com.bsb.newmobile.dashboard.domain.usecase.GetUnreadNotificationCountUseCaseImpl
 import com.bsb.newmobile.dashboard.domain.usecase.GetNotificationDetailUseCase
 import com.bsb.newmobile.dashboard.domain.usecase.GetNotificationDetailUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.GetMessageUnreadCountUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetMessageUnreadCountUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.GetNotificationUnreadSummaryUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetNotificationUnreadSummaryUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.GetNotificationsUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.GetNotificationsUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.MarkAllNotificationsAsReadUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.MarkAllNotificationsAsReadUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.MarkMessageAsReadUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.MarkMessageAsReadUseCaseImpl
+import com.bsb.newmobile.dashboard.domain.usecase.MarkNotificationAsReadUseCase
+import com.bsb.newmobile.dashboard.domain.usecase.MarkNotificationAsReadUseCaseImpl
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -78,6 +90,36 @@ abstract class DashboardModule {
     abstract fun bindGetNotificationDetailUseCase(
         impl: GetNotificationDetailUseCaseImpl
     ): GetNotificationDetailUseCase
+
+    @Binds
+    abstract fun bindGetMessageUnreadCountUseCase(
+        impl: GetMessageUnreadCountUseCaseImpl
+    ): GetMessageUnreadCountUseCase
+
+    @Binds
+    abstract fun bindGetNotificationUnreadSummaryUseCase(
+        impl: GetNotificationUnreadSummaryUseCaseImpl
+    ): GetNotificationUnreadSummaryUseCase
+
+    @Binds
+    abstract fun bindGetNotificationsUseCase(
+        impl: GetNotificationsUseCaseImpl
+    ): GetNotificationsUseCase
+
+    @Binds
+    abstract fun bindMarkAllNotificationsAsReadUseCase(
+        impl: MarkAllNotificationsAsReadUseCaseImpl
+    ): MarkAllNotificationsAsReadUseCase
+
+    @Binds
+    abstract fun bindMarkMessageAsReadUseCase(
+        impl: MarkMessageAsReadUseCaseImpl
+    ): MarkMessageAsReadUseCase
+
+    @Binds
+    abstract fun bindMarkNotificationAsReadUseCase(
+        impl: MarkNotificationAsReadUseCaseImpl
+    ): MarkNotificationAsReadUseCase
 
     companion object {
         @Provides

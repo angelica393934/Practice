@@ -2,21 +2,20 @@ package com.bsb.newmobile.transfer.presentation.detail
 
 import app.cash.turbine.test
 import com.bsb.newmobile.shared.domain.model.UserAccount
+import com.bsb.newmobile.shared.domain.strategy.OtpSession
 import com.bsb.newmobile.shared.domain.usecase.GetTransferQuoteUseCase
 import com.bsb.newmobile.transfer.MainCoroutineRule
+import com.bsb.newmobile.transfer.data.repository.MockTransferServices
 import com.bsb.newmobile.transfer.domain.model.TempRecipient
 import com.bsb.newmobile.transfer.domain.model.TransferAccountParty
 import com.bsb.newmobile.transfer.domain.model.TransferQuote
-import com.bsb.newmobile.shared.domain.strategy.OtpSession
+import com.bsb.newmobile.transfer.domain.model.TransferService
+import com.bsb.newmobile.transfer.domain.model.TransferServiceStatus
 import com.bsb.newmobile.transfer.domain.usecase.GetTempRecipientUseCase
+import com.bsb.newmobile.transfer.domain.usecase.GetTransferServicesUseCase
 import com.bsb.newmobile.transfer.domain.usecase.IsTransferOtpRequiredUseCase
 import com.bsb.newmobile.transfer.domain.usecase.RequestTransferOtpUseCase
-import com.bsb.newmobile.transfer.domain.model.TransferService
-import com.bsb.newmobile.transfer.domain.usecase.GetTransferServicesUseCase
 import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceCatalog
-import com.bsb.newmobile.transfer.presentation.detail.model.TransferServicePreviewData
-import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceStatus
-import org.junit.Assert.assertNull
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -24,6 +23,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -94,7 +94,7 @@ class TransferDetailViewModelTest {
         coEvery { getAccountsUseCase() } returns Result.success(listOf(mockAccount))
         coEvery { isTransferOtpRequiredUseCase(any()) } returns false
         coEvery { getTransferServicesUseCase(any(), any()) } returns Result.success(listOf(inhouseService))
-        coEvery { getTransferServicesUseCase("014", "014") } returns Result.success(mockServices)
+        coEvery { getTransferServicesUseCase("INTERBANK", "014") } returns Result.success(mockServices)
         viewModel = createViewModel()
     }
 
@@ -145,7 +145,7 @@ class TransferDetailViewModelTest {
             val state = awaitItem()
             assertFalse(state.isLoadingQuote)
             assertTrue(state.isConfirmationSheetVisible)
-            assertEquals("qt_01", state.quote?.quoteId)
+            assertEquals("qt_01", state.confirmation?.quote?.quoteId)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -473,7 +473,7 @@ class TransferDetailViewModelTest {
         assertTrue(state.transferServices.all { it.status == TransferServiceStatus.AVAILABLE })
         assertEquals("Transfer Online", state.selectedTransferService?.name)
         assertEquals(6_500L, state.transferFee)
-        coVerify(exactly = 1) { getTransferServicesUseCase("014", "014") }
+        coVerify(exactly = 1) { getTransferServicesUseCase("INTERBANK", "014") }
     }
 
     @Test
@@ -493,12 +493,90 @@ class TransferDetailViewModelTest {
         assertEquals(DEFAULT_MIN_TRANSFER_AMOUNT, state.minTransferAmount)
         assertEquals(DEFAULT_MAX_TRANSFER_AMOUNT, state.maxTransferAmount)
         assertTrue(state.generalError != null)
+
+        viewModel.onIntent(TransferDetailIntent.UpdateAmount("500000"))
+        viewModel.onIntent(TransferDetailIntent.RequestQuote)
+
+        coVerify(exactly = 0) { getTransferQuoteUseCase(any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `given matching account numbers at different banks when RequestQuote then requests interbank quote`() {
+        coEvery { getTempRecipientUseCase() } returns interbankRecipient.copy(accountNumber = mockAccount.accountNumber)
+        viewModel = createViewModel()
+        viewModel.initInterbank(true)
+
+        viewModel.onIntent(TransferDetailIntent.UpdateAmount("500000"))
+        viewModel.onIntent(TransferDetailIntent.RequestQuote)
+
+        assertFalse(viewModel.state.value.isSameAccountError)
+        coVerify(exactly = 1) {
+            getTransferQuoteUseCase("INTERBANK", mockAccount.accountNumber, interbankRecipient.inquiryId, null, "500000", "")
+        }
+    }
+
+    @Test
+    fun `given selected RTGS service and matching quote then confirmation shows its fee and total`() = runTest {
+        val rtgs = TransferService(
+            serviceCode = TransferServiceCatalog.CODE_BI_RTGS,
+            fee = 30_000L,
+            minAmount = 100_000_000L,
+            maxAmount = 1_000_000_000L,
+        )
+        val amount = 125_000_000L
+        val quote = mockQuote.copy(
+            transferType = interbankRecipient.bankCode,
+            serviceLabel = "BI-RTGS",
+            amount = amount,
+            fee = rtgs.fee,
+            total = amount + rtgs.fee,
+        )
+        coEvery { getTempRecipientUseCase() } returns interbankRecipient
+        coEvery { getTransferServicesUseCase("INTERBANK", "014") } returns Result.success(mockServices + rtgs)
+        coEvery { getAccountsUseCase() } returns Result.success(listOf(mockAccount.copy(balance = 500_000_000.0)))
+        coEvery { getTransferQuoteUseCase(any(), any(), any(), any(), any(), any()) } returns quote
+        viewModel = createViewModel()
+        viewModel.initInterbank(true)
+        val selectedService = viewModel.state.value.transferServices.first { it.code == rtgs.serviceCode }
+        viewModel.onIntent(TransferDetailIntent.SelectTransferService(selectedService))
+
+        viewModel.onIntent(TransferDetailIntent.UpdateAmount(amount.toString()))
+        viewModel.onIntent(TransferDetailIntent.RequestQuote)
+
+        val confirmation = checkNotNull(viewModel.state.value.confirmation)
+        assertEquals("BI-RTGS", confirmation.serviceLabel)
+        assertEquals(30_000L, confirmation.fee)
+        assertEquals(125_030_000L, confirmation.total)
+        assertTrue(confirmation.matchesQuote)
+    }
+
+    @Test
+    fun `given interbank quote with different fee then shows selected fee and blocks transfer`() = runTest {
+        val quote = mockQuote.copy(transferType = "014", serviceLabel = "Transfer Online")
+        coEvery { getTempRecipientUseCase() } returns interbankRecipient
+        coEvery { getTransferQuoteUseCase(any(), any(), any(), any(), any(), any()) } returns quote
+        viewModel = createViewModel()
+        viewModel.initInterbank(true)
+
+        viewModel.onIntent(TransferDetailIntent.UpdateAmount("500000"))
+        viewModel.onIntent(TransferDetailIntent.RequestQuote)
+
+        val confirmation = checkNotNull(viewModel.state.value.confirmation)
+        assertEquals(6_500L, confirmation.fee)
+        assertEquals(506_500L, confirmation.total)
+        assertEquals(quote, confirmation.quote)
+        assertFalse(confirmation.matchesQuote)
+
+        viewModel.effect.test {
+            viewModel.onIntent(TransferDetailIntent.ExecuteTransfer)
+            expectNoEvents()
+        }
     }
 
     @Test
     fun `given daily limit below max when RequestQuote above it then shows max error with remaining amount`() {
         coEvery { getTempRecipientUseCase() } returns interbankRecipient
-        coEvery { getTransferServicesUseCase("014", "014") } returns Result.success(
+        coEvery { getTransferServicesUseCase("INTERBANK", "014") } returns Result.success(
             listOf(mockServices[1].copy(availableMaxAmount = 50_000_000L))
         )
         coEvery { getAccountsUseCase() } returns Result.success(listOf(mockAccount.copy(balance = 500_000_000.0)))
@@ -516,7 +594,7 @@ class TransferDetailViewModelTest {
     @Test
     fun `given service minimum above amount when RequestQuote then shows service minimum`() {
         coEvery { getTempRecipientUseCase() } returns interbankRecipient
-        coEvery { getTransferServicesUseCase("014", "014") } returns Result.success(
+        coEvery { getTransferServicesUseCase("INTERBANK", "014") } returns Result.success(
             listOf(TransferService(serviceCode = "BI_RTGS", fee = 30_000L, minAmount = 100_000_000L, maxAmount = 1_000_000_000L))
         )
         viewModel = createViewModel()
@@ -586,11 +664,12 @@ class TransferDetailViewModelTest {
     @Test
     fun `given coming soon or maintenance service when SelectTransferService then selection is unchanged`() {
         coEvery { getTempRecipientUseCase() } returns interbankRecipient
+        coEvery { getTransferServicesUseCase("INTERBANK", "014") } returns Result.success(MockTransferServices.interbank)
         viewModel = createViewModel()
         viewModel.initInterbank(true)
         viewModel.onIntent(TransferDetailIntent.ClickChangeTransferService)
-        val unavailable = TransferServicePreviewData.options.filterNot { it.isSelectable }
-        assertTrue(unavailable.isNotEmpty())
+        val unavailable = viewModel.state.value.transferServices.filterNot { it.isSelectable }
+        assertEquals(listOf("BI_RTGS", "BI_FAST"), unavailable.map { it.code })
 
         unavailable.forEach { viewModel.onIntent(TransferDetailIntent.SelectTransferService(it)) }
 

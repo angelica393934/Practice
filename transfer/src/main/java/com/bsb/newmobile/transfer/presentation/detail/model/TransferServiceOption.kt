@@ -3,13 +3,8 @@ package com.bsb.newmobile.transfer.presentation.detail.model
 import androidx.annotation.StringRes
 import com.bsb.newmobile.transfer.R
 import com.bsb.newmobile.transfer.domain.model.TransferService
+import com.bsb.newmobile.transfer.domain.model.TransferServiceStatus
 import com.bsb.newmobile.transfer.util.CurrencyFormatter
-
-enum class TransferServiceStatus {
-    AVAILABLE,
-    COMING_SOON,
-    MAINTENANCE,
-}
 
 sealed interface TransferServiceValue {
     /** Rendered as "Rp10,000" with the small "00" suffix. */
@@ -70,10 +65,6 @@ object TransferServiceCatalog {
     fun isRtgs(code: String): Boolean = code.uppercase() == CODE_BI_RTGS
 }
 
-/**
- * Every service the API returns can be used, so it is AVAILABLE.
- * The API does not report COMING_SOON / MAINTENANCE yet; those states stay ready for when it does.
- */
 fun TransferService.toOption(): TransferServiceOption {
     val amountRow = if (TransferServiceCatalog.isRtgs(serviceCode)) {
         // RTGS is for large amounts, so the design shows "Di atas Rp…" instead of a minimum
@@ -99,7 +90,7 @@ fun TransferService.toOption(): TransferServiceOption {
             TransferServiceInfoRow(R.string.label_fee, TransferServiceValue.Amount(fee)),
             serviceTimeRes?.let { TransferServiceInfoRow(timeLabelRes, TransferServiceValue.Text(it)) },
         ),
-        status = TransferServiceStatus.AVAILABLE,
+        status = status,
         minAmount = minAmount,
         maxAmount = maxAmount,
         availableMaxAmount = availableMaxAmount,

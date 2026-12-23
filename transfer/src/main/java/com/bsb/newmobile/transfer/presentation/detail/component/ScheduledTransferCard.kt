@@ -26,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.bsb.newmobile.core.utils.safeClickable
+import com.bsb.newmobile.coreui.atom.button.BsbChangeButton
 import com.bsb.newmobile.coreui.atom.switchs.BsbSwitch
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
@@ -220,7 +221,7 @@ fun ScheduledTransferCard(
                                 color = Bsb.Color.Text.Neutral950,
                             )
                         }
-                        ChangePillButton(onClick = onChangeScheduleClick)
+                        BsbChangeButton(onClick = onChangeScheduleClick)
                     }
                     Spacer(modifier = Modifier.height(Dimension.SIZE_8))
                     Row(

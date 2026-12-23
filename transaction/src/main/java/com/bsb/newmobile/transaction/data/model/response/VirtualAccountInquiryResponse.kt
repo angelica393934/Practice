@@ -3,7 +3,6 @@ package com.bsb.newmobile.transaction.data.model.response
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// TODO(unconfirmed): kontrak dari proposal backend, jadi semua field nullable
 @Serializable
 data class VirtualAccountInquiryResponse(
     @SerialName("inquiryId") val inquiryId: String? = null,
@@ -34,19 +33,20 @@ data class VirtualAccountInquiryRecipientResponse(
 data class VirtualAccountInquiryBillingResponse(
     @SerialName("billingType") val billingType: String? = null,
     @SerialName("currency") val currency: String? = null,
-    @SerialName("billAmount") val billAmount: Long? = null,
-    @SerialName("adminFee") val adminFee: Long? = null,
-    @SerialName("totalAmount") val totalAmount: Long? = null,
-    @SerialName("minAmount") val minAmount: Long? = null,
-    @SerialName("maxAmount") val maxAmount: Long? = null,
+    @SerialName("billAmount") val billAmount: VirtualAccountAmount? = null,
+    @SerialName("adminFee") val adminFee: VirtualAccountAmount? = null,
+    @SerialName("totalAmount") val totalAmount: VirtualAccountAmount? = null,
+    @SerialName("minAmount") val minAmount: VirtualAccountAmount? = null,
+    @SerialName("maxAmount") val maxAmount: VirtualAccountAmount? = null,
     @SerialName("billExpiresAt") val billExpiresAt: String? = null,
+    @SerialName("additionalNote") val additionalNote: String? = null,
 )
 
 @Serializable
 data class VirtualAccountAmountComparisonResponse(
     @SerialName("hasAmountChanged") val hasAmountChanged: Boolean? = null,
-    @SerialName("previousBillAmount") val previousBillAmount: Long? = null,
-    @SerialName("currentBillAmount") val currentBillAmount: Long? = null,
+    @SerialName("previousBillAmount") val previousBillAmount: VirtualAccountAmount? = null,
+    @SerialName("currentBillAmount") val currentBillAmount: VirtualAccountAmount? = null,
 )
 
 @Serializable
@@ -61,7 +61,7 @@ data class VirtualAccountSavedRecipientStateResponse(
 
 @Serializable
 data class VirtualAccountDailyLimitInfoResponse(
-    @SerialName("dailyLimit") val dailyLimit: Long? = null,
-    @SerialName("usedToday") val usedToday: Long? = null,
-    @SerialName("remainingDailyLimit") val remainingDailyLimit: Long? = null,
+    @SerialName("dailyLimit") val dailyLimit: VirtualAccountAmount? = null,
+    @SerialName("usedToday") val usedToday: VirtualAccountAmount? = null,
+    @SerialName("remainingDailyLimit") val remainingDailyLimit: VirtualAccountAmount? = null,
 )

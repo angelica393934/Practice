@@ -17,4 +17,5 @@ data class TransactionHistoryItem(
     val status: String? = null,
     val sourceAccount: String? = null,
     val destinationAccount: String? = null,
+    val isRead: Boolean = true,
 )

@@ -11,7 +11,8 @@ sealed interface MpinIntent {
     data class Init(
         val purpose: MpinPurpose,
         val quoteId: String = "",
-        val alias: String? = null
+        val alias: String? = null,
+        val inquiryId: String = ""
     ) : MpinIntent
     data class OnNumberClick(val number: String) : MpinIntent
     data object OnDeleteClick : MpinIntent
@@ -38,6 +39,7 @@ sealed interface MpinEvent {
         val purpose: MpinPurpose,
         val quoteId: String,
         val alias: String?,
+        val inquiryId: String,
         val step: MpinStep
     ) : MpinEvent
     data class UpdateStepTitles(
@@ -63,6 +65,7 @@ data class MpinState(
     val purpose: MpinPurpose = MpinPurpose.UNSPECIFIED,
     val quoteId: String = "",
     val alias: String? = null,
+    val inquiryId: String = "",
     val step: MpinStep = MpinStep.SINGLE,
     val currentPin: String = "",
     val createdPin: String = "",

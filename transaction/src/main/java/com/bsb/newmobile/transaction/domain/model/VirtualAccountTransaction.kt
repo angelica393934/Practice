@@ -11,6 +11,10 @@ data class VirtualAccountTransaction(
     val logoUrl: String,
     /** Digits only; the API's "VA " label is stripped. */
     val vaNumber: String,
+    /** The service code part of [vaNumber]. */
+    val prefixCode: String,
+    /** The rest of [vaNumber] after [prefixCode]. */
+    val subscriberNumber: String,
     val customerName: String,
     val billAmount: Long,
     val adminFee: Long,

@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import com.bsb.newmobile.core.utils.safeClickable
+import com.bsb.newmobile.coreui.atom.badge.BsbCountBadge
 import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 
@@ -25,32 +26,37 @@ fun BsbChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    badgeCount: Int = 0,
 ) {
     val shape = RoundedCornerShape(Dimension.SIZE_100)
 
     Box(
         modifier = modifier
             .clip(shape)
-            .background(if (selected) Bsb.Color.BG.Brand500 else Bsb.Color.BG.LightFff)
-            .then(
-                if (selected) {
-                    Modifier
-                } else {
-                    Modifier.border(Dimension.SIZE_1, Bsb.Color.Primitive.LegacySparklingSilver, shape)
-                },
+            .background(if (selected) Bsb.Color.BG.Brand50 else Bsb.Color.BG.LightFff)
+            .border(
+                Dimension.SIZE_1,
+                if (selected) Bsb.Color.Border.Brand500 else Bsb.Color.Primitive.LegacySparklingSilver,
+                shape,
             )
             .safeClickable(
                 role = Role.Tab,
                 onClick = onClick,
             )
-            .padding(horizontal = Dimension.SIZE_12, vertical = Dimension.SIZE_8),
+            .padding(horizontal = Dimension.SIZE_16, vertical = Dimension.SIZE_10),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = text,
-            style = Bsb.Font.BodyXS.Bold,
-            color = if (selected) Bsb.Color.Text.NeutralFff else Bsb.Color.Primitive.LegacyGray4D,
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_8),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = text,
+                style = Bsb.Font.BodyXS.Bold,
+                color = if (selected) Bsb.Color.Text.Brand500 else Bsb.Color.Primitive.LegacyGray4D,
+            )
+            BsbCountBadge(count = badgeCount)
+        }
     }
 }
 
@@ -62,8 +68,8 @@ private fun BsbChipPreview() {
             modifier = Modifier.padding(Dimension.SIZE_16),
             horizontalArrangement = Arrangement.spacedBy(Dimension.SIZE_8),
         ) {
-            BsbChip(text = "Transfer", selected = true, onClick = {})
-            BsbChip(text = "Pembayaran & Pembelian", selected = false, onClick = {})
+            BsbChip(text = "Transfer", selected = true, onClick = {}, badgeCount = 12)
+            BsbChip(text = "Pembayaran & Pembelian", selected = false, onClick = {}, badgeCount = 4)
         }
     }
 }

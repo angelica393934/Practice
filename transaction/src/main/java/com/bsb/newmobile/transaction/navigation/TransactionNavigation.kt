@@ -3,17 +3,23 @@ package com.bsb.newmobile.transaction.navigation
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.result.LocalResultEventBus
+import com.bsb.newmobile.coreui.screen.ack.AckFooterOptions
 import com.bsb.newmobile.coreui.screen.ack.AckRoute
 import com.bsb.newmobile.navigation.back
 import com.bsb.newmobile.navigation.clearAndGoTo
 import com.bsb.newmobile.navigation.destination.AppNavKey
 import com.bsb.newmobile.navigation.destination.HomeDashboardDestination
+import com.bsb.newmobile.navigation.destination.MpinDestination
 import com.bsb.newmobile.navigation.destination.VirtualAccountAckDestination
 import com.bsb.newmobile.navigation.destination.VirtualAccountCategoryDestination
+import com.bsb.newmobile.navigation.destination.VirtualAccountPayAgain
 import com.bsb.newmobile.navigation.goTo
 import com.bsb.newmobile.navigation.replaceLast
+import com.bsb.newmobile.navigation.utils.enums.MpinPurpose
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountInquiry
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountSavedItem
 import com.bsb.newmobile.transaction.domain.model.VirtualAccountService
+import com.bsb.newmobile.transaction.domain.model.VirtualAccountTransaction
 import com.bsb.newmobile.transaction.presentation.virtualaccount.ack.VirtualAccountAckViewModel
 import com.bsb.newmobile.transaction.presentation.virtualaccount.category.VirtualAccountCategoryRoute
 import com.bsb.newmobile.transaction.presentation.virtualaccount.input.VirtualAccountInputRoute
@@ -21,6 +27,7 @@ import com.bsb.newmobile.transaction.presentation.virtualaccount.input.VirtualAc
 import com.bsb.newmobile.transaction.presentation.virtualaccount.list.VirtualAccountListRoute
 import com.bsb.newmobile.transaction.presentation.virtualaccount.payment.VirtualAccountPaymentDetailRoute
 import com.bsb.newmobile.transaction.presentation.virtualaccount.recent.VirtualAccountRecentTransactionsRoute
+import com.bsb.newmobile.transaction.presentation.virtualaccount.saved.VirtualAccountSavedListRoute
 
 fun EntryProviderScope<AppNavKey>.transactionNavigation(
     backStack: MutableList<AppNavKey>
@@ -33,8 +40,9 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
             onNavigateToRecentTransactions = {
                 backStack.goTo(VirtualAccountRecentTransactionsDestination)
             },
-            // TODO(va-saved-list): navigate once the VA saved list screen exists
-            onNavigateToSavedList = {},
+            onNavigateToSavedList = {
+                backStack.goTo(VirtualAccountSavedListDestination)
+            },
             onNavigateToSearch = {
                 backStack.goTo(VirtualAccountListDestination())
             },
@@ -56,7 +64,9 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
             categoryId = key.categoryId,
             categoryName = key.categoryName,
             onNavigateBack = { backStack.back() },
-            onNavigateToService = { service -> backStack.goToVirtualAccountInput(service) },
+            onNavigateToService = { service, typedNumber ->
+                backStack.goToVirtualAccountInput(service, typedNumber)
+            },
         )
     }
 
@@ -66,11 +76,13 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
                 serviceCode = key.serviceCode,
                 serviceName = key.serviceName,
                 logoUrl = key.logoUrl,
+                categoryIconUrl = key.categoryIconUrl,
                 prefixCode = key.prefixCode,
                 subscriberNumberMinLength = key.subscriberNumberMinLength,
                 subscriberNumberMaxLength = key.subscriberNumberMaxLength,
             ),
             initialSubscriberNumber = key.subscriberNumber,
+            savedRecipientId = key.savedRecipientId,
             onNavigateBack = {
                 backStack.back()
             },
@@ -81,6 +93,7 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
                 backStack.goTo(
                     inquiry.toPaymentDetailDestination(
                         logoUrl = key.logoUrl,
+                        categoryIconUrl = key.categoryIconUrl,
                         alias = alias,
                     )
                 )
@@ -95,8 +108,9 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
             onNavigateBack = {
                 backStack.back()
             },
-            // TODO(va-payment-confirmation): buka konfirmasi / OTP / MPIN setelah screen-nya ada
-            onNavigateToPaymentConfirmation = { },
+            onNavigateToPaymentConfirmation = { effect ->
+                backStack.goTo(key.toMpinDestination(quoteId = effect.quoteId))
+            },
         )
     }
 
@@ -109,8 +123,23 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
             onNavigateToNewPayment = {
                 backStack.goTo(VirtualAccountListDestination())
             },
-            // TODO(va-input): open the VA number input prefilled with the transaction's VA number
-            onNavigateToPayAgain = {},
+            onNavigateToReceipt = { transaction ->
+                backStack.goTo(transaction.toVirtualAccountAckDestination())
+            },
+        )
+    }
+
+    entry<VirtualAccountSavedListDestination> {
+        VirtualAccountSavedListRoute(
+            onNavigateBack = {
+                backStack.back()
+            },
+            onNavigateToNewPayment = {
+                backStack.goTo(VirtualAccountListDestination())
+            },
+            onNavigateToPay = { item ->
+                backStack.goTo(item.toVirtualAccountInputDestination())
+            },
         )
     }
 
@@ -120,6 +149,7 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
             resultBus.sendResult(VirtualAccountAckDestination.RESULT_KEY, true)
             backStack.clearAndGoTo(HomeDashboardDestination)
         }
+        val payAgain = key.payAgain
         AckRoute(
             id = key.transactionId,
             viewModel = hiltViewModel<VirtualAccountAckViewModel>(),
@@ -128,22 +158,36 @@ fun EntryProviderScope<AppNavKey>.transactionNavigation(
             onNavigateBack = {
                 if (key.isFromMpin) goHome() else backStack.back()
             },
+            onNavigateToPayAgain = {
+                payAgain?.let { backStack.goTo(it.toVirtualAccountInputDestination()) }
+            },
+            // The pay again design has no Bagikan and Kembali ke Beranda
+            footerOptions = if (payAgain != null) {
+                AckFooterOptions(
+                    isShareVisible = false,
+                    isPayAgainVisible = true,
+                    isBackToHomeVisible = false,
+                )
+            } else {
+                AckFooterOptions()
+            },
         )
     }
 }
-// Kembali ke daftar layanan sambil menitipkan nomor yang sudah diketik
+
 private fun MutableList<AppNavKey>.backWithVaDraft(subscriberNumber: String) {
     val draft = subscriberNumber.ifEmpty { null }
     back()
     when (val current = lastOrNull()) {
         is VirtualAccountListDestination -> replaceLast(current.copy(draftSubscriberNumber = draft))
-        // Halaman input dibuka tanpa daftar di bawahnya (mis. "Bayar Lagi"), buka daftar pencarian
         else -> goTo(VirtualAccountListDestination(draftSubscriberNumber = draft))
     }
 }
 
-// Draft dipakai sekali: dibawa ke halaman input baru lalu dihapus dari daftar
-private fun MutableList<AppNavKey>.goToVirtualAccountInput(service: VirtualAccountService) {
+private fun MutableList<AppNavKey>.goToVirtualAccountInput(
+    service: VirtualAccountService,
+    typedNumber: String,
+    ) {
     val listIndex = indexOfLast { it is VirtualAccountListDestination }
     val list = getOrNull(listIndex) as? VirtualAccountListDestination
     val draft = list?.draftSubscriberNumber.orEmpty()
@@ -155,22 +199,69 @@ private fun MutableList<AppNavKey>.goToVirtualAccountInput(service: VirtualAccou
             serviceCode = service.serviceCode,
             serviceName = service.name,
             logoUrl = service.logoUrl,
+            categoryIconUrl = service.categoryIconUrl,
             prefixCode = service.format.prefixCode,
             subscriberNumberMinLength = service.format.subscriberNumberMinLength,
             subscriberNumberMaxLength = service.format.subscriberNumberMaxLength,
-            subscriberNumber = draft,
+            subscriberNumber = typedNumber.ifEmpty { draft },
         )
     )
 }
 
+internal fun VirtualAccountSavedItem.toVirtualAccountInputDestination(): VirtualAccountInputDestination {
+    val resolvedPrefix = prefixCode.ifEmpty { format.prefixCode }
+    val resolvedSubscriber = subscriberNumber.ifEmpty { vaNumber.removePrefix(resolvedPrefix) }
+    return VirtualAccountInputDestination(
+        serviceCode = serviceCode,
+        serviceName = serviceName.ifBlank { alias },
+        logoUrl = logoUrl,
+        categoryIconUrl = categoryIconUrl,
+        prefixCode = resolvedPrefix,
+        subscriberNumberMinLength = format.subscriberNumberMinLength,
+        subscriberNumberMaxLength = format.subscriberNumberMaxLength,
+        subscriberNumber = resolvedSubscriber,
+        savedRecipientId = savedRecipientId,
+    )
+}
+
+internal fun VirtualAccountTransaction.toVirtualAccountAckDestination() = VirtualAccountAckDestination(
+    transactionId = transactionId,
+    payAgain = VirtualAccountPayAgain(
+        serviceCode = serviceCode,
+        serviceName = serviceName,
+        logoUrl = logoUrl,
+        prefixCode = prefixCode,
+        subscriberNumber = subscriberNumber,
+    ).takeIf { canPayAgain },
+)
+
+internal fun VirtualAccountPayAgain.toVirtualAccountInputDestination() = VirtualAccountInputDestination(
+    serviceCode = serviceCode,
+    serviceName = serviceName,
+    logoUrl = logoUrl,
+    prefixCode = prefixCode,
+    subscriberNumber = subscriberNumber,
+)
+
+// VirtualAccountMpinStrategy confirms the payment with these, then opens the ACK
+internal fun VirtualAccountPaymentDetailDestination.toMpinDestination(quoteId: String) = MpinDestination(
+    purpose = MpinPurpose.VIRTUAL_ACCOUNT,
+    quoteId = quoteId,
+    alias = alias,
+    inquiryId = inquiryId,
+)
+
 private fun VirtualAccountInquiry.toPaymentDetailDestination(
     logoUrl: String,
+    categoryIconUrl: String,
     alias: String?,
 ) = VirtualAccountPaymentDetailDestination(
+    additionalInfo = additionalInfo.map { VirtualAccountInfoItem(it.label, it.value) },
     inquiryId = inquiryId,
     serviceCode = serviceCode,
     serviceName = serviceName,
     logoUrl = logoUrl,
+    categoryIconUrl = categoryIconUrl,
     customerName = customerName,
     fullVaNumber = fullVaNumber,
     billingType = billingType,
@@ -178,5 +269,6 @@ private fun VirtualAccountInquiry.toPaymentDetailDestination(
     adminFee = adminFee,
     minAmount = minAmount,
     maxAmount = maxAmount,
+    additionalNote = additionalNote,
     alias = alias,
 )

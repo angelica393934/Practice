@@ -3,17 +3,12 @@ package com.bsb.newmobile.transaction.data.model.response
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// The list sits next to metadata at the top level, so this endpoint doesn't use BaseResponse
 @Serializable
 data class VirtualAccountListResponse(
-    @SerialName("success")
-    val success: Boolean? = null,
-    @SerialName("code")
-    val code: String? = null,
-    @SerialName("message")
-    val message: String? = null,
-    @SerialName("data")
-    val data: List<VirtualAccountResponse>? = null,
+    @SerialName("items")
+    val items: List<VirtualAccountResponse>? = null,
+    @SerialName("suggestions")
+    val suggestions: List<VirtualAccountResponse>? = null,
     @SerialName("metadata")
     val metadata: VirtualAccountListMetadataResponse? = null,
 )
@@ -57,9 +52,9 @@ data class VirtualAccountFormatResponse(
 @Serializable
 data class OpenAmountLimitsResponse(
     @SerialName("minAmount")
-    val minAmount: Long? = null,
+    val minAmount: VirtualAccountAmount? = null,
     @SerialName("maxAmount")
-    val maxAmount: Long? = null,
+    val maxAmount: VirtualAccountAmount? = null,
 )
 
 @Serializable

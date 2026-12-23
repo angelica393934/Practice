@@ -24,6 +24,7 @@ import timber.log.Timber
 fun FlexibleImage(
     modifier: Modifier = Modifier,
     style: ImageConfig,
+    onError: (() -> Unit)? = null,
 ) {
     val sizedModifier = modifier.then(
         when (val s = style.size) {
@@ -72,6 +73,7 @@ fun FlexibleImage(
             AsyncImage(
                 model = imageRequest,
                 contentDescription = style.contentDescription,
+                onError = onError?.let { callback -> { callback() } },
                 modifier = sizedModifier,
                 contentScale = style.contentScale,
                 alignment = style.alignment

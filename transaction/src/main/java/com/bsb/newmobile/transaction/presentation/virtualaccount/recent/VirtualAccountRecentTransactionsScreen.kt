@@ -37,21 +37,21 @@ private const val SHIMMER_ITEM_COUNT = 5
 fun VirtualAccountRecentTransactionsRoute(
     onNavigateBack: () -> Unit,
     onNavigateToNewPayment: () -> Unit,
-    onNavigateToPayAgain: (VirtualAccountTransaction) -> Unit,
+    onNavigateToReceipt: (VirtualAccountTransaction) -> Unit,
     viewModel: VirtualAccountRecentTransactionsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
     val currentOnNavigateToNewPayment by rememberUpdatedState(onNavigateToNewPayment)
-    val currentOnNavigateToPayAgain by rememberUpdatedState(onNavigateToPayAgain)
+    val currentOnNavigateToReceipt by rememberUpdatedState(onNavigateToReceipt)
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 VirtualAccountRecentTransactionsEffect.NavigateBack -> currentOnNavigateBack()
                 VirtualAccountRecentTransactionsEffect.NavigateToNewPayment -> currentOnNavigateToNewPayment()
-                is VirtualAccountRecentTransactionsEffect.NavigateToPayAgain ->
-                    currentOnNavigateToPayAgain(effect.transaction)
+                is VirtualAccountRecentTransactionsEffect.NavigateToReceipt ->
+                    currentOnNavigateToReceipt(effect.transaction)
             }
         }
     }
@@ -161,6 +161,8 @@ private fun previewTransaction(
     categoryName = "Pajak Daerah",
     logoUrl = "",
     vaNumber = vaNumber,
+    prefixCode = vaNumber.take(5),
+    subscriberNumber = vaNumber.drop(5),
     customerName = "BUDI SANTOSO",
     billAmount = 350_000,
     adminFee = 2_500,

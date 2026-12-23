@@ -49,6 +49,7 @@ import com.bsb.newmobile.navigation.replaceLast
 import com.bsb.newmobile.navigation.utils.enums.OtpPurpose
 import com.bsb.newmobile.shared.domain.strategy.OtpNavEffect
 import com.bsb.newmobile.navigation.destination.TransferAckDestination
+import com.bsb.newmobile.navigation.destination.VirtualAccountAckDestination
 import com.bsb.newmobile.navigation.goTo
 import com.bsb.newmobile.shared.domain.strategy.MpinNavEffect
 import kotlinx.coroutines.launch
@@ -157,7 +158,7 @@ fun EntryProviderScope<AppNavKey>.authorizationNavigation(
         val resultBus = LocalResultEventBus.current
 
         LaunchedEffect(key) {
-            viewModel.onIntent(MpinIntent.Init(key.purpose, key.quoteId, key.alias))
+            viewModel.onIntent(MpinIntent.Init(key.purpose, key.quoteId, key.alias, key.inquiryId))
         }
 
         LaunchedEffect(Unit) {
@@ -178,6 +179,9 @@ fun EntryProviderScope<AppNavKey>.authorizationNavigation(
                     }
                     is MpinNavEffect.NavigateToAck -> {
                         backStack.goTo(TransferAckDestination(effect.reference, isFromMpin = true))
+                    }
+                    is MpinNavEffect.NavigateToVirtualAccountAck -> {
+                        backStack.goTo(VirtualAccountAckDestination(effect.transactionId, isFromMpin = true))
                     }
                     MpinNavEffect.NavigateToInputPhoneNumber -> {
                         backStack.backTo(ActivationInputPhoneNumberDestination)

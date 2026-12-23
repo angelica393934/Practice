@@ -239,7 +239,7 @@ class TransferDetailViewModel @Inject constructor(
             )
             is TransferDetailEvent.QuoteSuccess -> currentState.copy(
                 isLoadingQuote = false,
-                quote = event.quote,
+                confirmation = event.confirmation,
                 isConfirmationSheetVisible = true,
                 quoteErrorMessage = null,
             )
@@ -371,7 +371,7 @@ class TransferDetailViewModel @Inject constructor(
         bankCode.equals("OWN_ACCOUNT", ignoreCase = true) -> "OWN_ACCOUNT"
         bankCode.equals(TransferConstants.BSB_BANK_CODE, ignoreCase = true) ||
             bankCode.equals("BSB", ignoreCase = true) -> "BSB"
-        else -> bankCode
+        else -> "INTERBANK"
     }
 
     private fun loadSourceAccounts() {
@@ -396,6 +396,9 @@ class TransferDetailViewModel @Inject constructor(
 
     private fun requestQuote() {
         val currentState = state.value
+        val transferService = currentState.selectedTransferService.takeIf { currentState.isInterbank }
+        if (currentState.isLoadingQuote || (currentState.isInterbank && transferService == null)) return
+
         val amountLong = currentState.amountLong
         val balanceLong = currentState.selectedSourceAccount?.balance?.toLong() ?: 0L
 
@@ -452,15 +455,16 @@ class TransferDetailViewModel @Inject constructor(
                     amount = currentState.amount,
                     note = currentState.note,
                 )
-                sendEvent(TransferDetailEvent.QuoteSuccess(quote))
+                sendEvent(TransferDetailEvent.QuoteSuccess(TransferConfirmation(quote, transferService)))
             }
         }
     }
 
     private fun executeTransfer() {
         val currentState = state.value
-        val quote = currentState.quote ?: return
-        if (currentState.isExecutingTransfer) return
+        val confirmation = currentState.confirmation ?: return
+        if (!currentState.isConfirmationSheetVisible || currentState.isExecutingTransfer || !confirmation.matchesQuote) return
+        val quote = confirmation.quote
 
         sendEvent(TransferDetailEvent.ConfirmationSheetVisibilityChanged(false))
 

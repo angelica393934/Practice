@@ -55,9 +55,11 @@ import com.bsb.newmobile.coreui.BsbSavingInfoCardMask
 import com.bsb.newmobile.coreui.BsbSavingInfoCardVariant
 import com.bsb.newmobile.coreui.atom.button.BsbButton
 import com.bsb.newmobile.coreui.atom.button.BsbButtonVariant
+import com.bsb.newmobile.coreui.atom.button.BsbChangeButton
 import com.bsb.newmobile.coreui.atom.image.BsbInitialAvatar
 import com.bsb.newmobile.coreui.atom.input.BsbInputField
 import com.bsb.newmobile.coreui.atom.input.BsbPriceInputField
+import com.bsb.newmobile.coreui.atom.number.FormattedCurrencyText
 import com.bsb.newmobile.coreui.molecule.bottomsheet.BsbBottomSheet
 import com.bsb.newmobile.coreui.molecule.bottomsheet.error.GeneralErrorBottomSheet
 import com.bsb.newmobile.coreui.molecule.bottomsheet.soon.ComingSoonBottomSheet
@@ -69,17 +71,16 @@ import com.bsb.newmobile.coreui.theme.Bsb
 import com.bsb.newmobile.coreui.theme.primitives.Dimension
 import com.bsb.newmobile.navigation.destination.TransferDraft
 import com.bsb.newmobile.shared.domain.model.UserAccount
+import com.bsb.newmobile.shared.domain.strategy.OtpSession
 import com.bsb.newmobile.transfer.R
 import com.bsb.newmobile.transfer.domain.model.TempRecipient
-import com.bsb.newmobile.transfer.presentation.detail.component.ChangePillButton
-import com.bsb.newmobile.transfer.presentation.detail.component.FormattedCurrencyText
 import com.bsb.newmobile.transfer.presentation.detail.component.ScheduleCardUi
 import com.bsb.newmobile.transfer.presentation.detail.component.ScheduledTransferCard
 import com.bsb.newmobile.transfer.presentation.detail.component.TransferServiceCard
 import com.bsb.newmobile.transfer.presentation.detail.model.TransferServiceCatalog
 import com.bsb.newmobile.transfer.presentation.detail.model.TransferServicePreviewData
+import com.bsb.newmobile.transfer.util.constants.TransferConstants
 import com.bsb.newmobile.coreui.R as CoreUiR
-import com.bsb.newmobile.shared.domain.strategy.OtpSession
 
 @Composable
 fun TransferDetailScreenRoute(
@@ -216,12 +217,12 @@ fun TransferDetailScreen(
                             end = Dimension.SIZE_24
                         )
                 ) {
-                    val isEnable = !state.isLoadingQuote
                     BsbButton(
                         text = stringResource(R.string.action_check_transaction),
                         variant = BsbButtonVariant.PRIMARY,
                         containerBrush = Bsb.Color.GradientButton.Primary,
-                        enabled = isEnable,
+                        enabled = !state.isLoadingQuote &&
+                            (!state.isInterbank || state.selectedTransferService != null),
                         onClick = {
                             keyboardController?.hide()
                             focusManager.clearFocus()
@@ -295,7 +296,7 @@ fun TransferDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.height(Dimension.SIZE_1))
                                 Text(
-                                    text = bankName.uppercase(),
+                                    text = if (state.isInterbank) bankName else bankName.uppercase(),
                                     style = Bsb.Font.BodyXS.Medium,
                                     color = Bsb.Color.Text.Neutral400,
                                 )
@@ -306,8 +307,7 @@ fun TransferDetailScreen(
                                     color = Bsb.Color.Text.Neutral400,
                                 )
                             }
-
-                            ChangePillButton(
+                            BsbChangeButton(
                                 onClick = { onIntent(TransferDetailIntent.ClickChangeRecipient) },
                             )
                         }
@@ -447,11 +447,15 @@ fun TransferDetailScreen(
                             if (transferFee > 0L) {
                                 FormattedCurrencyText(
                                     amount = transferFee,
-                                    color = Bsb.Color.Text.Neutral400,
+                                    isBold = true,
                                 )
                             } else {
                                 Text(
-                                    text = stringResource(R.string.label_free),
+                                    text = if (state.isInterbank && state.selectedTransferService == null) {
+                                        "—"
+                                    } else {
+                                        stringResource(R.string.label_free)
+                                    },
                                     style = Bsb.Font.BodyS.Bold,
                                     color = Bsb.Color.Text.Neutral400,
                                 )
@@ -460,13 +464,14 @@ fun TransferDetailScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(Dimension.SIZE_16))
-
                 // Card 3: Schedule Transfer Card (switch disabled until scheduling is built)
-                ScheduledTransferCard(
-                    ui = ScheduleCardUi.Off,
-                    onSwitchClick = { onIntent(TransferDetailIntent.ClickScheduledTransfer) },
-                )
+                if (TransferConstants.IS_SCHEDULED_TRANSFER_ENABLED) {
+                    Spacer(modifier = Modifier.height(Dimension.SIZE_16))
+                    ScheduledTransferCard(
+                        ui = ScheduleCardUi.Off,
+                        onSwitchClick = { onIntent(TransferDetailIntent.ClickScheduledTransfer) },
+                    )
+                }
 
                 // Card 4: Transfer Service Card (interbank only)
                 if (state.isInterbank) {
@@ -517,7 +522,7 @@ fun TransferDetailScreen(
         // Confirmation Bottom Sheet
         if (state.isConfirmationSheetVisible) {
             TransferConfirmationBottomSheet(
-                quote = state.quote,
+                confirmation = state.confirmation,
                 isScheduledTransfer = state.isScheduledTransfer && state.isScheduleEnabled,
                 scheduledDate = state.scheduledDate,
                 isLoading = state.isExecutingTransfer,
